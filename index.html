@@ -72,6 +72,24 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .stock-box{background:#be8f57 url("./tile-crate.webp") center/100% 100%;border:3px solid #8a643e}.stock-box .product-card{background:#f1d29a99;border:1px solid #f6e1bb77;cursor:grab}.stock-box .product-card:active{cursor:grabbing}.shop-shelf{background:#5e442f url("./tile-wood.webp") center/cover;border:3px solid #725235;box-shadow:0 5px 10px #6043266a}
 .shelf-bin.drop-zone{border-radius:9px;min-height:62px;padding:7px;box-shadow:0 4px 0 #44362d7a}.shelf-bin.cooler{background:linear-gradient(90deg,#719198,#deefea 23%,#bddcde 79%,#66888d)!important}.shelf-bin.basket{background:repeating-linear-gradient(8deg,#d9af66 0 3px,#c59a58 3px 6px)!important}.shelf-bin.produce{background:linear-gradient(#a6c58e,#7ba460)!important}.shelf-bin.bad-drop{animation:bin-rattle .28s ease}@keyframes bin-rattle{30%{transform:translateX(-4px)}65%{transform:translateX(4px)}}.drag-ghost.returning{transition:left .30s cubic-bezier(.2,.8,.2,1),top .30s cubic-bezier(.6,-.6,.4,1.4);opacity:.84}
 .scene-clothes.wardrobe-portrait{aspect-ratio:1.32;background:#b9a17c center 50%/contain no-repeat}.scene-clothes.wardrobe-portrait .speech{width:37%;background:#fff8e9f2;font-size:13px}.scene-clothes.wardrobe-portrait.fitting-result .speech{top:12%;width:35%}
+.job-active .timed-sheet{bottom:calc(68px + env(safe-area-inset-bottom))}
+.clock-dock{position:absolute;bottom:max(9px,env(safe-area-inset-bottom));inset-inline:10px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;min-height:51px;border-radius:13px;border:1px solid #e6ca88;padding:7px 12px;background:#224c3e;color:#fff4d8;z-index:5;pointer-events:none;box-shadow:0 3px 14px #152b2290}
+.clock-dock.ride-clock{bottom:calc(max(15px,env(safe-area-inset-bottom)) + 68px)}
+.clock-copy{display:grid;gap:4px;font-size:13px;font-weight:750}.clock-number{font-variant-numeric:tabular-nums;font-weight:850;font-size:24px;line-height:1}.clock-dock progress{width:100%;height:8px;accent-color:#ffce71}.clock-dock.urgent{background:#842e2a;border-color:#ffc4a0}.clock-dock.urgent progress{accent-color:#ffd496}
+.scene-orders.shelf-scene{background-image:url("./cohesive-counter.webp");background-size:100% 100%;aspect-ratio:1.28;min-height:0}
+.food-shelf{position:absolute;left:var(--food-x,1%);top:var(--food-y,32%);width:var(--food-w,57%);height:var(--food-h,32%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));align-items:stretch;gap:0;transform-origin:center}
+.food-shelf .product-card{background:transparent;box-shadow:none;border:0;border-radius:4px;min-height:0;padding:1px;color:#fff5da;position:relative;overflow:visible}
+.food-shelf .product-card img{width:clamp(23px,9vw,56px);height:92%;object-fit:contain;filter:drop-shadow(0 3px 2px #271c15b0)}
+.food-shelf .product-card span{position:absolute;bottom:0;background:#1f4333df;border-radius:5px;font-size:9px;padding:1px 3px;font-weight:750}
+.food-shelf .picked{outline:2px solid #ffe093;background:#ffe21c32}.food-shelf .picked::after{content:"✓";position:absolute;right:2px;top:2px;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#286d4b;color:white;font-size:11px}
+.scene-orders.shelf-scene .order-slip{bottom:7px;top:auto;right:7px;padding:5px 7px}.scene-orders.shelf-scene .order-slip img{width:28px;height:28px}
+.scene-serve.cafe-scene{background:#be8f5c url("./cohesive-service.webp") center/100% 100%;aspect-ratio:1.04}
+.cafe-scene .kitchen-zone,.cafe-scene .table-zone{display:none}.cafe-scene .table-pin{width:44px;height:37px;min-height:37px;background:#fff0cde8;border:1px solid #b38457;box-shadow:0 3px 5px #4e322e91}.cafe-scene .table-pin:disabled{background:#d0e7c7}
+.shop-shelf.staged-shop{position:relative;background:#ad9071 url("./cohesive-grocery.webp") center/100% 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:end;aspect-ratio:1.37;border-color:#49624e;padding:5px}
+.staged-shop .drop-zone{position:absolute;top:31%;bottom:22%;width:30%;min-height:0;border:1px dashed #fff2ca88;padding:3px;grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:end;background:#ffffff00!important;box-shadow:none}.staged-shop .drop-zone.cooler{left:2%;width:26%}.staged-shop .drop-zone.basket{left:32%;width:33%}.staged-shop .drop-zone.produce{left:68%;width:30%}.staged-shop .drop-zone>span:first-child{align-self:start;justify-self:center;background:#f8e5c4e8;padding:2px 4px;border-radius:4px;font-size:11px;text-align:center}.staged-shop .display-stock{grid-template-columns:repeat(2,1fr);align-content:end}.staged-shop .item-art{width:23px;background:#fbebcbce;border-radius:5px}
+.warehouse-board .wall{background-image:url("./cohesive-rack.webp");background-size:100% 100%}.warehouse-board .wall.corner{background-image:url("./cohesive-rack.webp")}.warehouse-board .tile{background-image:url("./tile-concrete.webp")}
+.city-board .house .facade{filter:drop-shadow(1px 4px 2px #4a2d24a6)}.city-board .path,.city-board .house{background-image:url("./tile-bricks.webp")}.clean-play{background-image:url("./tile-clean.webp")}
+@media(max-height:650px){.clock-dock{min-height:43px}.job-active .timed-sheet{bottom:calc(58px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body><main id="app"></main>
@@ -85,7 +103,7 @@ let view='jobs',drive=null,frame=0;
 function show(){
  app.classList.remove('job-active');
  app.style.backgroundImage='';
- app.innerHTML='<header><span class="pill">Bevoorraad de kiosk</span>'+jobBtn('stop-drive','Alle spellen')+'</header><canvas class="ride" aria-label="Bevoorradingsrit door de stad"></canvas><div class="ridebar"><small id="drive-info">Houd Gas ingedrukt. Volg de weg.</small><progress id="distance" max="1" value="0" aria-label="Afstand naar de kiosk"></progress></div><div class="controls"><button data-hold="left" aria-label="Stuur links">'+icon('left')+'</button><button data-hold="right" aria-label="Stuur rechts">'+icon('right')+'</button><button data-hold="gas" class="primary" aria-label="Gas">'+icon('gas')+'</button></div>';
+ app.innerHTML='<header><span class="pill">Bevoorraad de kiosk</span>'+jobBtn('stop-drive','Alle spellen')+'</header><canvas class="ride" aria-label="Bevoorradingsrit door de stad"></canvas><div class="ridebar"><small id="drive-info">Houd Gas ingedrukt. Volg de weg.</small><progress id="distance" max="1" value="0" aria-label="Afstand naar de kiosk"></progress></div>'+clockMarkup(true)+'<div class="controls"><button data-hold="left" aria-label="Stuur links">'+icon('left')+'</button><button data-hold="right" aria-label="Stuur rechts">'+icon('right')+'</button><button data-hold="gas" class="primary" aria-label="Gas">'+icon('gas')+'</button></div>';
  bindDrive();
 }
 app.addEventListener('click',event=>{
@@ -100,6 +118,9 @@ window.addEventListener('blur',()=>{if(drive)drive.held={};});
 function bindDrive(){
   const canvas=app.querySelector('canvas'), ctx=canvas.getContext('2d');
   const meter=app.querySelector('#distance'), info=app.querySelector('#drive-info');
+  const scenery=new Image();scenery.src='./cohesive-drive.webp';
+  const home=new Image();home.src='./sprite-house-v2.png';
+  const paving=new Image();paving.src='./tile-bricks.webp';
   app.querySelectorAll('[data-hold]').forEach(control=>{
     const action=control.dataset.hold;
     control.onpointerdown=e=>{e.preventDefault();control.setPointerCapture(e.pointerId);drive.held[action]=true;};
@@ -120,9 +141,14 @@ function bindDrive(){
     d.z+=d.speed*dt;
     if(jobExpired())return;
     meter.value=d.z/length;
-    info.textContent='Nog '+Math.max(0,Math.ceil(length-d.z))+' m · '+secondsLeft()+' s';
+    info.textContent='Nog '+Math.max(0,Math.ceil(length-d.z))+' m';
     const horizon=h*.38, bottom=h*.92;
     rect(0,0,w,h,'#acd5dd');rect(0,horizon,w,h,'#477b81');
+    if(scenery.complete&&scenery.naturalWidth){
+      const ratio=Math.max(w/scenery.naturalWidth,h/scenery.naturalHeight);
+      const iw=scenery.naturalWidth*ratio,ih=scenery.naturalHeight*ratio;
+      ctx.drawImage(scenery,(w-iw)/2,(h-ih)*.42,iw,ih);
+    }
     const road=(p)=>[w/2+Math.sin((d.z+(1-p)*178)/92)*w*.15*p,w*(.024+.42*p),horizon+(bottom-horizon)*p];
     const cy=h*.76,v=Math.min(62,w*.15);
     const contactP=Math.max(.12,(cy-v*.45-horizon)/(bottom-horizon));
@@ -130,20 +156,23 @@ function bindDrive(){
     const cx=center+d.x*lane*.73;
     const playerBox=[cx-v*.44,cy-v*.47,cx+v*.44,cy+v*.39];
     let collision=false;
+    const streetTexture=paving.complete&&paving.naturalWidth?ctx.createPattern(paving,'repeat'):null;
     for(let i=0;i<42;i++){
       const p=i/42,q=(i+1)/42,[x,a,y]=road(p),[xx,b,yy]=road(q);
       const brick=Math.floor(d.z/7+32/(q+.13))%2===0;
       shape([[x-a*1.16,y],[x+a*1.16,y],[xx+b*1.16,yy],[xx-b*1.16,yy]],brick?'#eed09b':'#c6a674');
-      shape([[x-a,y],[x+a,y],[xx+b,yy],[xx-b,yy]],brick?'#b67e63':'#ac735a');
-      if(brick)shape([[x-1.6*p,y],[x+1.6*p,y],[xx+1.6*q,yy],[xx-1.6*q,yy]],'#f6d69d');
+      shape([[x-a,y],[x+a,y],[xx+b,yy],[xx-b,yy]],streetTexture|| (brick?'#b67e63':'#ac735a'));
+      if(!streetTexture&&brick)shape([[x-1.6*p,y],[x+1.6*p,y],[xx+1.6*q,yy],[xx-1.6*q,yy]],'#f6d69d');
     }
     for(let i=7;i>=0;i--){
       const p=((i*43-(d.z%43))/344);
       if(p<0||p>1)continue;
       const [x,a,y]=road(p), scale=.26+p*1.7, bx=x+a+11, by=y-61*scale;
-      rect(bx,by,38*scale,61*scale,i%2?'#9c503b':'#bd7553');
-      shape([[bx,by],[bx+19*scale,by-17*scale],[bx+38*scale,by]],'#753f2e');
-      for(const row of [10,29])for(const col of [8,23])rect(bx+col*scale,by+row*scale,8*scale,12*scale,'#eed7a6');
+      if(home.complete&&home.naturalWidth){
+        ctx.drawImage(home,bx,by-17*scale,57*scale,78*scale);
+      }else{
+        rect(bx,by,38*scale,61*scale,i%2?'#9c503b':'#bd7553');
+      }
       rect(x-a*1.25,y-22*scale,3*scale,22*scale,'#243b33');
       rect(x-a*1.25-2*scale,y-24*scale,7*scale,5*scale,'#ffe297');
     }
@@ -200,7 +229,7 @@ const clothingKinds=[
  ['jacket','coat','sport'],['coat','knit','glasses'],['sport','shirt','coat'],
  ['coat','shirt','poncho'],['shirt','sport','hawaii'],['vest','dress','heels']
 ];
-const tablesXY=[[23,38],[77,38],[23,76],[77,76]];
+const tablesXY=[[26,42],[74,42],[26,67],[74,67]];
 const shipObstacles=[
  {z:168,x:-.30,kind:'cone'},{z:350,x:.29,kind:'van'},
  {z:531,x:-.29,kind:'van'},{z:710,x:.27,kind:'cone'}
@@ -211,8 +240,8 @@ const imageButton=(action,label,image,picked=false)=>jobBtn(action,image+'<span>
 function animateServer(tableIndex,dish){
  const active=job;
  const [x,y]=tablesXY[tableIndex];
- const clearance=x<50?39:61;
- const path=[[50,y],[clearance,y],[50,y],[50,16]];
+ const clearance=x<50?40:60;
+ const path=[[50,y],[clearance,y],[50,y],[50,25]];
  active.walking=true;
  const actor=app.querySelector('.scene-serve .worker');
  actor.classList.add('walking');
@@ -302,6 +331,10 @@ const warehouseMaps=[
 let job=null, serial=0;
 const timeLimits={drive:25,orders:15,serve:20,clean:10,shelves:30,clothes:20};
 const secondsLeft=()=>Math.max(0,Math.ceil((job.deadline-Date.now())/1000));
+function clockMarkup(inRide=false){
+ const left=secondsLeft();
+ return '<div class="clock-dock '+(inRide?'ride-clock':'')+(left<=5?' urgent':'')+'" id="round-clock" role="timer" aria-label="Resterende tijd"><span class="clock-copy">Tijd over<progress max="'+timeLimits[job.id]+'" value="'+left+'"></progress></span><strong class="clock-number">'+left+' s</strong></div>';
+}
 function resetTimer(){job.deadline=timeLimits[job.id]?Date.now()+timeLimits[job.id]*1000:null;}
 function jobExpired(){
  if(!job||job.ended||!job.deadline||Date.now()<job.deadline)return false;
@@ -311,7 +344,7 @@ function jobExpired(){
 window.setInterval(()=>{
  if(jobExpired()||!job?.deadline||job.ended)return;
  const clock=app.querySelector('#round-clock');
- if(clock){const left=secondsLeft();clock.textContent=left+' s';clock.classList.toggle('urgent',left<=5);}
+ if(clock){const left=secondsLeft();clock.querySelector('.clock-number').textContent=left+' s';clock.querySelector('progress').value=left;clock.classList.toggle('urgent',left<=5);}
 },150);
 function fittingScene(row,choice,mood){
  const customer=clothing.indexOf(row);
@@ -348,7 +381,7 @@ function beginJob(id){
  }
  if(id==='serve'){
   job.tables=shuffle(dishes).slice(0,4);job.tray=shuffle(job.tables);
-  job.done=new Set();job.selected=null;job.workerXY=[50,16];job.walking=false;
+  job.done=new Set();job.selected=null;job.workerXY=[50,25];job.walking=false;
  }
  if(id==='clean'){
   job.dirt=new Map(shuffle(Array.from({length:25},(_,i)=>i)).slice(0,8).map((cell,i)=>[cell,i%3===0?2:1]));
@@ -382,7 +415,8 @@ function renderJobs(){
  const content=job.ended
   ? '<div class="outcome">'+(job.fitting?fittingScene(job.fitting.row,job.fitting.choice,job.fitting.mood):'')+'<h2>'+(job.won?'Klus geklaard!':'Poging voorbij')+'</h2><p>'+job.feedback+'</p><div class="job-actions">'+jobBtn('retry','Opnieuw spelen','primary')+jobBtn('menu','Alle spellen')+'</div></div>'
   : gameContent();
- app.innerHTML='<header class="job-header">'+jobBtn('menu','Alle spellen')+(!job.ended&&job.deadline?'<span class="round-clock" id="round-clock" aria-label="Tijd over">'+secondsLeft()+' s</span>':'')+jobBtn('retry','Herstart')+'</header><section class="job-sheet"><h1>'+info[1]+'</h1>'+content+'<p class="feedback" aria-live="polite">'+(job.ended?'':job.feedback)+'</p></section>';
+ const timed=!job.ended&&Boolean(job.deadline);
+ app.innerHTML='<header class="job-header">'+jobBtn('menu','Alle spellen')+jobBtn('retry','Herstart')+'</header><section class="job-sheet '+(timed?'timed-sheet':'')+'"><h1>'+info[1]+'</h1>'+content+'<p class="feedback" aria-live="polite">'+(job.ended?'':job.feedback)+'</p></section>'+(timed?clockMarkup():'');
 }
 function gridGame(){
  const delivery=job.id==='deliver';
@@ -411,10 +445,10 @@ function choices(items,action,selected=[]){
 function gameContent(){
  switch(job.id){
   case 'deliver':case 'warehouse':return gridGame();
-  case 'orders':return '<p>Klant '+(job.n+1)+' van 3</p><div class="visual-scene scene-orders"><div class="bin-tray" aria-label="Bakken met producten">'+products.map((name,i)=>imageButton('order:'+i,name,foodArt(name),job.selected.includes(i))).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(name=>'<span title="'+name+'" role="img" aria-label="'+name+'">'+foodArt(name)+'</span>').join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
-  case 'serve':return '<p>Kies een gerecht en tik op de juiste tafel.</p><div class="visual-scene scene-serve"><div class="kitchen-zone">Keuken</div>'+job.tables.map((dish,i)=>{const [x,y]=tablesXY[i];const pos='left:'+x+'%;top:'+y+'%';return '<div class="table-zone" style="'+pos+'"></div><button class="table-pin" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+'" '+(job.done.has(dish)?'disabled':'')+'>'+(job.done.has(dish)?'✓':foodArt(dish))+(i+1)+'</button>';}).join('')+'<img class="worker" draggable="false" alt="" src="./sprite-staff.png" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"></div><div class="tray" aria-label="Dienblad">'+job.tray.map((item,i)=>job.done.has(item)?'':imageButton('tray:'+i,item,foodArt(item),job.selected===i)).join('')+'</div>';
+  case 'orders':return '<p>Klant '+(job.n+1)+' van 3</p><div class="visual-scene scene-orders shelf-scene"><div class="food-shelf" aria-label="Producten in het rek achter de medewerker">'+products.map((name,i)=>imageButton('order:'+i,name,foodArt(name),job.selected.includes(i))).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(name=>'<span title="'+name+'" role="img" aria-label="'+name+'">'+foodArt(name)+'</span>').join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
+  case 'serve':return '<p>Kies een gerecht en tik op de juiste tafel.</p><div class="visual-scene scene-serve cafe-scene"><div class="kitchen-zone">Keuken</div>'+job.tables.map((dish,i)=>{const [x,y]=tablesXY[i];const pos='left:'+x+'%;top:'+y+'%';return '<div class="table-zone" style="'+pos+'"></div><button class="table-pin" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+'" '+(job.done.has(dish)?'disabled':'')+'>'+(job.done.has(dish)?'✓':foodArt(dish))+(i+1)+'</button>';}).join('')+'<img class="worker" draggable="false" alt="" src="./sprite-staff.png" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"></div><div class="tray" aria-label="Dienblad">'+job.tray.map((item,i)=>job.done.has(item)?'':imageButton('tray:'+i,item,foodArt(item),job.selected===i)).join('')+'</div>';
   case 'clean':return '<p>Beweeg de medewerker over de vloer en dweil alle vlekken.</p><strong id="dirt-count">'+job.dirt.size+' vlekken over</strong><div class="visual-scene scene-clean"><div class="clean-play"><div class="worker mop-actor" aria-hidden="true"><img src="./sprite-staff.png" alt="" draggable="false"><span class="mop-head"></span></div><div class="board floor clean-board" style="--cols:5">'+Array.from({length:25},(_,i)=>'<button data-clean="'+i+'" class="tile floor-tile" aria-label="'+(job.dirt.has(i)?'Vlek':'Schone tegel')+'">'+(job.dirt.has(i)?'<span class="stain '+(job.dirt.get(i)===1?'light':'')+'"></span>':'')+'</button>').join('')+'</div></div></div>';
-  case 'shelves':return '<p>Sleep de producten uit de doos naar de juiste plek.</p><div class="stock-box" aria-label="Doos met producten">'+job.items.map(([label],i)=>job.done.has(i)?'':imageButton('product:'+i,label,foodArt(label))).join('')+'</div><div class="shop-shelf" aria-label="Winkelschap">'+job.groups.map((group,i)=>'<div data-shelf="'+i+'" class="shelf-bin drop-zone '+['cooler','basket','produce'][i]+'"><span>'+group+'</span><span class="display-stock">'+[...job.done].filter(item=>job.items[item][1]===i).map(item=>foodArt(job.items[item][0])).join('')+'</span></div>').join('')+'</div>';
+  case 'shelves':return '<p>Sleep de producten uit de doos naar de juiste plek.</p><div class="stock-box" aria-label="Doos met producten">'+job.items.map(([label],i)=>job.done.has(i)?'':imageButton('product:'+i,label,foodArt(label))).join('')+'</div><div class="shop-shelf staged-shop" aria-label="Koeling, broodmand en fruitkist">'+job.groups.map((group,i)=>'<div data-shelf="'+i+'" class="shelf-bin drop-zone '+['cooler','basket','produce'][i]+'"><span>'+group+'</span><span class="display-stock">'+[...job.done].filter(item=>job.items[item][1]===i).map(item=>foodArt(job.items[item][0])).join('')+'</span></div>').join('')+'</div>';
   case 'clothes':{
    const row=job.rounds[job.n];
    if(job.fitting)return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,job.fitting.choice,'happy')+jobBtn('next-customer','Volgende klant','primary');
