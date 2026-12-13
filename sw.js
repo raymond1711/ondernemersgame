@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'stationsplein:' + scope + ':';
-const cacheName = prefix + '530c3ad019591d63';
+const cacheName = prefix + '95526720fa9270d6';
 const files = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const urls = new Set(files.map(file => new URL(file, scope).href));
 const index = new URL('index.html', scope).href;

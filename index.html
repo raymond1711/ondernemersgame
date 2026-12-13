@@ -2,12 +2,12 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#153d32"><title>Stationsplein</title>
+<meta name="theme-color" content="#153d32"><title>Ondernemersgame</title>
 <!-- PWA -->
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Stationsplein">
+<meta name="apple-mobile-web-app-title" content="Ondernemersgame">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#153d32;color:#173b31;font:16px system-ui,sans-serif}button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px;font-weight:750;background:#f2deb0;min-height:44px}button:focus-visible{outline:3px solid #ec8c20;outline-offset:2px}button:disabled{opacity:.55;cursor:default}#app{position:relative;max-width:570px;margin:auto;height:100dvh;min-height:530px;overflow:hidden;background:#d7ac76 center/cover no-repeat;isolation:isolate}#app:before{content:"";position:absolute;inset:0;background:linear-gradient(#14282078,transparent 25%,transparent 55%,#14282088);z-index:-1}header{display:flex;justify-content:space-between;align-items:center;padding: max(14px,env(safe-area-inset-top)) 14px 0;gap:8px}.pill{background:#fff5da;border-radius:12px;padding:9px 13px;font-weight:800;box-shadow:0 3px 12px #0003}footer{position:absolute;bottom:0;inset-inline:0;background:#fff2d6;padding:8px 8px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:5px;border-top:1px solid #e6cc98}footer button{background:transparent;font-size:14px}footer button[aria-current=true]{background:#f5d485}.panel{position:absolute;bottom:calc(68px + env(safe-area-inset-bottom));inset-inline:10px;padding:15px;background:#fff3dc;border-radius:19px;box-shadow:0 8px 40px #0005;max-height:62%;overflow:auto}.compact{padding:10px 13px}h1,h2,p{margin:0 0 8px}h1{font-size:21px}h2{font-size:18px}p,small{line-height:1.35}.row{display:flex;align-items:center;justify-content:space-between;gap:7px}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.actions button{flex:1}.primary{background:#235744;color:#fff4d8}.marker{position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 4px 20px #0006;background:#ffd680}.marker:after{content:"";position:absolute;left:calc(50% - 7px);bottom:-7px;width:14px;height:14px;background:inherit;transform:rotate(45deg)}.muted{color:#4d5e51;font-size:14px}.ride{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-1}.controls{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:12px;right:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.controls button{min-height:56px;touch-action:none;user-select:none}.ridebar{position:absolute;top:65px;inset-inline:14px;color:#fff;background:#153d32e8;padding:10px;border-radius:12px}.ridebar progress{width:100%;accent-color:#ffc961}.report{display:grid;grid-template-columns:1fr auto;gap:5px 16px;margin:10px 0}.notice{margin:7px 0 0;font-size:14px;color:#345543}.toplabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.visually-hidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #app{background-position:center 42%}
@@ -201,7 +201,7 @@ function renderJobs(){
  app.classList.toggle('job-active',Boolean(job));
  app.style.backgroundImage='url('+art.map+')';
  if(!job){
-  app.innerHTML='<header class="job-header"><strong class="pill">Stationsplein</strong></header><section class="job-sheet lobby"><h1>Test de minigames</h1><p>Kies een klus om te spelen.</p><div class="job-list">'+games.map(([id,title,desc,emoji])=>jobBtn('open:'+id,'<span class="game-icon" aria-hidden="true">'+emoji+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span>','job-card')).join('')+'</div></section>';
+  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong></header><section class="job-sheet lobby"><h1>Test de minigames</h1><p>Kies een klus om te spelen.</p><div class="job-list">'+games.map(([id,title,desc,emoji])=>jobBtn('open:'+id,'<span class="game-icon" aria-hidden="true">'+emoji+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span>','job-card')).join('')+'</div></section>';
   return;
  }
  const info=games.find(game=>game[0]===job.id);
