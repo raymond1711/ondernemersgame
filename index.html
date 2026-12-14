@@ -205,6 +205,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .staged-stock .drop-zone:nth-child(3){--stock-base:62%;--shelf-opening:4% 3% 35% 3%;--lip-mask:polygon(0 58%,100% 58%,100% 100%,0 100%)}
 .staged-stock .drop-zone .stock-item{top:var(--stock-base);bottom:auto;width:var(--stock-product-width);height:var(--stock-product-height);transform:translate(-50%,-100%);z-index:1}
 .staged-stock .drop-zone::after{content:"";position:absolute;inset:0;background:url("./world-stock.webp") var(--shelf) 0%/300% 500% no-repeat;clip-path:var(--lip-mask);z-index:2;pointer-events:none}
+.level-chip{vertical-align:middle;display:inline-block;font-size:12px;font-weight:650;letter-spacing:0;border-radius:6px;padding:2px 6px;background:#eee1c2;color:#43594b}
 </style>
 </head>
 <body><main id="app"></main>
@@ -218,7 +219,7 @@ let view='jobs',drive=null,frame=0;
 function show(){
  app.classList.remove('job-active');
  app.style.backgroundImage='';
- app.innerHTML='<header class="ride-top"><span class="pill">Bevoorraad de kiosk</span>'+playerBadge(true)+jobBtn('stop-drive','Alle spellen')+'</header><canvas class="ride" aria-label="Bevoorradingsrit door de stad"></canvas><div class="ridebar"><small id="drive-info">Houd Gas ingedrukt. Volg de weg.</small><progress id="distance" max="1" value="0" aria-label="Afstand naar de kiosk"></progress></div>'+clockMarkup(true)+'<div class="controls"><button data-hold="left" aria-label="Stuur links">'+icon('left')+'</button><button data-hold="right" aria-label="Stuur rechts">'+icon('right')+'</button><button data-hold="gas" class="primary" aria-label="Gas">'+icon('gas')+'</button></div>';
+ app.innerHTML='<header class="ride-top"><span class="pill">Level '+(job.variant+1)+'</span>'+playerBadge(true)+jobBtn('stop-drive','Alle spellen')+'</header><canvas class="ride" aria-label="Bevoorradingsrit door de stad"></canvas><div class="ridebar"><small id="drive-info">Houd Gas ingedrukt. Volg de weg.</small><progress id="distance" max="1" value="0" aria-label="Afstand naar de kiosk"></progress></div>'+clockMarkup(true)+'<div class="controls"><button data-hold="left" aria-label="Stuur links">'+icon('left')+'</button><button data-hold="right" aria-label="Stuur rechts">'+icon('right')+'</button><button data-hold="gas" class="primary" aria-label="Gas">'+icon('gas')+'</button></div>';
  bindDrive();
 }
 app.addEventListener('click',event=>{
@@ -333,7 +334,7 @@ function bindDrive(){
       drawActor(kiosk,fitActor(kiosk,x,y,64*scale,57*scale),'#397662');
     }
     const traffic=[];
-    for(const obstacle of shipObstacles){
+    for(const obstacle of job.obstacles){
       const depth=obstacle.z-d.z;
       if(depth< -51||depth>650)continue;
       const lane=obstacle.x+(obstacle.kind==='bike'?.04*Math.sin(d.z/16):0);
@@ -478,10 +479,55 @@ function deliveryAddresses(route,mirrored){
  return addresses;
 }
 const warehouseMaps=[
- ['#######','#.....#','#.....#','#.x.x.#','#.o.o.#','#..S..#','#######'],
- ['#######','#.....#','#.....#','#x...x#','#.o.o.#','#..S..#','#######']
+ ['#######','#.....#','#.....#','#.S.o.#','#..ox.#','#...x.#','#######'],
+ ['#######','#.x...#','#..o..#','#...ox#','#....S#','#.....#','#######'],
+ ['#######','#.....#','#.ox..#','#..o.x#','#...S.#','#.....#','#######'],
+ ['#######','#.....#','#x....#','#.o.ox#','#....S#','#.....#','#######'],
+ ['#######','#...S.#','#.....#','#...ox#','#..o..#','#...x.#','#######']
 ];
-let job=null, serial=0;
+function rotateCleaningTile(index,turns,mirror){
+ let row=Math.floor(index/5),col=index%5;
+ if(mirror)col=4-col;
+ for(let turn=0;turn<turns;turn++)[row,col]=[col,4-row];
+ return row*5+col;
+}
+const dirtPattern=[0,2,4,5,10,14,17,23];
+const driveLevels=[
+ {side:1,distances:[160,265,385,505,615,740]},
+ {side:-1,distances:[160,265,385,505,615,740]},
+ {side:1,distances:[145,253,377,493,606,726]},
+ {side:-1,distances:[176,279,400,518,628,756]},
+ {side:1,distances:[170,281,399,515,626,749]}
+];
+const gameLevels={
+ drive:driveLevels,
+ deliver:[
+  {start:30,targets:'RBY',mirror:false},
+  {start:32,targets:'RBG',mirror:true},
+  {start:48,targets:'RGP',mirror:false},
+  {start:12,targets:'BGP',mirror:true},
+  {start:70,targets:'YGP',mirror:false}
+ ],
+ warehouse:warehouseMaps,
+ orders:[
+  [[0,1,2],[4,3,1],[5,0,3]],
+  [[4,1,2],[0,5,3],[5,4,2]],
+  [[5,1,3],[0,4,2],[0,1,3]],
+  [[0,1,3],[5,2,1],[4,5,3]],
+  [[4,0,3],[5,1,2],[4,2,5]]
+ ],
+ serve:[[0,2,1,4],[3,0,5,2],[1,4,3,0],[5,2,4,1],[2,5,0,3]],
+ clean:[[0,false],[1,false],[2,false],[3,false],[0,true]],
+ shelves:[
+  [0,2,4,1,3,5,4,0,3,2,5,1],
+  [5,3,1,0,4,2,5,1,3,4,2,0],
+  [2,0,5,4,1,3,1,5,0,2,3,4],
+  [4,1,3,2,5,0,3,0,4,1,2,5],
+  [1,4,2,5,0,3,2,4,0,5,1,3]
+ ],
+ clothes:[[0,1,4],[2,5,0],[1,3,2],[4,0,5],[3,2,4]]
+};
+let job=null;
 const recordKey='ondernemersgame-best-times';
 const playerKey='ondernemersgame-player';
 let playerChoice=null,selectingPlayer=false;
@@ -595,40 +641,46 @@ async function requestJob(id,button){
  beginJob(id);
 }
 function beginJob(id){
- const variant=serial++;
+ const levels=gameLevels[id];
+ const variant=Math.floor(Math.random()*levels.length),level=levels[variant];
  job={id,variant,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice};
  resetTimer();
  if(id==='deliver'){
-  Object.assign(job,makeBoard(deliveryMap,variant%2===1));
-  job.addresses=deliveryAddresses(job,variant%2===1);
-  job.targets=[...['RBG','BRP','YGP'][variant%3]];
+  Object.assign(job,makeBoard(deliveryMap,level.mirror));
+  const col=level.start%job.width;
+  job.start=level.mirror?level.start-col+(job.width-1-col):level.start;
+  job.mirrored=level.mirror;
+  job.addresses=deliveryAddresses(job,level.mirror);
+  job.targets=[...level.targets];
   job.done=new Set();job.pos=job.start;job.budget=deliveryBudget(job)+4;job.heading=0;
  }
  if(id==='warehouse'){
-  Object.assign(job,makeBoard(warehouseMaps[variant%warehouseMaps.length],variant%4>=2));
+  Object.assign(job,makeBoard(level,false));
   job.crates=new Set(job.board.map((item,index)=>item==='o'?index:-1).filter(i=>i>=0));
   job.pos=job.start;job.history=[];
  }
  if(id==='orders'){
-  job.rounds=Array.from({length:3},()=>shuffle(products).slice(0,3));
+  job.rounds=level.map(order=>order.map(product=>products[product]));
   job.selected=[];
  }
  if(id==='serve'){
-  job.tables=shuffle(dishes).slice(0,4);job.tray=shuffle(job.tables);
+  job.tables=level.map(dish=>dishes[dish]);job.tray=shuffle(job.tables);
   job.done=new Set();job.selected=null;job.workerXY=[50,34];job.walking=false;
  }
  if(id==='clean'){
-  job.dirt=new Map(shuffle(Array.from({length:25},(_,i)=>i).filter(i=>!cleanObstacles.has(i))).slice(0,8).map((cell,i)=>[cell,i%3===0?2:1]));
+  job.dirt=new Map(dirtPattern.map((cell,i)=>[rotateCleaningTile(cell,...level),i%3===0?2:1]));
  }
  if(id==='shelves'){
   job.groups=['Koeling','Broodmand','Fruitkist'];
-  job.items=shuffle([['Melk',0],['Melk',0],['Sap',0],['Sap',0],['Baguette',1],['Baguette',1],['Croissant',1],['Croissant',1],['Appel',2],['Appel',2],['Druiven',2],['Druiven',2]]);
+  const items=stockTypes.flat();
+  job.items=level.map(index=>[items[index],Math.floor(index/2)]);
   job.done=new Set();job.selected=null;
  }
  if(id==='clothes'){
-  job.rounds=shuffle(clothing).slice(0,3);job.options=shuffle([3,4,5]);job.fitting=null;
+  job.rounds=level.map(customer=>clothing[customer]);job.options=shuffle([3,4,5]);job.fitting=null;
  }
  if(id==='drive'){
+  job.obstacles=shipObstacles.map((obstacle,i)=>({...obstacle,x:obstacle.x*level.side,z:level.distances[i]}));
   view='ride';drive={z:0,x:0,speed:0,last:0,held:{}};show();
  } else renderJobs();
 }
@@ -678,7 +730,7 @@ function renderJobs(){
  const content=lost
   ? '<div class="outcome">'+(job.fitting?fittingScene(job.fitting.row,job.fitting.choice,job.fitting.mood):'')+'<h2>Poging voorbij</h2><p>'+job.feedback+'</p><div class="job-actions">'+jobBtn('retry','Opnieuw spelen','primary')+jobBtn('menu','Alle spellen')+'</div></div>'
   : won?'<div class="final-play" inert>'+gameContent()+'</div>':gameContent();
- app.innerHTML='<header class="job-header">'+jobBtn('menu','Alle spellen')+playerBadge(job.id==='deliver')+jobBtn('retry','Herstart')+'</header><section class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+'</h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
+ app.innerHTML='<header class="job-header">'+jobBtn('menu','Alle spellen')+playerBadge(job.id==='deliver')+jobBtn('retry','Herstart')+'</header><section class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+' <small class="level-chip">Level '+(job.variant+1)+'</small></h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
  if(won){const sheet=app.querySelector('.job-sheet');if(sheet)sheet.scrollTop=scroll;}
 }
 function warehouseActor(motion){
@@ -714,7 +766,7 @@ function gridGame(){
  const hint=delivery?'<div class="job-meta"><strong>'+job.budget+' stappen</strong><span class="package-row" aria-label="Nog te bezorgen">'+pending.map(c=>'<span class="package-mark" style="--parcel:'+colors[c][1]+'" role="img" aria-label="Pakket '+colors[c][0]+'">'+sprite('crate')+'</span>').join('')+'</span></div>'
  :'<p>Schuif de kratten op de gemarkeerde plekken.</p>';
  const controls=['left','up','down','right'].map(key=>'<button class="arrow" data-job="move:'+key+'" aria-label="'+directionLabels[key]+'">'+icon(key)+'</button>').join('');
- return hint+'<div class="board '+'world-board '+(delivery?'city-board maze-board'+(job.variant%2===1?' mirrored':''):'warehouse-board')+'" style="--cols:'+job.width+'">'+squares+'</div><div class="'+'dpad'+'">'+controls+'</div>'+(!delivery?jobBtn('undo','Zet terug','',!job.history.length):'');
+ return hint+'<div class="board '+'world-board '+(delivery?'city-board maze-board'+(job.mirrored?' mirrored':''):'warehouse-board')+'" style="--cols:'+job.width+'">'+squares+'</div><div class="'+'dpad'+'">'+controls+'</div>'+(!delivery?jobBtn('undo','Zet terug','',!job.history.length):'');
 }
 function choices(items,action,selected=[]){
  return '<div class="choices">'+items.map(([label,i])=>jobBtn(action+':'+i,label,selected.includes(i)?'picked':'')).join('')+'</div>';
