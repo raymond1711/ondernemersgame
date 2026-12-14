@@ -233,19 +233,20 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .clothes-rack .product-card .garment-preview{flex:none;width:100%;height:auto;aspect-ratio:var(--garment-ratio)}
 .clothes-rack .product-card .garment-label{position:static;background:none;color:inherit;padding:2px 0;font-size:clamp(10px,2.9vw,13px);line-height:1.15;overflow-wrap:anywhere}
 .six-stock .drop-zone .shelf-goods{clip-path:none}
-.six-stock .drop-zone .shelf-goods .stock-item{display:flex;align-items:end;justify-content:center;top:var(--stock-base);left:var(--slot);width:25%;height:var(--product-space);transform:translate(-50%,-100%)}
+.six-stock .drop-zone .shelf-goods .stock-item{display:flex;align-items:end;justify-content:center;top:var(--stock-base);left:var(--slot);width:31%;height:var(--product-space);transform:translate(-50%,-100%)}
 .six-stock .drop-zone .shelf-goods .stock-item .stock-product-art{width:100%;height:100%;object-fit:contain;object-position:center bottom}
-.six-stock .drop-zone:nth-child(1){--stock-base:82%;--product-space:61%;--lip-mask:polygon(5% 79%,95% 79%,95% 97%,5% 97%)}
+.six-stock .drop-zone:nth-child(1){--stock-base:82%;--product-space:67%;--lip-mask:polygon(5% 79%,95% 79%,95% 97%,5% 97%)}
 .six-stock .drop-zone:nth-child(1) .shelf-goods::after{content:"";position:absolute;inset:0;background-image:url("./world-level-shelves.webp");background-repeat:no-repeat;background-size:300% 200%;background-position:0 0;clip-path:polygon(5.5% 68%,6.5% 65.5%,10% 64%,94% 64%,97% 65.5%,98.5% 68%,96% 68%,94% 66.5%,11% 66.5%,8% 68%)}
-.six-stock .drop-zone:nth-child(2){--stock-base:53%;--product-space:43%;--lip-mask:polygon(0 41%,14% 43%,35% 45%,64% 45%,85% 43%,100% 39%,100% 100%,0 100%)}
-.six-stock .drop-zone:nth-child(3){--stock-base:67%;--product-space:47%;--lip-mask:polygon(0 59%,100% 59%,100% 100%,0 100%)}
-.six-stock .drop-zone:nth-child(4){--stock-base:84%;--product-space:54%;--lip-mask:polygon(0 84%,100% 84%,100% 100%,0 100%)}
-.six-stock .drop-zone:nth-child(5){--stock-base:82%;--product-space:26%;--lip-mask:polygon(0 80%,100% 80%,100% 100%,0 100%)}
-.six-stock .drop-zone:nth-child(6){--stock-base:85%;--product-space:26%;--lip-mask:polygon(0 82%,100% 82%,100% 100%,0 100%)}
+.six-stock .drop-zone:nth-child(2){--stock-base:53%;--product-space:49%;--lip-mask:polygon(0 41%,14% 43%,35% 45%,64% 45%,85% 43%,100% 39%,100% 100%,0 100%)}
+.six-stock .drop-zone:nth-child(3){--stock-base:67%;--product-space:53%;--lip-mask:polygon(0 59%,100% 59%,100% 100%,0 100%)}
+.six-stock .drop-zone:nth-child(4){--stock-base:84%;--product-space:62%;--lip-mask:polygon(0 84%,100% 84%,100% 100%,0 100%)}
+.six-stock .drop-zone:nth-child(5){--stock-base:82%;--product-space:35%;--lip-mask:polygon(0 80%,100% 80%,100% 100%,0 100%)}
+.six-stock .drop-zone:nth-child(6){--stock-base:85%;--product-space:35%;--lip-mask:polygon(0 82%,100% 82%,100% 100%,0 100%)}
 .stock-interior .product-card .stock-product-art{width:100%;height:100%;max-height:100%;object-fit:contain}
 
 .clothes-rack{--garment-ratio:104/118}
 .clothes-rack.extra-options{--garment-ratio:104/118}
+.clothes-rack .product-card .garment-preview.added-garment{background-image:url("./world-fourth-garments.webp");background-position:0 var(--customer);background-size:100% 600%;aspect-ratio:104/118}
 </style>
 </head>
 <body><main id="app"></main>
@@ -370,10 +371,22 @@ function bindDrive(){
           const front=Math.max(near,kioskNear),back=Math.min(far,kioskFar);
           if(front<back){
             const u=z=>(kioskFar-z)/(kioskFar-kioskNear);
-            surface(kiosk,[project(wallX,155,back),project(wallX,155,front),project(wallX,2,front),project(wallX,2,back)],'#985f48',.13,u(back),u(front));
+            surface(kiosk,[project(wallX,155,back),project(wallX,155,front),project(wallX,2,front),project(wallX,2,back)],'#985f48',.02,u(back),u(front));
           }
         }
       }
+    }
+    if(kioskNear<570){
+      const signDepth=kioskNear+108;
+      const [left,top]=project(69,82,signDepth),[right,bottom]=project(106,62,signDepth);
+      const width=right-left,height=bottom-top;
+      ctx.fillStyle='#53432d';ctx.fillRect(left,top+3,width+2,height);
+      ctx.fillStyle='#edbc59';ctx.fillRect(left,top,width,height);
+      ctx.fillStyle='#184d3a';ctx.fillRect(left+1,top+1,width-2,height-2);
+      ctx.fillStyle='#fff0bb';
+      ctx.font='bold '+Math.max(3,Math.floor(height*.73))+'px sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('KIOSK',(left+right)/2,(top+bottom)/2,width-4);
     }
     const [vx,vy]=project(d.x*69,0,75);
     const player=fitActor(van,vx,vy+6,Math.min(w*.29,h*.17),w*.23);
@@ -504,12 +517,12 @@ const colors={R:['Rood','#ab2836'],B:['Blauw','#225b9b'],G:['Groen','#25674d'],Y
 const products=['Burger','Friet','Cola','Water','Wrap','Nuggets'];
 const dishes=['Soep','Pasta','Salade','Tosti','Pannenkoek','Appeltaart'];
 const clothing=[
- ['Man','Jeans en een wit T-shirt','Ik ga uit eten en zoek een nette extra laag.','Colbert','Regenjas','Sportvest'],
- ['Vrouw','Zomerjurk en sandalen','Ik moet tien minuten door de regen fietsen.','Lichte regenjas','Wollen trui','Zonnebril'],
- ['Man','Korte broek en hardloopschoenen','Ik ga hardlopen en wil iets dat luchtig zit.','Ademend sportshirt','Nette blouse','Winterjas'],
- ['Vrouw','Donkere broek en laarzen','Ik heb buiten een afspraak en krijg het snel koud.','Warme wollen jas','Linnen top','Dunne regenponcho'],
- ['Man','Chino en nette schoenen','Ik zoek een rustig overhemd voor een sollicitatie.','Effen overhemd','Voetbalshirt','Hawaii-shirt'],
- ['Vrouw','Jeans en sneakers','Ik ga de hele dag winkelen en wil een comfortabele extra laag.','Zacht vest','Gala-jurk','Hoge hakken'],
+ ['Man','Jeans en een wit T-shirt','Ik ga uit eten en zoek een nette extra laag.','Colbert','Regenjas','Sportvest','Gevoerd werkvest'],
+ ['Vrouw','Zomerjurk en sandalen','Ik moet tien minuten door de regen fietsen.','Lichte regenjas','Wollen trui','Zonnebril','Spijkerjasje'],
+ ['Man','Korte broek en hardloopschoenen','Ik ga hardlopen en wil iets dat luchtig zit.','Ademend sportshirt','Nette blouse','Winterjas','Dikke hoodie'],
+ ['Vrouw','Donkere broek en laarzen','Ik heb buiten een afspraak en krijg het snel koud.','Warme wollen jas','Linnen top','Dunne regenponcho','Katoenen T-shirt'],
+ ['Man','Chino en nette schoenen','Ik zoek een rustig overhemd voor een sollicitatie.','Effen overhemd','Voetbalshirt','Hawaii-shirt','Geruit flanellen overhemd'],
+ ['Vrouw','Jeans en sneakers','Ik ga de hele dag winkelen en wil een comfortabele extra laag.','Zacht vest','Gala-jurk','Hoge hakken','Leren bikerjack'],
  ['Man','Groene trui en donkerblauwe broek','Ik ga buiten een uur wandelen in de regen.','Waterdichte jas','Linnen overshirt','Tweed jasje','Sportwindjack'],
  ['Vrouw','Gestreept shirt en lichte jeans','Ik moet zo naar een formeel gesprek. Wat kan ik hierover dragen?','Nette blazer','Regenjas','Sporthoodie','Gebreid vest'],
  ['Man','Zwart T-shirt en chino','Ik ga buiten staan wachten en het vriest. Wat houdt me warm?','Dikke wollen jas','Dun T-shirt','Canvas gilet','Voetbalshirt'],
@@ -877,7 +890,7 @@ function clothingOptions(customer){
  return shuffle(Array.from({length:customer.length-3},(_,i)=>i+3));
 }
 function stockContents(shelf){
- const positions=[24,50,76];
+ const positions=[22,50,78];
  const active=stockGroups[shelf].products.filter(label=>job.items.some(([name,group])=>group===shelf&&name===label));
  return active.map((label,i)=>{
   const placed=job.items.some(([name,group],index)=>group===shelf&&name===label&&job.done.has(index));
@@ -895,7 +908,7 @@ function gameContent(){
    const row=job.rounds[job.n];
    if(job.fitting)return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,job.fitting.choice,'happy')+(job.won?'':jobBtn('next-customer','Volgende klant','primary'));
    const customer=clothing.indexOf(row),extra=customer>=6;
-   return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,null,'neutral')+'<div class="choices clothes-rack '+(extra?'extra-options':'')+'" style="--choices:'+job.options.length+'">'+job.options.map(i=>jobBtn('advice:'+i,'<span class="garment-preview" aria-hidden="true" style="--garment:'+(i-3)*(extra?100/3:50)+'%;--customer:'+(extra?(customer-6)*100/3:customer*20)+'%"></span><span class="garment-label">'+row[i]+'</span>','product-card')).join('')+'</div>';
+   return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,null,'neutral')+'<div class="choices clothes-rack '+(extra?'extra-options':'')+'" style="--choices:'+job.options.length+'">'+job.options.map(i=>jobBtn('advice:'+i,'<span class="garment-preview'+(!extra&&i===6?' added-garment':'')+'" aria-hidden="true" style="--garment:'+(i-3)*(extra||i===6?100/3:50)+'%;--customer:'+(extra?(customer-6)*100/3:customer*20)+'%"></span><span class="garment-label">'+row[i]+'</span>','product-card')).join('')+'</div>';
   }
  }
 }
