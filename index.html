@@ -153,6 +153,18 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .ride-top{gap:4px}.ride-top>.pill{font-size:13px;padding:4px 7px}.ride-top button{font-size:13px;padding:4px 7px}
 
 .maze-board .wall.maze-address{position:relative;overflow:visible;z-index:2}.maze-address .address-mark{position:absolute;width:14px;height:14px;left:var(--address-x);top:var(--address-y);border:2px solid #fff3d4;border-radius:4px;background:var(--house);transform:translate(-50%,-50%);box-shadow:0 2px 4px #412918a0;pointer-events:none}.maze-address .address-mark.delivered{opacity:.45}
+
+.city-board.maze-board .tile img.van{width:77%;height:90%;top:3%;filter:drop-shadow(0 2px 2px #30201a) drop-shadow(0 0 2px #fff3cc)}
+.maze-address .delivered-parcel{position:absolute;width:60%;height:60%;object-fit:contain;left:var(--address-x);top:var(--address-y);transform:translate(-50%,-50%);filter:drop-shadow(0 2px 2px #3e3022b0);z-index:3;pointer-events:none}
+.warehouse-motion.gliding{animation-duration:.16s;animation-timing-function:linear}
+.warehouse-motion.pushing .walker-art{transform:translate(calc(var(--dx)*24%),calc(var(--dy)*24%)) rotate(var(--face));transform-origin:50% 50%}
+.board.warehouse-board .crate-straight{width:77%;height:77%;object-fit:contain}
+.scene-orders.shelf-scene .food-shelf .product-card{overflow:hidden;isolation:isolate}
+.scene-orders.shelf-scene .food-shelf .product-card img{height:88%;transform:translateY(12%);filter:drop-shadow(0 1px 2px #1f120eb0)}
+.food-shelf .product-card::before{content:"";position:absolute;inset:auto 0 0;height:18%;background:linear-gradient(180deg,#655247,#af9065 40%,#5f4c38);opacity:.83;z-index:1;pointer-events:none;border-radius:0 0 6px 6px}
+.food-shelf .drink-slot::before{background:linear-gradient(#839da2,#424a4b)}
+.cafe-scene .cafe-walker{width:29%;height:39%}.cafe-walker .carry-dish{left:36%;top:50%;width:33%;height:23%}
+.stock-box{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,45px);grid-auto-rows:45px}.stock-box .vacated-slot{display:block;min-width:0}
 </style>
 </head>
 <body><main id="app"></main>
@@ -199,6 +211,11 @@ function bindDrive(){
     return {x:x-width/2,y:y-height,w:width,h:height};
   }
   function drawActor(image,box,color){
+    const x=box.x+box.w*.5,y=box.y+box.h*.94,rx=box.w*.62,ry=Math.max(2,box.w*.17);
+    ctx.save();ctx.translate(x,y);ctx.scale(1,ry/rx);
+    const shadow=ctx.createRadialGradient(0,0,rx*.08,0,0,rx);
+    shadow.addColorStop(0,'rgba(39,28,21,.48)');shadow.addColorStop(1,'rgba(39,28,21,0)');
+    ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(0,0,rx,0,Math.PI*2);ctx.fill();ctx.restore();
     if(ready(image))ctx.drawImage(image,box.x,box.y,box.w,box.h);
     else {ctx.fillStyle=color;ctx.fillRect(box.x,box.y,box.w,box.h);}
   }
@@ -215,13 +232,13 @@ function bindDrive(){
     ctx.save();ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.lineTo(x2,y2);ctx.closePath();ctx.clip();
     ctx.transform(a,b,c,d,e,f);ctx.drawImage(image,0,0);ctx.restore();
   }
-  function surface(image,points,color,shade=0){
+  function surface(image,points,color,shade=0,u0=0,u1=1){
     function outline(){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();}
     outline();ctx.fillStyle=color;ctx.fill();
     if(ready(image)){
       const w=image.naturalWidth,h=image.naturalHeight;
-      triangle(image,[[0,0],[w,0],[0,h]],[points[0],points[1],points[3]]);
-      triangle(image,[[w,0],[w,h],[0,h]],[points[1],points[2],points[3]]);
+      triangle(image,[[w*u0,0],[w*u1,0],[w*u0,h]],[points[0],points[1],points[3]]);
+      triangle(image,[[w*u1,0],[w*u1,h],[w*u0,h]],[points[1],points[2],points[3]]);
     }
     if(shade){outline();ctx.fillStyle='rgba(46,45,36,'+shade+')';ctx.fill();}
   }
@@ -258,7 +275,11 @@ function bindDrive(){
         surface(sidewalk,[project(edge,2,far),project(edge,2,near),project(edge,0,near),project(edge,0,far)],'#8d7660',shade);
         const wall=facades[(i+(side>0?1:0))%facades.length];
         const from=side<0?near:far,to=side<0?far:near;
-        surface(wall,[project(out,170,from),project(out,170,to),project(out,2,to),project(out,2,from)],side<0?'#97684e':'#96634e',shade+(side<0?.08:0));
+        const wallX=out+side*2;
+        for(let band=0;band<3;band++){
+          const a=band/3,b=(band+1)/3,za=from+(to-from)*a,zb=from+(to-from)*b;
+          surface(wall,[project(wallX,155,za),project(wallX,155,zb),project(wallX,2,zb),project(wallX,2,za)],side<0?'#97684e':'#96634e',shade+(side<0?.12:.03),a,b);
+        }
       }
     }
     const [vx,vy]=project(d.x*69,0,75);
@@ -553,6 +574,12 @@ function finishJob(won,note){
  job.ended=true;job.won=won;job.feedback=note;
  if(won){
   job.result=saveFinish(job);
+  if(job.id==='warehouse'){
+   const board=app.querySelector('.warehouse-board');
+   if(board)board.inert=true;
+   app.insertAdjacentHTML('beforeend',resultMarkup());
+   return;
+  }
   if(job.id==='drive'){
    app.querySelector('.ride-clock')?.remove();
    app.querySelector('.controls')?.remove();
@@ -585,11 +612,11 @@ function renderJobs(){
  const content=lost
   ? '<div class="outcome">'+(job.fitting?fittingScene(job.fitting.row,job.fitting.choice,job.fitting.mood):'')+'<h2>Poging voorbij</h2><p>'+job.feedback+'</p><div class="job-actions">'+jobBtn('retry','Opnieuw spelen','primary')+jobBtn('menu','Alle spellen')+'</div></div>'
   : won?'<div class="final-play" inert>'+gameContent()+'</div>':gameContent();
- app.innerHTML='<header class="job-header">'+jobBtn('menu','Alle spellen')+playerBadge(job.id==='deliver')+jobBtn('retry','Herstart')+'</header><section class="job-sheet player-'+job.player+' '+(dock?'timed-sheet':'')+'"><h1>'+info[1]+'</h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
+ app.innerHTML='<header class="job-header">'+jobBtn('menu','Alle spellen')+playerBadge(job.id==='deliver')+jobBtn('retry','Herstart')+'</header><section class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+'</h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
  if(won){const sheet=app.querySelector('.job-sheet');if(sheet)sheet.scrollTop=scroll;}
 }
 function warehouseActor(motion){
- const style=motion?' style="--dx:'+motion.dc+';--dy:'+motion.dr+'"':'';
+ const style=motion?' style="--dx:'+motion.dc+';--dy:'+motion.dr+';--face:'+(motion.dr<0?180:motion.dc>0?-90:motion.dc<0?90:0)+'deg"':'';
  return '<span class="warehouse-motion'+(motion?' gliding':'')+(motion?.pushing?' pushing':'')+'"'+style+'><span class="walker-art"></span></span>';
 }
 function gridGame(){
@@ -603,14 +630,15 @@ function gridGame(){
    if(!address)return '<span class="wall '+className+'"></span>';
    const [label,color]=colors[address.code];
    const state=job.done.has(address.code)?' geleverd':'';
-   return '<span class="wall maze-address '+className+'" role="img" aria-label="Huis '+label+state+'"><span class="address-mark '+(state?'delivered':'')+'" style="--house:'+color+';--address-x:'+(50-address.dx*20)+'%;--address-y:'+(50-address.dy*20)+'%"></span></span>';
+   const markerStyle='--house:'+color+';--address-x:'+(50-address.dx*20)+'%;--address-y:'+(50-address.dy*20)+'%';
+   return '<span class="wall maze-address '+className+'" role="img" aria-label="Huis '+label+state+'"><span class="address-mark '+(state?'delivered':'')+'" style="'+markerStyle+'"></span>'+(state?'<img class="delivered-parcel" src="./sprite-crate.png" style="'+markerStyle+'" alt="">':'')+'</span>';
   }
   const house=colors[cell];
   const crate=job.crates?.has(index);
   const target=cell==='x';
   const character=index===job.pos;
   const van='<img class="tile-art van" style="--heading:'+job.heading+'deg" src="./world-mini-van.webp" alt="">';
-  const symbol=delivery?(character?van:''):character?warehouseActor(job.motion):crate?(job.motion?.crate===index?'<span class="warehouse-motion gliding" style="--dx:'+job.motion.dc+';--dy:'+job.motion.dr+'">'+sprite('crate','tile-art')+'</span>':sprite('crate','tile-art')):'';
+  const symbol=delivery?(character?van:''):character?warehouseActor(job.motion):crate?(job.motion?.crate===index?'<span class="warehouse-motion gliding" style="--dx:'+job.motion.dc+';--dy:'+job.motion.dr+'">'+sprite('crate-straight','tile-art crate-straight')+'</span>':sprite('crate-straight','tile-art crate-straight')):'';
   const style=house?' style="--house:'+house[1]+'"':'';
   const cls=target?'target':'path';
   return '<button class="tile '+cls+'"'+style+' data-job="tile:'+index+'" aria-label="'+(character?'Jouw positie':house?'Straat bij huis '+house[0]:crate?'Krat':target?'Doelvak':'Vrij vak')+'">'+symbol+'</button>';
@@ -634,7 +662,7 @@ function gameContent(){
   case 'orders':return '<p>Klant '+(job.n+1)+' van 3</p><div class="visual-scene scene-orders shelf-scene player-'+job.player+'"><div class="food-shelf" aria-label="Producten in het rek achter de medewerker">'+products.map((name,i)=>counterProduct(name,i)).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(name=>'<span role="img" aria-label="'+name+'">'+foodArt(name)+'</span>').join('')+'</div><div class="counter-selection" aria-label="Gekozen producten op de toonbank">'+job.selected.map(i=>imageButton('remove-order:'+i,'Haal '+products[i]+' weg',foodArt(products[i]))).join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
   case 'serve':return '<p>Kies een gerecht en breng het naar de tafel.</p><div class="visual-scene scene-serve cafe-scene seated-cafe">'+job.tables.map((dish,i)=>{const [x,y]=tablesXY[i];const pos='left:'+x+'%;top:'+y+'%';const served=job.done.has(dish);return '<span class="guest-reaction '+(served?'is-smiling':'')+'" role="img" aria-label="'+(served?'Blije gast':'Gast aan tafel')+'" style="clip-path:inset('+(y-22)+'% '+(100-x-8)+'% '+(100-y+8)+'% '+(x-8)+'%)"></span><button class="table-pin" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+(served?', geholpen':'')+'" '+(served?'disabled':'')+'>'+foodArt(dish)+'</button>';}).join('')+'<span class="worker cafe-walker" aria-hidden="true" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"><span class="walker-art"></span><img class="carry-dish" alt="" draggable="false"></span></div><div class="tray" aria-label="Dienblad">'+job.tray.map((item,i)=>job.done.has(item)?'':imageButton('tray:'+i,item,foodArt(item),job.selected===i)).join('')+'</div>';
   case 'clean':return '<p>Beweeg de medewerker over de vloer en dweil alle vlekken.</p><strong id="dirt-count">'+job.dirt.size+' vlekken over</strong><div class="visual-scene scene-clean world-clean"><div class="clean-play"><div class="worker mop-actor" style="--worker-x:'+(10+((job.cleanTile??12)%5)*20)+'%;--worker-y:'+(10+Math.floor((job.cleanTile??12)/5)*20)+'%" aria-hidden="true"><img src="./mop-'+job.player+'.webp" alt="" draggable="false"></div><div class="board floor clean-board" style="--cols:5">'+Array.from({length:25},(_,i)=>'<button data-clean="'+i+'" class="tile floor-tile" aria-label="'+(job.dirt.has(i)?'Vlek':'Schone tegel')+'">'+(job.dirt.has(i)?'<span class="stain '+(job.dirt.get(i)===1?'light':'')+'"></span>':'')+'</button>').join('')+'</div></div></div>';
-  case 'shelves':return '<div class="store-heading">'+playerBadge(false,'store-player')+'<p>Sleep de producten uit de doos naar de juiste plek.</p></div><div class="stock-box" aria-label="Doos met producten">'+job.items.map(([label],i)=>job.done.has(i)?'':imageButton('product:'+i,label,foodArt(label))).join('')+'</div><div class="shop-shelf staged-shop staged-stock" aria-label="Koeling, broodmand en fruitkist">'+job.groups.map((group,i)=>{const count=[...job.done].filter(item=>job.items[item][1]===i).length;return '<div data-shelf="'+i+'" class="drop-zone" aria-label="'+group+' · '+count+' van 4" style="--shelf:'+i*50+'%;--fullness:'+count*25+'%"></div>';}).join('')+'</div>';
+  case 'shelves':return '<div class="store-heading">'+playerBadge(false,'store-player')+'<p>Sleep de producten uit de doos naar de juiste plek.</p></div><div class="stock-box" aria-label="Doos met producten">'+job.items.map(([label],i)=>job.done.has(i)?'<span class="vacated-slot" aria-hidden="true"></span>':imageButton('product:'+i,label,foodArt(label))).join('')+'</div><div class="shop-shelf staged-shop staged-stock" aria-label="Koeling, broodmand en fruitkist">'+job.groups.map((group,i)=>{const count=[...job.done].filter(item=>job.items[item][1]===i).length;return '<div data-shelf="'+i+'" class="drop-zone" aria-label="'+group+' · '+count+' van 4" style="--shelf:'+i*50+'%;--fullness:'+count*25+'%"></div>';}).join('')+'</div>';
   case 'clothes':{
    const row=job.rounds[job.n];
    if(job.fitting)return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,job.fitting.choice,'happy')+(job.won?'':jobBtn('next-customer','Volgende klant','primary'));
