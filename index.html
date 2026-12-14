@@ -197,12 +197,14 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .stock-interior{inset:23% 17% 23%;overflow:hidden}
 .stock-interior .product-card .stock-product-art,.stock-drag .stock-product-art,.staged-stock .drop-zone .stock-item .stock-product-art{display:block;width:var(--stock-product-width);height:var(--stock-product-height);min-width:0;max-width:none;min-height:0;max-height:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 1px 1px #3323176b)}
 .stock-drag{width:var(--stock-product-width);height:var(--stock-product-height)}
-.staged-stock .drop-zone{--stock-base:74%;--shelf-front:74%;--shelf-opening:7% 10% 26% 10%;isolation:isolate}
+.staged-stock .drop-zone{--stock-base:81%;--shelf-opening:5% 8% 18% 8%;--lip-mask:polygon(5.5% 67%,7% 64.5%,11% 63.5%,94% 63.5%,97.5% 65%,98.5% 68.5%,96.4% 68.5%,94% 67%,10% 67%,7.6% 68.5%);isolation:isolate}
 .staged-stock .shelf-goods{position:absolute;inset:0;clip-path:inset(var(--shelf-opening));z-index:1;pointer-events:none}
-.staged-stock .drop-zone:nth-child(2){--stock-base:54%;--shelf-front:51%;--shelf-opening:7% 7% 47% 7%}
-.staged-stock .drop-zone:nth-child(3){--stock-base:59%;--shelf-front:57%;--shelf-opening:6% 8% 42% 8%}
+.staged-stock .drop-zone:nth-child(2){--stock-base:59%;--shelf-opening:0% 6% 37% 6%;--lip-mask:polygon(0 46%,13% 45%,44% 44%,58% 44%,84% 45%,100% 44%,100% 100%,0 100%)}
+.staged-stock .drop-zone:nth-child(2) .stock-item{width:clamp(32px,10.1vw,46px);height:clamp(34px,10.2vw,48px)}
+.staged-stock .drop-zone:nth-child(2) .stock-item .stock-product-art{width:100%;height:100%}
+.staged-stock .drop-zone:nth-child(3){--stock-base:62%;--shelf-opening:4% 3% 35% 3%;--lip-mask:polygon(0 58%,100% 58%,100% 100%,0 100%)}
 .staged-stock .drop-zone .stock-item{top:var(--stock-base);bottom:auto;width:var(--stock-product-width);height:var(--stock-product-height);transform:translate(-50%,-100%);z-index:1}
-.staged-stock .drop-zone::after{content:"";position:absolute;inset:0;background:url("./world-stock.webp") var(--shelf) 0%/300% 500% no-repeat;clip-path:inset(var(--shelf-front) 0 0);z-index:2;pointer-events:none}
+.staged-stock .drop-zone::after{content:"";position:absolute;inset:0;background:url("./world-stock.webp") var(--shelf) 0%/300% 500% no-repeat;clip-path:var(--lip-mask);z-index:2;pointer-events:none}
 </style>
 </head>
 <body><main id="app"></main>
@@ -727,7 +729,8 @@ function stockContents(shelf){
  return stockTypes[shelf].flatMap(label=>{
   const count=job.items.filter(([name,group],i)=>group===shelf&&name===label&&job.done.has(i)).length;
   const first=stockTypes[shelf][0]===label;
-  const slots=shelf===0?(first?[24,41]:[59,76]):(first?[19,38]:[62,81]);
+  const pairs=[[[24,41],[59,76]],[[23,41],[59,77]],[[25,42],[60,77]]];
+  const slots=pairs[shelf][first?0:1];
   return Array.from({length:count},(_,i)=>'<span class="stock-item" style="--slot:'+slots[i]+'%">'+foodArt(label,true)+'</span>');
  }).join('');
 }
