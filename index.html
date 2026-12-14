@@ -192,12 +192,14 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .warehouse-motion .walker-art{width:93%;height:92%}
 .staged-stock .drop-zone .stock-item,.staged-stock .drop-zone .stock-item img{background:transparent!important;border:0;border-radius:0;outline:0;box-shadow:none}
 
-#app{--stock-product-width:clamp(18px,5.5vw,25px);--stock-product-height:clamp(24px,6.7vw,31px)}
+#app{--stock-product-width:clamp(24px,8.5vw,38px);--stock-product-height:clamp(31px,10.6vw,47px)}
+.stock-box{width:min(86%,294px)}
+.stock-interior{inset:23% 17% 23%;overflow:hidden}
 .stock-interior .product-card .stock-product-art,.stock-drag .stock-product-art,.staged-stock .drop-zone .stock-item .stock-product-art{display:block;width:var(--stock-product-width);height:var(--stock-product-height);min-width:0;max-width:none;min-height:0;max-height:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 1px 1px #3323176b)}
 .stock-drag{width:var(--stock-product-width);height:var(--stock-product-height)}
 .staged-stock .drop-zone{--stock-base:77%;--shelf-front:76%;isolation:isolate}
-.staged-stock .drop-zone:nth-child(2){--stock-base:57%;--shelf-front:51%}
-.staged-stock .drop-zone:nth-child(3){--stock-base:62%;--shelf-front:57%}
+.staged-stock .drop-zone:nth-child(2){--stock-base:54%;--shelf-front:51%}
+.staged-stock .drop-zone:nth-child(3){--stock-base:59%;--shelf-front:57%}
 .staged-stock .drop-zone .stock-item{top:var(--stock-base);bottom:auto;width:var(--stock-product-width);height:var(--stock-product-height);transform:translate(-50%,-100%);z-index:1}
 .staged-stock .drop-zone::after{content:"";position:absolute;inset:0;background:url("./world-stock.webp") var(--shelf) 0%/300% 500% no-repeat;clip-path:inset(var(--shelf-front) 0 0);z-index:2;pointer-events:none}
 </style>
@@ -724,7 +726,7 @@ function stockContents(shelf){
  return stockTypes[shelf].flatMap(label=>{
   const count=job.items.filter(([name,group],i)=>group===shelf&&name===label&&job.done.has(i)).length;
   const first=stockTypes[shelf][0]===label;
-  const slots=first?[21,39]:[61,79];
+  const slots=first?[19,38]:[62,81];
   return Array.from({length:count},(_,i)=>'<span class="stock-item" style="--slot:'+slots[i]+'%">'+foodArt(label,true)+'</span>');
  }).join('');
 }
