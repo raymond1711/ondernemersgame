@@ -844,7 +844,7 @@ function gridGame(){
    const col=index%job.width, row=Math.floor(index/job.width);
    const className=delivery?(row===0||row===job.width-1?'decor-block':'lane-wall'):(row===job.width-1?'bottom-wall':col===0||col===job.width-1?'side-wall':'');
    const address=delivery?job.addresses.get(index):null;
-   if(!address)return '<span class="wall '+className+'"'+(delivery&&index===job.closedStreet?' role="img" aria-label="Plantsoen, geen doorgang"':'')+'></span>';
+   if(!address)return '<span class="wall '+className+'"'+(delivery&&index===job.closedStreet?' role="img" aria-label="Groenstrook, geen doorgang"':'')+'></span>';
    const [label,color]=colors[address.code];
    const state=job.done.has(address.code)?' geleverd':'';
    const markerStyle='--house:'+color+';--address-x:'+(50-address.dx*20)+'%;--address-y:'+(50-address.dy*20)+'%';
