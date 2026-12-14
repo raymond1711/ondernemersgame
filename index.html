@@ -120,7 +120,6 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .job-thumb.deliver{background-image:url("./world-neighborhood.webp")}
 .job-thumb.warehouse{background-image:url("./world-warehouse.webp")}
 .city-board.world-board.maze-board{background-image:url("./maze-wijk.webp");background-size:100% 100%}
-.city-board.world-board.maze-board.mirrored{background-image:url("./maze-wijk-mirror.webp")}
 .city-board.maze-board .house .facade{width:63%;height:64%;top:-11%;left:18%}.city-board.maze-board .house .door-light{top:48%;left:31%}.city-board.maze-board .house .van,.city-board.maze-board .path .van{width:53%;height:74%;top:12%;filter:drop-shadow(0 2px 2px #30201aab)}
 .maze-board .tile:focus-visible{outline:2px solid #fff0b6;outline-offset:-2px;border-radius:8px;z-index:5}
 .scene-serve.cafe-scene.seated-cafe{background-image:url("./cafe-seated.webp");background-size:100% 100%}.seated-cafe .table-pin{width:37px;height:36px;min-height:36px;z-index:2}.seated-cafe .table-pin:not(:disabled)::after{inset:1px;background:#fff2cf3b}.seated-cafe .table-pin .item-art{width:30px;height:30px;position:relative;z-index:1}.seated-cafe .table-pin:disabled .item-art{width:37px;height:35px}.guest-reaction{position:absolute;background:url("./cafe-smiling.webp") center/100% 100%;inset:0;pointer-events:none;z-index:1;visibility:hidden}.guest-reaction.is-smiling{visibility:visible}
@@ -235,8 +234,9 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .six-stock .drop-zone .shelf-goods{clip-path:none}
 .six-stock .drop-zone .shelf-goods .stock-item{display:flex;align-items:end;justify-content:center;top:var(--stock-base);left:var(--slot);width:31%;height:var(--product-space);transform:translate(-50%,-100%)}
 .six-stock .drop-zone .shelf-goods .stock-item .stock-product-art{width:100%;height:100%;object-fit:contain;object-position:center bottom}
-.six-stock .drop-zone:nth-child(1){--stock-base:82%;--product-space:67%;--lip-mask:polygon(5% 79%,95% 79%,95% 97%,5% 97%)}
-.six-stock .drop-zone:nth-child(1) .shelf-goods::after{content:"";position:absolute;inset:0;background-image:url("./world-level-shelves.webp");background-repeat:no-repeat;background-size:300% 200%;background-position:0 0;clip-path:polygon(5.5% 68%,6.5% 65.5%,10% 64%,94% 64%,97% 65.5%,98.5% 68%,96% 68%,94% 66.5%,11% 66.5%,8% 68%)}
+.six-stock .drop-zone:nth-child(1){--stock-base:77%;--product-space:61%;--lip-mask:polygon(5% 78%,95% 78%,95% 100%,5% 100%)}
+.six-stock .drop-zone:nth-child(1) .shelf-goods .stock-item{width:26%}
+.six-stock .drop-zone:nth-child(1) .shelf-goods::after{content:"";position:absolute;inset:0;z-index:2;background:url("./world-level-shelves.webp") 0 0/300% 200% no-repeat;clip-path:polygon(5.5% 81%,5.5% 69%,7% 66%,10% 64%,94% 64%,97% 66%,98.5% 69%,98.5% 81%,95% 81%,95% 69%,93.5% 67%,10% 67%,8.5% 69%,8.5% 81%)}
 .six-stock .drop-zone:nth-child(2){--stock-base:53%;--product-space:49%;--lip-mask:polygon(0 41%,14% 43%,35% 45%,64% 45%,85% 43%,100% 39%,100% 100%,0 100%)}
 .six-stock .drop-zone:nth-child(3){--stock-base:67%;--product-space:53%;--lip-mask:polygon(0 59%,100% 59%,100% 100%,0 100%)}
 .six-stock .drop-zone:nth-child(4){--stock-base:84%;--product-space:62%;--lip-mask:polygon(0 84%,100% 84%,100% 100%,0 100%)}
@@ -533,11 +533,11 @@ const deliveryDistricts=[deliveryMap,["#########","#R..#B.Y#","#.#...#.#","#.#.#
 ["#########","#R..#B.Y#","###.....#","#...#.#.#","#.#.#.#.#","#S#.#...#","#...#.#.#","#G###P..#","#########"],
 ["#########","#R..#B.Y#","#.#.#.#.#","#...#...#","#.##..#.#","#S...##.#","#.#.#...#","#G..#P..#","#########"]];
 const addressSides={R:[0,-1],B:[-1,0],Y:[-1,0],G:[0,-1],P:[1,0]};
-function deliveryAddresses(route,mirrored){
+function deliveryAddresses(route){
  const addresses=new Map();
  route.board.forEach((code,street)=>{
   const side=addressSides[code];if(!side)return;
-  const [dy,originalX]=side,dx=mirrored?-originalX:originalX;
+  const [dy,dx]=side;
   const home=street+dy*route.width+dx;
   addresses.set(home,{code,street,dx,dy});
  });
@@ -570,16 +570,16 @@ const driveLevels=[
 const gameLevels={
  drive:driveLevels,
  deliver:[
-  {"district":0,"start":30,"targets":"RBY","mirror":false},
-  {"district":1,"start":12,"targets":"YGP","mirror":false},
-  {"district":2,"start":46,"targets":"RGP","mirror":false},
-  {"district":3,"start":30,"targets":"BYP","mirror":false},
-  {"district":0,"start":70,"targets":"YGP","mirror":false},
-  {"district":0,"start":32,"targets":"RBY","mirror":true},
-  {"district":1,"start":66,"targets":"RYP","mirror":false},
-  {"district":2,"start":22,"targets":"BGP","mirror":false},
-  {"district":3,"start":48,"targets":"RBG","mirror":false},
-  {"district":2,"start":28,"targets":"RYP","mirror":false}
+  {"district":0,"start":30,"targets":"RBY"},
+  {"district":1,"start":12,"targets":"YGP"},
+  {"district":2,"start":46,"targets":"RGP"},
+  {"district":3,"start":30,"targets":"BYP"},
+  {"district":0,"start":70,"targets":"YGP"},
+  {"district":0,"start":32,"targets":"RBY"},
+  {"district":1,"start":66,"targets":"RYP"},
+  {"district":2,"start":22,"targets":"BGP"},
+  {"district":3,"start":48,"targets":"RBG"},
+  {"district":0,"start":12,"targets":"RBP"}
  ],
  warehouse:warehouseMaps,
  orders:[
@@ -696,8 +696,8 @@ function fittingScene(row,choice,mood){
 const shuffle=items=>{const result=[...items];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;};
 const jobBtn=(action,label,cls='',disabled=false)=>'<button data-job="'+action+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
 const icon=(name)=>'<img src="'+controlArt[name]+'" alt="" draggable="false">';
-function makeBoard(lines, mirror){
- const board=lines.flatMap(row=>[...(mirror?[...row].reverse().join(''):row)]);
+function makeBoard(lines){
+ const board=lines.flatMap(row=>[...row]);
  const start=board.indexOf('S');board[start]='.';return {board,start,width:lines[0].length};
 }
 function deliveryBudget(route){
@@ -745,16 +745,15 @@ function beginJob(id){
  resetTimer();
  if(job.deadline)animateClock(job);
  if(id==='deliver'){
-  Object.assign(job,makeBoard(deliveryDistricts[level.district],level.mirror));
-  const col=level.start%job.width;
-  job.start=level.mirror?level.start-col+(job.width-1-col):level.start;
-  job.mirrored=level.mirror;job.district=level.district;
-  job.addresses=deliveryAddresses(job,level.mirror);
+  Object.assign(job,makeBoard(deliveryDistricts[level.district]));
+  job.start=level.start;
+  job.district=level.district;
+  job.addresses=deliveryAddresses(job);
   job.targets=[...level.targets];
   job.done=new Set();job.pos=job.start;job.budget=deliveryBudget(job)+4;job.heading=0;
  }
  if(id==='warehouse'){
-  Object.assign(job,makeBoard(level,false));
+  Object.assign(job,makeBoard(level));
   job.crates=new Set(job.board.map((item,index)=>item==='o'?index:-1).filter(i=>i>=0));
   job.pos=job.start;job.history=[];
  }
@@ -868,7 +867,7 @@ function gridGame(){
  const hint=delivery?'<div class="job-meta"><strong>'+job.budget+' stappen</strong><span class="package-row" aria-label="Nog te bezorgen">'+pending.map(c=>'<span class="package-mark" style="--parcel:'+colors[c][1]+'" role="img" aria-label="Pakket '+colors[c][0]+'">'+sprite('crate')+'</span>').join('')+'</span></div>'
  :'<p>Schuif de kratten op de gemarkeerde plekken.</p>';
  const controls=['left','up','down','right'].map(key=>'<button class="arrow" data-job="move:'+key+'" aria-label="'+directionLabels[key]+'">'+icon(key)+'</button>').join('');
- return hint+'<div class="board '+'world-board '+(delivery?'city-board maze-board'+(job.mirrored?' mirrored':'')+(job.district?' wijk-'+job.district:''):'warehouse-board')+'" style="--cols:'+job.width+'">'+squares+'</div><div class="'+'dpad'+'">'+controls+'</div>'+(!delivery?jobBtn('undo','Zet terug','',!job.history.length):'');
+ return hint+'<div class="board '+'world-board '+(delivery?'city-board maze-board'+(job.district?' wijk-'+job.district:''):'warehouse-board')+'" style="--cols:'+job.width+'">'+squares+'</div><div class="'+'dpad'+'">'+controls+'</div>'+(!delivery?jobBtn('undo','Zet terug','',!job.history.length):'');
 }
 function choices(items,action,selected=[]){
  return '<div class="choices">'+items.map(([label,i])=>jobBtn(action+':'+i,label,selected.includes(i)?'picked':'')).join('')+'</div>';
@@ -890,7 +889,7 @@ function clothingOptions(customer){
  return shuffle(Array.from({length:customer.length-3},(_,i)=>i+3));
 }
 function stockContents(shelf){
- const positions=[22,50,78];
+ const positions=shelf===0?[25,50,75]:[22,50,78];
  const active=stockGroups[shelf].products.filter(label=>job.items.some(([name,group])=>group===shelf&&name===label));
  return active.map((label,i)=>{
   const placed=job.items.some(([name,group],index)=>group===shelf&&name===label&&job.done.has(index));
