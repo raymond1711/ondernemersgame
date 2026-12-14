@@ -221,9 +221,6 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .tray.full-menu{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 .tray.full-menu .product-card{width:100%;min-width:0;padding:2px;min-height:42px}
 .tray.full-menu .item-art{width:100%;height:34px;object-fit:contain}
-.city-board.world-board.maze-board.wijk-1{background-image:url("./maze-wijk-1.webp")}
-.city-board.world-board.maze-board.wijk-2{background-image:url("./maze-wijk-2.webp")}
-.city-board.world-board.maze-board.wijk-3{background-image:url("./maze-wijk-3.webp")}
 
 .scene-clothes.wardrobe-portrait{grid-template-rows:auto auto}
 .wardrobe-portrait img.customer-portrait{height:clamp(195px, min(76vw,38svh),345px)}
@@ -529,9 +526,6 @@ const clothing=[
  ['Vrouw','Crèmekleurig shirt en donkere broek','Ik ga rustig joggen en zoek iets luchtigs voor erover.','Ademend sportjack','Lange nette jas','Dikke wollen trui','Regenponcho']
 ];
 const deliveryMap=['#########','#R..#B.Y#','###.#.#.#','#...#...#','#.###.#.#','#S....#.#','#.#.#.#.#','#G..#P..#','#########'];
-const deliveryDistricts=[deliveryMap,["#########","#R..#B.Y#","#.#...#.#","#.#.#.#.#","#...#...#","#S#...#.#","#.#.#.#.#","#G..#P..#","#########"],
-["#########","#R..#B.Y#","###.....#","#...#.#.#","#.#.#.#.#","#S#.#...#","#...#.#.#","#G###P..#","#########"],
-["#########","#R..#B.Y#","#.#.#.#.#","#...#...#","#.##..#.#","#S...##.#","#.#.#...#","#G..#P..#","#########"]];
 const addressSides={R:[0,-1],B:[-1,0],Y:[-1,0],G:[0,-1],P:[1,0]};
 function deliveryAddresses(route){
  const addresses=new Map();
@@ -570,16 +564,16 @@ const driveLevels=[
 const gameLevels={
  drive:driveLevels,
  deliver:[
-  {"district":0,"start":30,"targets":"RBY"},
-  {"district":1,"start":12,"targets":"YGP"},
-  {"district":2,"start":46,"targets":"RGP"},
-  {"district":3,"start":30,"targets":"BYP"},
-  {"district":0,"start":70,"targets":"YGP"},
-  {"district":0,"start":32,"targets":"RBY"},
-  {"district":1,"start":66,"targets":"RYP"},
-  {"district":2,"start":22,"targets":"BGP"},
-  {"district":3,"start":48,"targets":"RBG"},
-  {"district":0,"start":12,"targets":"RBP"}
+  {start:30,targets:'RBY'},
+  {start:32,targets:'RBG'},
+  {start:48,targets:'RGP'},
+  {start:30,targets:'YGP'},
+  {start:70,targets:'YGP'},
+  {start:32,targets:'RBY'},
+  {start:32,targets:'RBP'},
+  {start:12,targets:'BGP'},
+  {start:52,targets:'RGP'},
+  {start:12,targets:'RBP'}
  ],
  warehouse:warehouseMaps,
  orders:[
@@ -745,9 +739,8 @@ function beginJob(id){
  resetTimer();
  if(job.deadline)animateClock(job);
  if(id==='deliver'){
-  Object.assign(job,makeBoard(deliveryDistricts[level.district]));
+  Object.assign(job,makeBoard(deliveryMap));
   job.start=level.start;
-  job.district=level.district;
   job.addresses=deliveryAddresses(job);
   job.targets=[...level.targets];
   job.done=new Set();job.pos=job.start;job.budget=deliveryBudget(job)+4;job.heading=0;
@@ -867,7 +860,7 @@ function gridGame(){
  const hint=delivery?'<div class="job-meta"><strong>'+job.budget+' stappen</strong><span class="package-row" aria-label="Nog te bezorgen">'+pending.map(c=>'<span class="package-mark" style="--parcel:'+colors[c][1]+'" role="img" aria-label="Pakket '+colors[c][0]+'">'+sprite('crate')+'</span>').join('')+'</span></div>'
  :'<p>Schuif de kratten op de gemarkeerde plekken.</p>';
  const controls=['left','up','down','right'].map(key=>'<button class="arrow" data-job="move:'+key+'" aria-label="'+directionLabels[key]+'">'+icon(key)+'</button>').join('');
- return hint+'<div class="board '+'world-board '+(delivery?'city-board maze-board'+(job.district?' wijk-'+job.district:''):'warehouse-board')+'" style="--cols:'+job.width+'">'+squares+'</div><div class="'+'dpad'+'">'+controls+'</div>'+(!delivery?jobBtn('undo','Zet terug','',!job.history.length):'');
+ return hint+'<div class="board '+'world-board '+(delivery?'city-board maze-board':'warehouse-board')+'" style="--cols:'+job.width+'">'+squares+'</div><div class="'+'dpad'+'">'+controls+'</div>'+(!delivery?jobBtn('undo','Zet terug','',!job.history.length):'');
 }
 function choices(items,action,selected=[]){
  return '<div class="choices">'+items.map(([label,i])=>jobBtn(action+':'+i,label,selected.includes(i)?'picked':'')).join('')+'</div>';
