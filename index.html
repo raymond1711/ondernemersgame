@@ -727,7 +727,8 @@ function prepareSceneImage(url){
 async function requestJob(id,button){
  const images=id==='orders'?[playerChoice==='man'?'./counter-man.webp':'./cohesive-counter.webp',...products.map(p=>foodPictures[p])]
   :id==='clean'?['./world-clean.webp','./clean-table.webp','./mop-'+playerChoice+'.webp']
-  :id in extraGames.limits?[extraGames.sceneArt(id)]:[];
+  :id==='cash'?[extraGames.sceneArt(id,'man'),extraGames.sceneArt(id,'vrouw')]
+  :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice)]:[];
  const ticket=++loadTicket;
  if(images.length){
   if(button)button.setAttribute('aria-busy','true');
@@ -830,11 +831,12 @@ function renderJobs(){
  const won=job.ended&&job.won;
  const timed=!job.ended&&Boolean(job.deadline);
  const dock=won?resultMarkup():timed?clockMarkup():'';
+ const badge=job.id==='cash'?jobBtn('switch-cash-player',playerBadge()+'<span>Wissel kassier</span>','player-control'):playerBadge(job.id==='deliver');
  const scroll=app.querySelector('.job-sheet')?.scrollTop||0;
  const content=lost
   ? '<div class="outcome">'+(job.fitting?fittingScene(job.fitting.row,job.fitting.choice,job.fitting.mood):'')+'<h2>Poging voorbij</h2><p>'+job.feedback+'</p><div class="job-actions">'+jobBtn('retry','Opnieuw spelen','primary')+jobBtn('menu','Alle spellen')+'</div></div>'
   : won?'<div class="final-play" inert>'+gameContent()+'</div>':gameContent();
- app.innerHTML='<header class="job-header">'+jobBtn('menu','Alle spellen')+playerBadge(job.id==='deliver')+jobBtn('retry','Herstart')+'</header><section class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+' <small class="level-chip">Level '+(job.variant+1)+'</small></h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
+ app.innerHTML='<header class="job-header">'+jobBtn('menu','Alle spellen')+badge+jobBtn('retry','Herstart')+'</header><section class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+' <small class="level-chip">Level '+(job.variant+1)+'</small></h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
  if(won){const sheet=app.querySelector('.job-sheet');if(sheet)sheet.scrollTop=scroll;}
 }
 function warehouseActor(motion){
@@ -1015,6 +1017,12 @@ app.addEventListener('click',event=>{
  if(type==='cancel-player'){selectingPlayer=false;return renderJobs();}
  if(type==='open'&&playerChoice)return requestJob(id,event.target.closest('button'));
  if(type==='menu'){loadTicket++;job=null;return renderJobs();}
+ if(type==='switch-cash-player'&&job?.id==='cash'){
+  job.player=job.player==='man'?'vrouw':'man';
+  playerChoice=job.player;
+  try{localStorage.setItem(playerKey,playerChoice);}catch{}
+  return renderJobs();
+ }
  if(type==='retry'&&job)return requestJob(job.id,event.target.closest('button'));
  if(!job||job.ended||job.walking||jobExpired())return;
  job.feedback='';
@@ -1061,8 +1069,7 @@ window.addEventListener('keydown',event=>{
  const dir=event.key.replace('Arrow','').toLowerCase();
  if(directions[dir]){event.preventDefault();move(...directions[dir]);}
 });
-extraGames.bind(app,()=>job,jobExpired);
-app.addEventListener('contextmenu',event=>{if(event.target.closest('[data-hold],[data-pour],.arrow,.floor'))event.preventDefault();});
+app.addEventListener('contextmenu',event=>{if(event.target.closest('[data-hold],.arrow,.floor'))event.preventDefault();});
 renderJobs();
 </script><script>
 if ('serviceWorker' in navigator) {
