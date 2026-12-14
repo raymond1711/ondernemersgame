@@ -191,6 +191,15 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 @keyframes van-turn{from{transform:translateY(var(--old-lane-offset,0%)) rotate(var(--from))}to{transform:translateY(var(--lane-offset,0%)) rotate(var(--heading))}}
 .warehouse-motion .walker-art{width:93%;height:92%}
 .staged-stock .drop-zone .stock-item,.staged-stock .drop-zone .stock-item img{background:transparent!important;border:0;border-radius:0;outline:0;box-shadow:none}
+
+#app{--stock-product-width:clamp(18px,5.5vw,25px);--stock-product-height:clamp(24px,6.7vw,31px)}
+.stock-interior .product-card .stock-product-art,.stock-drag .stock-product-art,.staged-stock .drop-zone .stock-item .stock-product-art{display:block;width:var(--stock-product-width);height:var(--stock-product-height);min-width:0;max-width:none;min-height:0;max-height:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 1px 1px #3323176b)}
+.stock-drag{width:var(--stock-product-width);height:var(--stock-product-height)}
+.staged-stock .drop-zone{--stock-base:77%;--shelf-front:76%;isolation:isolate}
+.staged-stock .drop-zone:nth-child(2){--stock-base:57%;--shelf-front:51%}
+.staged-stock .drop-zone:nth-child(3){--stock-base:62%;--shelf-front:57%}
+.staged-stock .drop-zone .stock-item{top:var(--stock-base);bottom:auto;width:var(--stock-product-width);height:var(--stock-product-height);transform:translate(-50%,-100%);z-index:1}
+.staged-stock .drop-zone::after{content:"";position:absolute;inset:0;background:url("./world-stock.webp") var(--shelf) 0%/300% 500% no-repeat;clip-path:inset(var(--shelf-front) 0 0);z-index:2;pointer-events:none}
 </style>
 </head>
 <body><main id="app"></main>
@@ -358,7 +367,7 @@ const shipObstacles=[
  {z:385,x:.43,kind:'car'},{z:505,x:-.46,kind:'bike'},
  {z:615,x:-.08,kind:'car'},{z:740,x:.45,kind:'bike'}
 ];
-const foodArt = name => '<img class="item-art" src="'+foodPictures[name]+'" alt="" draggable="false">';
+const foodArt = (name,stock=false) => '<img class="item-art'+(stock?' stock-product-art':'')+'" src="'+foodPictures[name]+'" alt="" draggable="false">';
 const sprite = (id,cls='item-art')=>'<img alt="" draggable="false" class="'+cls+'" src="./sprite-'+id+'.png">';
 const imageButton=(action,label,image,picked=false)=>'<button data-job="'+action+'" aria-label="'+label+'" class="product-card '+(picked?'picked':'')+'">'+image+'</button>';
 function animateServer(tableIndex,dish){
@@ -410,7 +419,7 @@ app.addEventListener('pointerdown', e=>{
 app.addEventListener('pointermove', e=>{
  if(shelfDrag?.id!==e.pointerId||job?.ended)return;
  if(!shelfDrag.ghost&&Math.hypot(e.clientX-shelfDrag.x,e.clientY-shelfDrag.y)>7){
-  const ghost=document.createElement('span');ghost.className='drag-ghost';ghost.innerHTML=foodArt(job.items[shelfDrag.index][0]);app.append(ghost);shelfDrag.ghost=ghost;
+  const ghost=document.createElement('span');ghost.className='drag-ghost stock-drag';ghost.innerHTML=foodArt(job.items[shelfDrag.index][0],true);app.append(ghost);shelfDrag.ghost=ghost;
  }
  if(shelfDrag.ghost){shelfDrag.ghost.style.left=e.clientX+'px';shelfDrag.ghost.style.top=e.clientY+'px';}
 });
@@ -716,7 +725,7 @@ function stockContents(shelf){
   const count=job.items.filter(([name,group],i)=>group===shelf&&name===label&&job.done.has(i)).length;
   const first=stockTypes[shelf][0]===label;
   const slots=first?[21,39]:[61,79];
-  return Array.from({length:count},(_,i)=>'<span class="stock-item" style="--slot:'+slots[i]+'%">'+foodArt(label)+'</span>');
+  return Array.from({length:count},(_,i)=>'<span class="stock-item" style="--slot:'+slots[i]+'%">'+foodArt(label,true)+'</span>');
  }).join('');
 }
 function gameContent(){
@@ -725,7 +734,7 @@ function gameContent(){
   case 'orders':return '<p>Klant '+(job.n+1)+' van 3</p><div class="visual-scene scene-orders shelf-scene player-'+job.player+'"><div class="food-shelf" aria-label="Producten in het rek achter de medewerker">'+products.map((name,i)=>counterProduct(name,i)).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(name=>'<span role="img" aria-label="'+name+'">'+foodArt(name)+'</span>').join('')+'</div><div class="counter-selection" aria-label="Gekozen producten op de toonbank">'+job.selected.map(i=>imageButton('remove-order:'+i,'Haal '+products[i]+' weg',foodArt(products[i]))).join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
   case 'serve':return '<p>Kies een gerecht en breng het naar de tafel.</p><div class="visual-scene scene-serve cafe-scene seated-cafe">'+job.tables.map((dish,i)=>{const [x,y]=tablesXY[i];const pos='left:'+x+'%;top:'+y+'%';const served=job.done.has(dish);return '<span class="guest-reaction '+(served?'is-smiling':'')+'" role="img" aria-label="'+(served?'Blije gast':'Gast aan tafel')+'" style="clip-path:inset('+(y-22)+'% '+(100-x-8)+'% '+(100-y+8)+'% '+(x-8)+'%)"></span><button class="table-pin" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+(served?', geholpen':'')+'" '+(served?'disabled':'')+'>'+foodArt(dish)+'</button>';}).join('')+'<span class="worker cafe-walker" aria-hidden="true" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"><span class="walker-art"></span><img class="carry-dish" alt="" draggable="false"></span></div><div class="tray" aria-label="Dienblad">'+job.tray.map((item,i)=>job.done.has(item)?'':imageButton('tray:'+i,item,foodArt(item),job.selected===i)).join('')+'</div>';
   case 'clean':return '<p>Beweeg de medewerker over de vloer en dweil alle vlekken.</p><strong id="dirt-count">'+job.dirt.size+' vlekken over</strong><div class="visual-scene scene-clean world-clean"><div class="clean-play"><div class="worker mop-actor" style="--worker-x:'+(10+((job.cleanTile??12)%5)*20)+'%;--worker-y:'+(10+Math.floor((job.cleanTile??12)/5)*20)+'%" aria-hidden="true"><img src="./mop-'+job.player+'.webp" alt="" draggable="false"></div><div class="board floor clean-board" style="--cols:5">'+Array.from({length:25},(_,i)=>cleanObstacles.has(i)?'<span class="tile furniture-tile"><img src="./clean-table.webp" alt="Tafel met stoelen" draggable="false"></span>':'<button data-clean="'+i+'" class="tile floor-tile" aria-label="'+(job.dirt.has(i)?'Vlek':'Schone tegel')+'">'+(job.dirt.has(i)?'<span class="stain '+(job.dirt.get(i)===1?'light':'')+'"></span>':'')+'</button>').join('')+'</div></div></div>';
-  case 'shelves':return '<div class="store-heading">'+playerBadge(false,'store-player')+'<p>Sleep de producten uit de doos naar de juiste plek.</p></div><div class="stock-box" aria-label="Doos met producten"><div class="stock-interior">'+job.items.map(([label],i)=>job.done.has(i)?'<span class="vacated-slot" aria-hidden="true"></span>':imageButton('product:'+i,label,foodArt(label))).join('')+'</div></div><div class="shop-shelf staged-shop staged-stock" aria-label="Koeling, broodmand en fruitkist">'+job.groups.map((group,i)=>{const count=[...job.done].filter(item=>job.items[item][1]===i).length;return '<div data-shelf="'+i+'" class="drop-zone" aria-label="'+group+' · '+count+' van 4" style="--shelf:'+i*50+'%">'+stockContents(i)+'</div>' ;}).join('')+'</div>';
+  case 'shelves':return '<div class="store-heading">'+playerBadge(false,'store-player')+'<p>Sleep de producten uit de doos naar de juiste plek.</p></div><div class="stock-box" aria-label="Doos met producten"><div class="stock-interior">'+job.items.map(([label],i)=>job.done.has(i)?'<span class="vacated-slot" aria-hidden="true"></span>':imageButton('product:'+i,label,foodArt(label,true))).join('')+'</div></div><div class="shop-shelf staged-shop staged-stock" aria-label="Koeling, broodmand en fruitkist">'+job.groups.map((group,i)=>{const count=[...job.done].filter(item=>job.items[item][1]===i).length;return '<div data-shelf="'+i+'" class="drop-zone" aria-label="'+group+' · '+count+' van 4" style="--shelf:'+i*50+'%">'+stockContents(i)+'</div>' ;}).join('')+'</div>';
   case 'clothes':{
    const row=job.rounds[job.n];
    if(job.fitting)return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,job.fitting.choice,'happy')+(job.won?'':jobBtn('next-customer','Volgende klant','primary'));
