@@ -47,12 +47,12 @@
 .coffee-dose span,.coffee-dose small{display:block}
 .coffee-dose i{display:block;width:13px;height:18px;border-radius:70% 33% 65% 35%;background:#542d1c;transform:rotate(35deg);box-shadow:inset 1px 2px 3px #fff6}
 .coffee-dose.milk i{background:#fff4d6;border:1px solid #c6ad88}
-.bike-controls{display:grid;grid-template-columns:58px 1fr 58px 60px}
+.bike-controls{display:grid;grid-template-columns:58px 1fr 58px}
 .bike-controls .bike-turn{min-width:58px;min-height:56px;font-size:29px;line-height:1;padding:0}
 .bike-controls strong{text-align:center;font-size:12px}
 
-.press-paper.picture-poster{position:absolute;inset:8% 12%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:5px solid #f9edcf;border-radius:4px;box-shadow:0 6px 12px #2b1c15a9;background:#f9edcf}
-.poster-piece{min-width:0;min-height:0;border:0;border-radius:0;padding:0;background:#d9bb8f var(--poster) var(--piece) 50%/300% 100%;position:relative}
+.press-paper.picture-poster{position:absolute;inset:8% 12%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));border:5px solid #f9edcf;border-radius:4px;box-shadow:0 6px 12px #2b1c15a9;background:#f9edcf}
+.poster-piece{min-width:0;min-height:0;border:0;border-radius:0;padding:0;background:#d9bb8f var(--poster) var(--piece) var(--piece-row)/300% 300%;position:relative}
 .poster-piece[aria-pressed=true]{outline:3px solid #fee09a;outline-offset:-3px;z-index:1}
 .poster-example{width:63px;height:44px;object-fit:fill;border:2px solid #a87d54;border-radius:4px}
 .work-terrace{aspect-ratio:1.04;height:auto;background-position:center;background-size:100% 100%}
@@ -74,3 +74,8 @@
 @keyframes patio-walk{from{left:var(--from-x);top:var(--from-y)}to{left:var(--px);top:var(--py)}}
 @media(max-height:700px){.work-scene:not(.work-terrace){height:clamp(139px,40vw,235px)}}
 @media(prefers-reduced-motion:reduce){.bike-wheel{transition:none}.bike-bubbles i,.patio-worker{animation:none}}
+
+.bike-bubbles.large i{width:15px;height:15px;border-width:2px}
+.bike-patches button{flex:1}
+.patio-store span{background:#244c3c;color:#fff4d8;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:750;line-height:1}
+.work-terrace .patio-store.ready{outline:2px solid #ffe6a0;background:#2554408f}

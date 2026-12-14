@@ -6,7 +6,7 @@ const extraGames = (() => {
   ['press','Drukpers instellen','Zet de drie beeldstroken op hun plek en druk de poster.'],
   ['terrace','Terras redden','Ruim het terras op voordat het regent.']
  ];
- const limits = {cash:35,coffee:42,bike:25,press:36,terrace:18};
+ const limits = {cash:35,coffee:42,bike:30,press:48,terrace:18};
  const change = [5,10,20,50,100,200,500,1000,2000];
  const sales = [
   [[365,500],[740,1000],[1435,2000]], [[455,500],[685,1000],[1270,2000]],
@@ -25,9 +25,9 @@ const extraGames = (() => {
  const coffeeOrders = [[0,3],[2,4],[1,2],[4,0],[3,1],[2,0],[3,4],[1,4],[0,2],[4,2]];
  const cups = ['Espressokopje','Cappuccinokop','Latteglas'];
  const capacity = [65,170,235];
- const punctures = [[2,9],[3,10],[4,8],[1,7],[5,11],[2,8],[4,10],[1,6],[3,9],[5,9]];
+ const punctures = [[2,6,9],[3,7,10],[1,4,8],[1,7,11],[2,5,11],[2,5,8],[4,7,10],[1,6,9],[3,6,9],[2,5,9]];
  const posterArt = ['world-neighborhood.webp','cafe-seated.webp','world-street.webp'];
- const printOrders = [[1,2,0],[2,0,1],[2,1,0],[1,0,2],[0,2,1]];
+ const printOrders = [[4,7,2,0,5,8,1,3,6],[6,2,4,7,5,0,1,8,3],[2,5,8,1,6,7,4,3,0],[5,1,7,8,0,4,3,6,2],[8,5,1,2,6,3,7,0,4]];
  const patios = [[0,3,5,8],[1,2,6,7],[0,1,7,8],[2,3,4,6],[1,4,5,6],[0,2,5,7],[1,3,6,8],[0,4,6,7],[2,4,5,8],[0,3,4,8]];
  const sceneArt = (id,player) => './work-'+id+(player==='man'&&id==='cash'?'-man':id==='terrace'?'-floor':'')+'.webp';
  const printArt = job => './'+posterArt[job.variant%posterArt.length];
@@ -45,7 +45,7 @@ const extraGames = (() => {
   switch(job.id){
    case 'cash': job.work={sales:sales[job.variant],coins:[]}; break;
    case 'coffee': job.work={orders:coffeeOrders[job.variant],cup:-1,espresso:0,milk:0}; break;
-   case 'bike': job.work={holes:new Set(punctures[job.variant]),rotation:0}; break;
+   case 'bike': job.work={holes:new Map(punctures[job.variant].map((sector,i)=>[sector,(i+job.variant)%2?'large':'small'])),rotation:0}; break;
    case 'press': job.work={pieces:[...printOrders[job.variant%printOrders.length]],selected:null}; break;
    case 'terrace':{
     const tiles=patios[job.variant];
@@ -69,33 +69,33 @@ const extraGames = (() => {
     const r=recipes[w.orders[Math.min(job.n,w.orders.length-1)]],visible=w.cup>=0;
     const max=visible?capacity[w.cup]:235;
     const correctCup=w.cup===r.cup;
-    const complete=correctCup&&w.espresso===r.espresso&&w.milk===r.milk;
+    const complete=correctCup&&doseMatches(w.espresso,r.espresso)&&doseMatches(w.milk,r.milk);
     return '<p>Bestelling '+Math.min(job.n+1,w.orders.length)+' van '+w.orders.length+' · '+r.name+'</p>'+
      scene('coffee','<div class="work-ticket recipe"><span>Espresso <b>'+r.espresso+' ml</b></span><span>Melk <b>'+r.milk+' ml</b></span></div>'+
      (visible?'<div class="coffee-vessel vessel-'+w.cup+'"><div class="coffee-liquid" style="--espresso:'+w.espresso/max*100+'%;--milk:'+w.milk/max*100+'%"></div></div>':''))+
      '<p class="coffee-cup-guide">Gebruik: <strong>'+cups[r.cup]+'</strong></p>'+
      '<div class="work-picks" aria-label="Kopjes">'+cups.map((label,i)=>iconButton('cup:'+i,label,label,'work-secondary','aria-pressed="'+(w.cup===i)+'"')).join('')+'</div>'+
      '<div class="work-bar coffee-controls">'+[['espresso','Espresso'],['milk','Melk']].map(([fluid,label])=>{
-      const filled=r[fluid]>0&&w[fluid]===r[fluid];
-      return iconButton('pour:'+fluid,'<i aria-hidden="true"></i><span>'+label+'<small>'+(r[fluid]?(filled?'Klaar ✓':r[fluid]+' ml'):'Geen nodig')+'</small></span>',label+' doseren',
-       'coffee-dose work-secondary '+fluid,(!correctCup||r[fluid]===0||filled)?'disabled':'');
+      const filled=r[fluid]>0&&doseMatches(w[fluid],r[fluid]);
+      return iconButton('pour:'+fluid,'<i aria-hidden="true"></i><span>'+label+'<small>'+(r[fluid]?w[fluid]+' / '+r[fluid]+' ml'+(filled?' ✓':''):'Geen nodig')+'</small></span>',label+' doseren',
+       'coffee-dose work-secondary '+fluid,(!correctCup||r[fluid]===0||w[fluid]>r[fluid]+5)?'disabled':'');
      }).join('')+iconButton('coffee-ok','Serveer','Serveer koffie','primary',complete?'':'disabled')+'</div>'+
-     '<small class="work-hint">Tik één keer per ingrediënt. De machine schenkt de juiste hoeveelheid en stopt vanzelf.</small>';
+     '<small class="work-hint">Elke tik schenkt 15 ml. Je mag 5 ml afwijken. Kies je kopje opnieuw als je te veel hebt geschonken.</small>';
    }
    case 'bike':{
-    const bubbling=w.holes.has(bikeSector(w));
-    return '<p>Draai de band door het water. Plak zodra je luchtbellen ziet.</p>'+
-     scene('bike','<div class="bike-wheel" style="--rotation:'+(-w.rotation*30)+'deg" aria-hidden="true"><div class="bike-spokes"></div></div><div class="bike-water" aria-hidden="true">'+(bubbling?'<span class="bike-bubbles"><i></i><i></i><i></i></span>':'')+'</div>')+
+    const leak=w.holes.get(bikeSector(w));
+    return '<p>Draai de band door het water. Kies een plakker die bij de grootte van de luchtbellen past.</p>'+
+     scene('bike','<div class="bike-wheel" style="--rotation:'+(-w.rotation*30)+'deg" aria-hidden="true"><div class="bike-spokes"></div></div><div class="bike-water" aria-hidden="true">'+(leak?'<span class="bike-bubbles '+leak+'"><i></i><i></i><i></i></span>':'')+'</div>')+
      '<div class="work-bar bike-controls">'+iconButton('bike-turn:-1','↶','Draai links','work-secondary bike-turn')+
-     '<strong aria-live="polite">'+(bubbling?'Luchtbellen!':w.holes.size+' lek'+(w.holes.size===1?'':'ken')+' over')+'</strong>'+
-     iconButton('bike-turn:1','↷','Draai rechts','work-secondary bike-turn')+iconButton('bike-patch','Plak','Plak de band','primary')+'</div>';
+     '<strong aria-live="polite">'+(leak?(leak==='large'?'Grote':'Kleine')+' luchtbellen':w.holes.size+' lek'+(w.holes.size===1?'':'ken')+' over')+'</strong>'+
+     iconButton('bike-turn:1','↷','Draai rechts','work-secondary bike-turn')+'</div><div class="work-bar bike-patches">'+iconButton('bike-patch:small','Kleine plakker','Kleine plakker','primary')+iconButton('bike-patch:large','Grote plakker','Grote plakker','primary')+'</div>';
    }
    case 'press':{
     const image=printArt(job);
-    const pieces=w.pieces.map((piece,i)=>iconButton('piece:'+i,'','Selecteer strook '+(i+1),'poster-piece',
-     'aria-pressed="'+(w.selected===i)+'" style="--piece:'+(piece*50)+'%"')).join('');
-    return '<p>Tik op twee stroken om ze om te wisselen. Maak de afbeelding compleet.</p>'+
-     scene('press','<div class="press-paper picture-poster" aria-label="Poster in drie stroken" style="--poster:url('+image+')">'+pieces+'</div>')+
+    const pieces=w.pieces.map((piece,i)=>iconButton('piece:'+i,'','Selecteer beeldstuk '+(i+1),'poster-piece',
+     'aria-pressed="'+(w.selected===i)+'" style="--piece:'+(piece%3*50)+'%;--piece-row:'+Math.floor(piece/3)*50+'%"')).join('');
+    return '<p>Tik op twee stukken om ze om te wisselen. Leg de negen stukken zoals op het voorbeeld.</p>'+
+     scene('press','<div class="press-paper picture-poster" aria-label="Poster in negen stukken" style="--poster:url('+image+')">'+pieces+'</div>')+
      '<div class="work-bar"><img class="poster-example" src="'+image+'" alt="Voorbeeldposter"><span class="work-hint">Voorbeeld</span>'+iconButton('print','Druk poster','Druk de poster','primary')+'</div>';
    }
    case 'terrace':{
@@ -108,14 +108,15 @@ const extraGames = (() => {
     }).join('');
     const [x,y]=w.position,[fromX,fromY]=w.from;
     const actor='<span class="patio-worker '+(w.carried===null?'':'has-cushion')+'" aria-hidden="true" style="--px:'+x+'%;--py:'+y+'%;--from-x:'+fromX+'%;--from-y:'+fromY+'%"></span>';
-    return '<p>Tik op de luifel, de parasols en de kussens om het terras op te ruimen.</p>'+
+    return '<p>Trek de luifel uit, klap de parasols in en berg de kussens op in de kist.</p>'+
      scene('terrace',iconButton('awning','<i aria-hidden="true"></i>',w.awning?'Luifel uitgetrokken':'Trek de luifel uit','patio-awning '+(w.awning?'extended':''),w.awning?'disabled':'')+
-      iconButton('terrace-store','<i class="cushion-box" aria-hidden="true"></i>','Leg het gekozen kussen in de kist','patio-store','style="--px:'+storeSpot[0]+'%;--py:'+storeSpot[1]+'%"')+
+      iconButton('terrace-store','<i class="cushion-box" aria-hidden="true"></i><span>Kist</span>','Leg het gekozen kussen in de kist','patio-store '+(w.carried===null?'':'ready'),'style="--px:'+storeSpot[0]+'%;--py:'+storeSpot[1]+'%"')+
       props+actor,job.player)+
-     '<small class="work-hint">'+(w.carried===null?'Tik op een kussen om het op te pakken.':'Kussen opgepakt. Tik op de kist.')+'</small>';
+     '<small class="work-hint">'+(w.carried===null?'Tik op een kussen en daarna op de kist rechtsboven.':'Kussen opgepakt. Tik op de kist.')+'</small>';
    }
   }
  }
+ const doseMatches=(amount,target)=>Math.abs(amount-target)<=5;
  const bikeSector=w=>((w.rotation%12)+12)%12;
  function walk(w,point){
   w.from=w.position;w.position=point;
@@ -137,13 +138,13 @@ const extraGames = (() => {
     break;
    case 'pour':{
     const r=recipes[w.orders[job.n]];
-    if(w.cup===r.cup&&(value==='espresso'||value==='milk'))w[value]=r[value];
+    if(w.cup===r.cup&&(value==='espresso'||value==='milk')&&r[value]>0&&w[value]<=r[value]+5)w[value]+=15;
     break;
    }
    case 'coffee-ok':{
     const r=recipes[w.orders[job.n]];
     if(w.cup!==r.cup)return retry('Kies het kopje dat bij '+r.name.toLowerCase()+' past.');
-    if(w.espresso!==r.espresso||w.milk!==r.milk)return retry('De hoeveelheden kloppen nog niet.');
+    if(!doseMatches(w.espresso,r.espresso)||!doseMatches(w.milk,r.milk))return retry('De hoeveelheden kloppen nog niet.');
     job.n++;
     if(job.n===w.orders.length)return done('Beide koffies zijn geserveerd.');
     Object.assign(w,{cup:-1,espresso:0,milk:0});
@@ -151,11 +152,16 @@ const extraGames = (() => {
    }
    case 'bike-turn':w.rotation+=i;break;
    case 'bike-patch':
-    if(!w.holes.delete(bikeSector(w)))return retry('Draai verder tot je luchtbellen ziet.');
+    if(!w.holes.has(bikeSector(w)))return retry('Draai verder tot je luchtbellen ziet.');
+    if(w.holes.get(bikeSector(w))!==value){
+     job.deadline-=2000;
+     return retry('Die plakker past niet. 2 seconden kwijt.');
+    }
+    w.holes.delete(bikeSector(w));
     if(!w.holes.size)return done('De fietsband is weer luchtdicht.');
     break;
    case 'piece':
-    if(i<0||i>2)return {};
+    if(!Number.isInteger(i)||i<0||i>=w.pieces.length)return {};
     if(w.selected===null)w.selected=i;
     else{
      [w.pieces[i],w.pieces[w.selected]]=[w.pieces[w.selected],w.pieces[i]];
