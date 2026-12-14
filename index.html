@@ -225,6 +225,27 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .city-board.world-board.maze-board.wijk-1{background-image:url("./maze-wijk-1.webp")}
 .city-board.world-board.maze-board.wijk-2{background-image:url("./maze-wijk-2.webp")}
 .city-board.world-board.maze-board.wijk-3{background-image:url("./maze-wijk-3.webp")}
+
+.scene-clothes.wardrobe-portrait{grid-template-rows:auto auto}
+.wardrobe-portrait img.customer-portrait{height:clamp(195px, min(76vw,38svh),345px)}
+.clothes-rack,.clothes-rack.extra-options{grid-template-columns:repeat(var(--choices),minmax(0,1fr));gap:5px;margin-bottom:8px}
+.clothes-rack .product-card{width:100%;min-width:0;padding:3px;justify-content:start;overflow:visible}
+.clothes-rack .product-card .garment-preview{flex:none;width:100%;height:auto;aspect-ratio:var(--garment-ratio)}
+.clothes-rack .product-card .garment-label{position:static;background:none;color:inherit;padding:2px 0;font-size:clamp(10px,2.9vw,13px);line-height:1.15;overflow-wrap:anywhere}
+.six-stock .drop-zone .shelf-goods{clip-path:none}
+.six-stock .drop-zone .shelf-goods .stock-item{display:flex;align-items:end;justify-content:center;top:var(--stock-base);left:var(--slot);width:25%;height:var(--product-space);transform:translate(-50%,-100%)}
+.six-stock .drop-zone .shelf-goods .stock-item .stock-product-art{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.six-stock .drop-zone:nth-child(1){--stock-base:82%;--product-space:61%;--lip-mask:polygon(5% 79%,95% 79%,95% 97%,5% 97%)}
+.six-stock .drop-zone:nth-child(1) .shelf-goods::after{content:"";position:absolute;inset:0;background-image:url("./world-level-shelves.webp");background-repeat:no-repeat;background-size:300% 200%;background-position:0 0;clip-path:polygon(5.5% 68%,6.5% 65.5%,10% 64%,94% 64%,97% 65.5%,98.5% 68%,96% 68%,94% 66.5%,11% 66.5%,8% 68%)}
+.six-stock .drop-zone:nth-child(2){--stock-base:53%;--product-space:43%;--lip-mask:polygon(0 41%,14% 43%,35% 45%,64% 45%,85% 43%,100% 39%,100% 100%,0 100%)}
+.six-stock .drop-zone:nth-child(3){--stock-base:67%;--product-space:47%;--lip-mask:polygon(0 59%,100% 59%,100% 100%,0 100%)}
+.six-stock .drop-zone:nth-child(4){--stock-base:84%;--product-space:54%;--lip-mask:polygon(0 84%,100% 84%,100% 100%,0 100%)}
+.six-stock .drop-zone:nth-child(5){--stock-base:82%;--product-space:26%;--lip-mask:polygon(0 80%,100% 80%,100% 100%,0 100%)}
+.six-stock .drop-zone:nth-child(6){--stock-base:85%;--product-space:26%;--lip-mask:polygon(0 82%,100% 82%,100% 100%,0 100%)}
+.stock-interior .product-card .stock-product-art{width:100%;height:100%;max-height:100%;object-fit:contain}
+
+.clothes-rack{--garment-ratio:104/118}
+.clothes-rack.extra-options{--garment-ratio:104/118}
 </style>
 </head>
 <body><main id="app"></main>
@@ -255,7 +276,7 @@ function bindDrive(){
   const meter=app.querySelector('#distance'),info=app.querySelector('#drive-info');
   function artImage(path){const img=new Image();img.src='./'+path;return img;}
   const street=artImage('world-street.webp'),van=artImage('ride-van.webp');
-  const hatch=artImage('ride-car.webp'),bike=artImage('ride-bike.webp'),kiosk=artImage('world-kiosk.webp');
+  const hatch=artImage('ride-car.webp'),bike=artImage('ride-bike.webp'),kiosk=artImage('facade-kiosk.webp');
   const pavers=artImage('road-calm.webp'),sidewalk=artImage('tile-concrete.webp');
   const facades=[0,1,2,3].map(i=>artImage('facade-'+i+'.webp'));
   const ready=image=>image.complete&&image.naturalWidth;
@@ -321,7 +342,7 @@ function bindDrive(){
       const iw=street.naturalWidth*zoom,ih=street.naturalHeight*zoom;
       ctx.drawImage(street,(w-iw)/2,horizon-ih*.415,iw,ih);
     }
-    const kioskDepth=length-d.z+120;
+    const kioskNear=length-d.z+167,kioskFar=kioskNear+208;
     const sceneryPhase=d.z%(strip*facades.length);
     const start=Math.floor((sceneryPhase+22)/strip);
     for(let i=start+7;i>=start;i--){
@@ -332,9 +353,8 @@ function bindDrive(){
         surface(pavers,[project(-74,0,back),project(74,0,back),project(74,0,front),project(-74,0,front)],'#ad8268',shade);
       }
       for(const side of [-1,1]){
-        const edge=side*74;
-        const frontage=z=>side*(104+(side>0?25*Math.max(0,Math.min(1,(86-Math.abs(z-kioskDepth))/48)):0));
-        surface(sidewalk,[project(edge,2,far),project(frontage(far),2,far),project(frontage(near),2,near),project(edge,2,near)],'#c0aa8f',shade);
+        const edge=side*74,wallX=side*106;
+        surface(sidewalk,[project(edge,2,far),project(wallX,2,far),project(wallX,2,near),project(edge,2,near)],'#c0aa8f',shade);
         surface(sidewalk,[project(edge,2,far),project(edge,2,near),project(edge,0,near),project(edge,0,far)],'#8d7660',shade);
         const wall=facades[(i+(side>0?1:0))%facades.length];
         const from=side<0?i*strip-sceneryPhase:far,to=side<0?far:i*strip-sceneryPhase;
@@ -343,18 +363,21 @@ function bindDrive(){
           if(side<0)a=Math.max(a,(near-from)/(to-from));else b=Math.min(b,(near-from)/(to-from));
           if(a>=b)continue;
           const za=from+(to-from)*a,zb=from+(to-from)*b;
-          const xa=frontage(za)+side*2,xb=frontage(zb)+side*2;
-          surface(wall,[project(xa,155,za),project(xb,155,zb),project(xb,2,zb),project(xa,2,za)],side<0?'#97684e':'#96634e',shade+(side<0?.12:.03),a,b);
+          surface(wall,[project(wallX,155,za),project(wallX,155,zb),project(wallX,2,zb),project(wallX,2,za)],side<0?'#97684e':'#96634e',shade+(side<0?.12:.03),a,b);
+        }
+        // The shop occupies a continuous stretch of the same wall as its neighbours.
+        if(side>0&&ready(kiosk)){
+          const front=Math.max(near,kioskNear),back=Math.min(far,kioskFar);
+          if(front<back){
+            const u=z=>(kioskFar-z)/(kioskFar-kioskNear);
+            surface(kiosk,[project(wallX,155,back),project(wallX,155,front),project(wallX,2,front),project(wallX,2,back)],'#985f48',.13,u(back),u(front));
+          }
         }
       }
     }
     const [vx,vy]=project(d.x*69,0,75);
     const player=fitActor(van,vx,vy+6,Math.min(w*.29,h*.17),w*.23);
     const traffic=[];
-    if(kioskDepth<690){
-      const [x,y,scale]=project(103,2,kioskDepth);
-      traffic.push({depth:kioskDepth-75,image:kiosk,box:fitActor(kiosk,x,y,72*scale,53*scale),color:'#397662'});
-    }
     for(const obstacle of job.obstacles){
       const depth=obstacle.z-d.z;
       if(depth< -51||depth>650)continue;
@@ -363,13 +386,13 @@ function bindDrive(){
       const image=obstacle.kind==='bike'?bike:hatch;
       const factor=scale/(focus/75);
       const box=fitActor(image,x,y,Math.min(w*(obstacle.kind==='bike'?.26:.27),h*.17)*factor,w*(obstacle.kind==='bike'?.13:.22)*factor);
-      traffic.push({obstacle,depth,image,box,color:obstacle.kind==='bike'?'#ad773a':'#943d37'});
+      traffic.push({depth,image,box,color:obstacle.kind==='bike'?'#ad773a':'#943d37'});
     }
     traffic.sort((a,b)=>b.depth-a.depth);
     for(const o of traffic.filter(x=>x.depth>=0))drawActor(o.image,o.box,o.color);
     drawActor(van,player,'#286a61');
     for(const o of traffic.filter(x=>x.depth<0))drawActor(o.image,o.box,o.color);
-    if(traffic.some(o=>o.obstacle&&overlap(player,o.box)))return finishJob(false,'Je bent gebotst. De rit is voorbij.');
+    if(traffic.some(o=>overlap(player,o.box)))return finishJob(false,'Je bent gebotst. De rit is voorbij.');
     if(d.z>=length)return finishJob(true,'De voorraad is afgeleverd bij de kiosk.');
     frame=requestAnimationFrame(tick);
   }
@@ -854,7 +877,7 @@ function clothingOptions(customer){
  return shuffle(Array.from({length:customer.length-3},(_,i)=>i+3));
 }
 function stockContents(shelf){
- const positions=[25,50,75];
+ const positions=[24,50,76];
  const active=stockGroups[shelf].products.filter(label=>job.items.some(([name,group])=>group===shelf&&name===label));
  return active.map((label,i)=>{
   const placed=job.items.some(([name,group],index)=>group===shelf&&name===label&&job.done.has(index));
@@ -872,7 +895,7 @@ function gameContent(){
    const row=job.rounds[job.n];
    if(job.fitting)return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,job.fitting.choice,'happy')+(job.won?'':jobBtn('next-customer','Volgende klant','primary'));
    const customer=clothing.indexOf(row),extra=customer>=6;
-   return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,null,'neutral')+'<div class="choices clothes-rack '+(extra?'extra-options':'')+'">'+job.options.map(i=>jobBtn('advice:'+i,'<span class="garment-preview" aria-hidden="true" style="--garment:'+(i-3)*(extra?100/3:50)+'%;--customer:'+(extra?(customer-6)*100/3:customer*20)+'%"></span><span>'+row[i]+'</span>','product-card')).join('')+'</div>';
+   return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,null,'neutral')+'<div class="choices clothes-rack '+(extra?'extra-options':'')+'" style="--choices:'+job.options.length+'">'+job.options.map(i=>jobBtn('advice:'+i,'<span class="garment-preview" aria-hidden="true" style="--garment:'+(i-3)*(extra?100/3:50)+'%;--customer:'+(extra?(customer-6)*100/3:customer*20)+'%"></span><span class="garment-label">'+row[i]+'</span>','product-card')).join('')+'</div>';
   }
  }
 }
