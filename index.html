@@ -174,6 +174,18 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .stock-box{background:transparent url("./stock-carton.webp") center/100% 100% no-repeat;border:0;box-shadow:none;padding:17px 9%;gap:3px}.stock-box .product-card{background:transparent;border:0;box-shadow:none}
 .staged-stock .drop-zone{background-image:url("./world-stock.webp")!important;background-position:var(--shelf) 0%!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:end;align-items:end;gap:0;padding:12% 7% 26%}.staged-stock .drop-zone .item-art{width:100%;height:auto;max-height:42px;object-fit:contain;background:none;filter:drop-shadow(0 1px 2px #3323178a)}
 @media(prefers-reduced-motion:reduce){.delivery-ride.travel,.city-board.maze-board .delivery-ride.travel .van,.warehouse-motion.pushing .walker-art,.cafe-walker.walking:not(.has-dish) .walker-art{animation:none}}
+
+.city-board.maze-board .delivery-ride img.van{position:static;inset:auto;display:block;width:69%;height:69%;margin:0;object-fit:contain;object-position:center;transform-origin:50% 50%}
+.warehouse-motion.pushing .walker-art{width:93%;height:92%;animation:push-contact .16s linear both}
+@keyframes push-contact{from{transform:translate(calc(var(--dx)*24%),calc(var(--dy)*22%))}to{transform:translate(calc(var(--dx)*29%),calc(var(--dy)*26%))}}
+.furniture-tile img{width:105%;height:105%}
+.stock-box{position:relative;display:block;width:min(78%,265px);margin:0 auto 8px;padding:0;aspect-ratio:324/289;background:url("./stock-carton.webp") center/contain no-repeat}
+.stock-interior{position:absolute;inset:23% 17% 23%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1px}
+.stock-interior .product-card{width:100%;height:100%;min-height:0;padding:1px;display:grid;place-items:center}
+.stock-interior .product-card .item-art{width:86%;height:87%;max-height:34px;object-fit:contain;filter:drop-shadow(0 1px 2px #4d2f1e91)}
+.staged-stock .drop-zone{display:block;position:relative;padding:0;--rest:22%;--item-height:50%}.staged-stock .drop-zone:nth-child(2){--rest:43%;--item-height:40%}.staged-stock .drop-zone:nth-child(3){--rest:45%;--item-height:35%}
+.staged-stock .drop-zone .stock-item{position:absolute;left:var(--slot);bottom:var(--rest);width:23%;height:var(--item-height);display:grid;align-items:end;justify-items:center;transform:translateX(-50%);pointer-events:none}
+.staged-stock .drop-zone .stock-item img{width:100%;height:100%;max-height:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 1px 2px #3323178a)}
 </style>
 </head>
 <body><main id="app"></main>
@@ -217,7 +229,8 @@ function bindDrive(){
   function fitActor(image,x,y,height,widthHint){
     const aspect=ready(image)?image.naturalWidth/image.naturalHeight:widthHint/height;
     const width=Math.min(widthHint,height*aspect);
-    return {x:x-width/2,y:y-height,w:width,h:height};
+    const actualHeight=width/aspect;
+    return {x:x-width/2,y:y-actualHeight,w:width,h:actualHeight};
   }
   function drawActor(image,box,color){
     const x=box.x+box.w*.5,y=box.y+box.h*.94,rx=box.w*.62,ry=Math.max(2,box.w*.17);
@@ -370,7 +383,7 @@ function animateServer(tableIndex,dish){
  }
  step();
 }
-const cleanObstacles=new Set([11,13]);
+const cleanObstacles=new Set([6,8,16,18]);
 function moveCleaner(tile){
  job.cleanTile=tile;
  const worker=app.querySelector('.scene-clean .worker');
@@ -541,6 +554,26 @@ function deliveryBudget(route){
  }
  throw new Error('Geen bezorgroute');
 }
+let loadTicket=0;
+function prepareSceneImage(url){
+ return new Promise(resolve=>{
+  const image=new Image();
+  image.onerror=resolve;
+  image.onload=()=>{if(image.decode)image.decode().then(resolve,resolve);else resolve();};
+  image.src=url;
+ });
+}
+async function requestJob(id,button){
+ const images=id==='orders'?[playerChoice==='man'?'./counter-man.webp':'./cohesive-counter.webp',...products.map(p=>foodPictures[p])]
+  :id==='clean'?['./world-clean.webp','./clean-table.webp','./mop-'+playerChoice+'.webp']:[];
+ const ticket=++loadTicket;
+ if(images.length){
+  if(button)button.setAttribute('aria-busy','true');
+  await Promise.all(images.map(prepareSceneImage));
+  if(ticket!==loadTicket)return;
+ }
+ beginJob(id);
+}
 function beginJob(id){
  const variant=serial++;
  job={id,variant,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice};
@@ -674,7 +707,9 @@ const stockTypes=[['Melk','Sap'],['Baguette','Croissant'],['Appel','Druiven']];
 function stockContents(shelf){
  return stockTypes[shelf].flatMap(label=>{
   const count=job.items.filter(([name,group],i)=>group===shelf&&name===label&&job.done.has(i)).length;
-  return Array.from({length:2},(_,i)=>i<count?foodArt(label):'<span aria-hidden="true"></span>');
+  const first=stockTypes[shelf][0]===label;
+  const slots=first?[21,39]:[61,79];
+  return Array.from({length:count},(_,i)=>'<span class="stock-item" style="--slot:'+slots[i]+'%">'+foodArt(label)+'</span>');
  }).join('');
 }
 function gameContent(){
@@ -683,7 +718,7 @@ function gameContent(){
   case 'orders':return '<p>Klant '+(job.n+1)+' van 3</p><div class="visual-scene scene-orders shelf-scene player-'+job.player+'"><div class="food-shelf" aria-label="Producten in het rek achter de medewerker">'+products.map((name,i)=>counterProduct(name,i)).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(name=>'<span role="img" aria-label="'+name+'">'+foodArt(name)+'</span>').join('')+'</div><div class="counter-selection" aria-label="Gekozen producten op de toonbank">'+job.selected.map(i=>imageButton('remove-order:'+i,'Haal '+products[i]+' weg',foodArt(products[i]))).join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
   case 'serve':return '<p>Kies een gerecht en breng het naar de tafel.</p><div class="visual-scene scene-serve cafe-scene seated-cafe">'+job.tables.map((dish,i)=>{const [x,y]=tablesXY[i];const pos='left:'+x+'%;top:'+y+'%';const served=job.done.has(dish);return '<span class="guest-reaction '+(served?'is-smiling':'')+'" role="img" aria-label="'+(served?'Blije gast':'Gast aan tafel')+'" style="clip-path:inset('+(y-22)+'% '+(100-x-8)+'% '+(100-y+8)+'% '+(x-8)+'%)"></span><button class="table-pin" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+(served?', geholpen':'')+'" '+(served?'disabled':'')+'>'+foodArt(dish)+'</button>';}).join('')+'<span class="worker cafe-walker" aria-hidden="true" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"><span class="walker-art"></span><img class="carry-dish" alt="" draggable="false"></span></div><div class="tray" aria-label="Dienblad">'+job.tray.map((item,i)=>job.done.has(item)?'':imageButton('tray:'+i,item,foodArt(item),job.selected===i)).join('')+'</div>';
   case 'clean':return '<p>Beweeg de medewerker over de vloer en dweil alle vlekken.</p><strong id="dirt-count">'+job.dirt.size+' vlekken over</strong><div class="visual-scene scene-clean world-clean"><div class="clean-play"><div class="worker mop-actor" style="--worker-x:'+(10+((job.cleanTile??12)%5)*20)+'%;--worker-y:'+(10+Math.floor((job.cleanTile??12)/5)*20)+'%" aria-hidden="true"><img src="./mop-'+job.player+'.webp" alt="" draggable="false"></div><div class="board floor clean-board" style="--cols:5">'+Array.from({length:25},(_,i)=>cleanObstacles.has(i)?'<span class="tile furniture-tile"><img src="./clean-table.webp" alt="Tafel met stoelen" draggable="false"></span>':'<button data-clean="'+i+'" class="tile floor-tile" aria-label="'+(job.dirt.has(i)?'Vlek':'Schone tegel')+'">'+(job.dirt.has(i)?'<span class="stain '+(job.dirt.get(i)===1?'light':'')+'"></span>':'')+'</button>').join('')+'</div></div></div>';
-  case 'shelves':return '<div class="store-heading">'+playerBadge(false,'store-player')+'<p>Sleep de producten uit de doos naar de juiste plek.</p></div><div class="stock-box" aria-label="Doos met producten">'+job.items.map(([label],i)=>job.done.has(i)?'<span class="vacated-slot" aria-hidden="true"></span>':imageButton('product:'+i,label,foodArt(label))).join('')+'</div><div class="shop-shelf staged-shop staged-stock" aria-label="Koeling, broodmand en fruitkist">'+job.groups.map((group,i)=>{const count=[...job.done].filter(item=>job.items[item][1]===i).length;return '<div data-shelf="'+i+'" class="drop-zone" aria-label="'+group+' · '+count+' van 4" style="--shelf:'+i*50+'%">'+stockContents(i)+'</div>' ;}).join('')+'</div>';
+  case 'shelves':return '<div class="store-heading">'+playerBadge(false,'store-player')+'<p>Sleep de producten uit de doos naar de juiste plek.</p></div><div class="stock-box" aria-label="Doos met producten"><div class="stock-interior">'+job.items.map(([label],i)=>job.done.has(i)?'<span class="vacated-slot" aria-hidden="true"></span>':imageButton('product:'+i,label,foodArt(label))).join('')+'</div></div><div class="shop-shelf staged-shop staged-stock" aria-label="Koeling, broodmand en fruitkist">'+job.groups.map((group,i)=>{const count=[...job.done].filter(item=>job.items[item][1]===i).length;return '<div data-shelf="'+i+'" class="drop-zone" aria-label="'+group+' · '+count+' van 4" style="--shelf:'+i*50+'%">'+stockContents(i)+'</div>' ;}).join('')+'</div>';
   case 'clothes':{
    const row=job.rounds[job.n];
    if(job.fitting)return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,job.fitting.choice,'happy')+(job.won?'':jobBtn('next-customer','Volgende klant','primary'));
@@ -788,9 +823,9 @@ app.addEventListener('click',event=>{
  if(type==='choose-player')return choosePlayer(id);
  if(type==='select-player'){selectingPlayer=true;return renderJobs();}
  if(type==='cancel-player'){selectingPlayer=false;return renderJobs();}
- if(type==='open'&&playerChoice)return beginJob(id);
- if(type==='menu'){job=null;return renderJobs();}
- if(type==='retry')return beginJob(job.id);
+ if(type==='open'&&playerChoice)return requestJob(id,event.target.closest('button'));
+ if(type==='menu'){loadTicket++;job=null;return renderJobs();}
+ if(type==='retry'&&job)return requestJob(job.id,event.target.closest('button'));
  if(!job||job.ended||job.walking||jobExpired())return;
  job.feedback='';
  switch(type){
