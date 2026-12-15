@@ -99,3 +99,51 @@
 .trial-bouquet,.trial-parcel{display:grid;place-items:center;min-height:100px;border-radius:13px;border:2px solid #ae8b63;background:#ecd7ae;font-size:25px;padding:8px}
 .trial-key{display:flex;align-items:end;gap:4px;padding:6px;border-bottom:5px solid #8c744f;margin:6px 0;background:#e8d6ac}
 .trial-key i{flex:1;height:calc(var(--height)*15px + 9px);background:#c2a15c;border:1px solid #7e633b;border-radius:3px 3px 0 0;text-align:center;font-style:normal}
+.job-thumb.pizza{background-image:url("./work-pizza.webp")}
+.job-thumb.bread{background-image:url("./work-bread.webp")}
+.job-thumb.flowers{background-image:url("./work-flowers.webp")}
+.job-thumb.gifts{background-image:url("./work-gifts.webp")}
+.trial-drawing{display:inline-block;width:38px;aspect-ratio:1;background:url("./trial-props.webp") var(--sprite-x) var(--sprite-y)/400% 300% no-repeat;flex:none;pointer-events:none}
+.trial-option{min-width:55px;display:grid;justify-items:center;gap:2px;flex:1;background:#e8c99a}
+.trial-option span:last-child{font-size:10px;overflow-wrap:anywhere}
+.work-pizza .trial-pizza{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);margin:0;width:clamp(100px,38%,155px);background:url("./trial-props.webp") 33.333% 50%/400% 300% no-repeat;border:0;filter:drop-shadow(0 3px 4px #341c17a8)}
+.work-pizza .trial-pizza button{position:relative;background:transparent;box-shadow:none;border:0;padding:0;overflow:hidden}
+.work-pizza .trial-pizza .selected-half{box-shadow:inset 0 0 0 2px #fff1ad}
+.work-pizza .pizza-topping{position:absolute;width:37%;left:32%;top:24%;filter:drop-shadow(0 1px 1px #684a39)}
+.work-pizza .topping-1{left:18%;top:51%;transform:rotate(25deg)}
+.work-pizza .topping-2{left:57%;top:40%;transform:rotate(-25deg)}
+.work-pizza .topping-3{left:47%;top:66%}
+.work-bread .trial-ovens{position:absolute;inset:auto 2% 5%;align-items:end}
+.work-bread .trial-ovens button{background:linear-gradient(#796650,#463a2e);border:2px solid #aa9274;color:#fff4d8;box-shadow:0 3px 7px #22140bcc;gap:4px}
+.work-bread .trial-ovens .baked{background:#38674e}
+.work-bread .trial-ovens strong{font-size:11px}
+.work-bread .oven-door{position:relative;height:48px;display:grid;place-items:center;border:4px solid #6c6252;border-top-color:#a59271;border-radius:4px;background:radial-gradient(ellipse at 50% 70%,#965a35,#261d19 73%);box-shadow:inset 0 -3px #33261c,inset 0 2px #f4cb8540}
+.loaf{display:block;width:75%;height:34%;border-radius:68% 58% 45% 45%;background:repeating-linear-gradient(130deg,#d99449 0 9px,#f6c982 9px 12px,#e6a759 12px 15px);box-shadow:inset 0 -3px #9a5c36,0 3px 3px #24170caa}
+.loaf-1{width:45%;height:52%;border-radius:50%}
+.loaf-2{width:63%;height:56%;border-radius:45% 40% 22% 22%;background:linear-gradient(#ad723c,#724527)}
+.baked .loaf{visibility:hidden}
+.work-flowers .trial-bouquet{position:absolute;bottom:2%;left:50%;width:46%;height:49%;min-height:0;transform:translateX(-50%);border:0;background:none;display:block;padding:0}
+.trial-bouquet>span{position:absolute;inset:auto auto 0 calc(17% + var(--stem)*12%);width:52%;height:100%;transform-origin:20% 95%;transform:rotate(calc(-15deg + var(--stem)*10deg))}
+.trial-bouquet .trial-drawing{width:100%;height:100%;filter:drop-shadow(2px 2px 1px #594931a8)}
+.trial-bouquet.bound::after{content:"";position:absolute;left:40%;bottom:16%;width:34%;height:8%;background:#c9a477;border-bottom:3px solid #bd7048;transform:rotate(-9deg)}
+.work-gifts .trial-gifts{position:absolute;inset:auto 4% 2%;height:39%;display:flex;align-items:end;gap:5px}
+.trial-box{display:grid;justify-items:center;align-content:end;background:#f7d8aa7a;border:0;box-shadow:none;padding:2px;min-width:0;width:24%;font-size:10px}
+.trial-box .trial-drawing{width:55%}
+.trial-box.size-1 .trial-drawing{width:75%}
+.trial-box.size-2 .trial-drawing{width:100%}
+.trial-box[aria-pressed=true]{background:#e8d6a5;outline:2px solid #f6e3a8}
+.trial-present{width:9%;height:26%;margin:0 auto 8px;border-radius:4px;background:linear-gradient(90deg,transparent 39%,#ecb965 40% 58%,transparent 59%),linear-gradient(145deg,#b04f4c,#6e3433);box-shadow:inset -4px -4px #44202180,0 4px 4px #301c1780}
+.trial-present.size-1{width:16%;height:46%;background:linear-gradient(90deg,transparent 44%,#eac88a 45% 56%,transparent 57%),linear-gradient(145deg,#557b69,#304b42)}
+.trial-present.size-2{width:24%;height:58%;background:linear-gradient(90deg,transparent 44%,#eac88a 45% 56%,transparent 57%),linear-gradient(145deg,#6a729e,#4b426a)}
+.trial-present.wrapped{outline:2px solid #ffe6ad}
+.trial-key{display:block;padding:7px 10px;margin:6px 0;border:1px solid #b98f53;border-radius:9px;background:#eddabd}
+.trial-key strong{font-size:12px}
+.key-metal{position:relative;height:57px;filter:drop-shadow(0 2px 2px #47341e70)}
+.trial-key .key-head,.trial-key .key-shaft{position:absolute;display:block;border:0;border-radius:0;height:auto;background:linear-gradient(180deg,#bd9451,#f5d994 44%,#b58845 72%,#cda260)}
+.trial-key .key-head{inset:5px auto 4px 0;width:31%;border-radius:45% 34% 34% 45%;mask-image:radial-gradient(circle at 30% 50%,transparent 0 6px,#000 6.5px)}
+.trial-key .key-shaft{inset:10px 0 0 27%;clip-path:var(--profile)}
+.key-guide{position:absolute;top:3px;width:9%;height:4px;border-radius:3px;background:#386c53}
+.work-pizza,.work-flowers,.work-gifts,.work-bread{background-size:100% 100%}
+.work-bread .trial-ovens{inset:30% 3% 6%;align-items:stretch}
+.work-bread .trial-ovens button{min-height:0;align-content:space-between;background:#21191069;border:1px solid #dcb37d75}
+.work-bread .oven-door{background:radial-gradient(ellipse at 50% 70%,#965a35dc,#261d19ed 73%)}

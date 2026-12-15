@@ -729,7 +729,7 @@ async function requestJob(id,button){
  const images=id==='orders'?[playerChoice==='man'?'./counter-man.webp':'./cohesive-counter.webp',...products.map(p=>foodPictures[p])]
   :id==='clean'?['./world-clean.webp','./clean-table.webp','./mop-'+playerChoice+'.webp']
   :id==='cash'?[extraGames.sceneArt(id,'man'),extraGames.sceneArt(id,'vrouw')]
-  :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice)]:[];
+  :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice),...(['pizza','flowers','gifts'].includes(id)?['./trial-props.webp']:[])]:[];
  const ticket=++loadTicket;
  if(images.length){
   if(button)button.setAttribute('aria-busy','true');
@@ -745,6 +745,14 @@ function beginJob(id){
  resetTimer();
  if(job.deadline)animateClock(job);
  if(id in extraGames.limits)extraGames.start(job);
+ if(id==='flowers'){
+  const active=job;
+  setTimeout(()=>{
+   if(job!==active||active.ended)return;
+   active.work.previewDone=true;
+   renderJobs();
+  },4000);
+ }
  if(id==='deliver'){
   Object.assign(job,makeBoard(deliveryMap));
   job.start=level.start;
