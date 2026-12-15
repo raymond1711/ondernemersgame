@@ -24,16 +24,22 @@ const planningGames = (() => {
     ],assigned:new Map(),selected:0};break;
    case 'display':job.work={pattern:Array.from({length:6},(_,i)=>(v+i*(v<5?1:5))%6),placed:Array(6).fill(null),selected:null,previewDone:false};break;
    case 'stockcheck':{
-    const days=[12,14,15,17,19,21];
-    job.work={dates:days.map((_,i)=>days[(v+i*(v%2?5:1))%6]+(v>=6&&days[(v+i*(v%2?5:1))%6]>15?1:0)),discarded:new Set(),ordered:[],phase:'check'};
+    const offsets=[-3,-1,0,2,4,6],today=new Date();
+    const dates=offsets.map((_,i)=>offsets[(v+i*(v%2?5:1))%6]);
+    job.work={today,dates,discarded:new Set(),ordered:[],phase:'check'};
     break;
    }
-   case 'opening':job.work={order:v%2?[0,2,1,3,4]:[0,1,2,3,4],completed:[],buttons:Array.from({length:5},(_,i)=>(i+v)%5)};break;
+   case 'opening':job.work={order:v%2?[0,2,1,3,4]:[0,1,2,3,4],completed:[]};break;
   }
  }
+ const months=new Intl.DateTimeFormat('nl-NL',{month:'long'});
+ const days=new Intl.DateTimeFormat('nl-NL',{weekday:'long'});
+ const dateLabel=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short'});
+ const labelDate=(today,offset)=>dateLabel.format(new Date(today.getFullYear(),today.getMonth(),today.getDate()+offset));
  function render(j,button,art){
   const w=j.work;
   const btn=(cmd,visual,label,pressed=false,disabled=false)=>button(cmd,visual,label,'work-secondary planning-button','aria-pressed="'+pressed+'" '+(disabled?'disabled':''));
+  const ink=(text,isLatest)=>'<span class="book-ink '+(isLatest&&Date.now()-w.lastWriteAt<750?'writing':'')+'"><span>'+text+'</span><i aria-hidden="true"></i></span>';
   const check=(cmd,label)=>button(cmd,label,label,'primary');
   const book=(caption,inbox,schedule)=>'<div class="appointment-book"><div class="book-inbox"><h2>'+caption+'</h2>'+inbox+'</div><div class="book-page"><h2>Vul de agenda in</h2>'+schedule+'</div></div>';
   const grid=(content,cols)=>'<div class="planning-grid" style="--planning-cols:'+cols+'">'+content+'</div>';
@@ -42,7 +48,7 @@ const planningGames = (() => {
     const groups=w.groups.map(([size,start,duration],i)=>btn('plan-select:'+i,size+' gasten · '+times[start]+' · '+duration*30+' min',size+' gasten om '+times[start],w.selected===i,w.assigned.has(i))).join('');
     const schedule=tables.map((size,table)=>'<strong>'+size+' plaatsen</strong>'+times.map((label,slot)=>{
      const entry=[...w.assigned].find(([party,where])=>where===table&&slot>=w.groups[party][1]&&slot<w.groups[party][1]+w.groups[party][2]);
-     return btn('assign-table:'+table,entry?w.groups[entry[0]][0]+' gasten':'Vrij',size+' plaatsen om '+label,false,slot!==w.groups[w.selected][1]);
+     return btn('assign-table:'+table,entry?ink(w.groups[entry[0]][0]+' gasten',entry[0]===w.lastWritten&&slot===w.groups[entry[0]][1]):'Vrij',size+' plaatsen om '+label,false,slot!==w.groups[w.selected][1]);
     }).join('')).join('');
     return '<p>Kies een reservering en tik op een passende tafel op de begintijd.</p>'+book('Reserveringen',grid(groups,2),grid('<strong>Tafel</strong>'+times.map(t=>'<strong>'+t+'</strong>').join('')+schedule,5));
    }
@@ -51,7 +57,7 @@ const planningGames = (() => {
     const staff=['Alex','Bo'];
     const schedule=staff.map((employee,s)=>'<strong>'+employee+'</strong>'+Array.from({length:5},(_,t)=>{
      const entry=[...w.assigned].find(([task,where])=>where.staff===s&&t>=where.time&&t<where.time+w.tasks[task].duration);
-     return btn('assign-salon:'+(s*5+t),entry?w.tasks[entry[0]].label.split(' · ')[0]:'Vrij',employee+' om '+(t===4?'10:00':'09:'+String(t*15).padStart(2,'0')),false,Boolean(entry));
+     return btn('assign-salon:'+(s*5+t),entry?ink(w.tasks[entry[0]].label.split(' · ')[0],entry[0]===w.lastWritten&&t===entry[1].time):'Vrij',employee+' om '+(t===4?'10:00':'09:'+String(t*15).padStart(2,'0')),false,Boolean(entry));
     }).join('')).join('');
     return '<p>Plan Noors uitspoelbeurt pas nadat de kleur 30 minuten heeft ingewerkt. In die tijd kunnen medewerkers anderen helpen.</p>'+book('Kappersafspraken',grid(tasks,2),grid('<strong>Medewerker</strong>'+['09:00','09:15','09:30','09:45','10:00'].map(t=>'<strong>'+t+'</strong>').join('')+schedule,6));
    }
@@ -63,17 +69,23 @@ const planningGames = (() => {
      (w.previewDone?'<div class="display-tray">'+tray+'</div>'+check('display-check','Controleer de etalage'):'');
    }
    case 'stockcheck':{
+    const calendar='<div class="stock-calendar" aria-label="Vandaag: '+labelDate(w.today,0)+'"><span>'+months.format(w.today)+'</span><strong>'+w.today.getDate()+'</strong><small>'+days.format(w.today)+'</small></div>';
     const items=w.dates.map((day,i)=>{
      if(w.phase==='sort'&&(w.discarded.has(i)||w.ordered.includes(i)))return '<span class="stock-gap"></span>';
-     return btn('stock-item:'+i,art(pictures[i])+'<span>'+day+' dec.</span>',products[i]+' · '+day+' december',w.discarded.has(i));
+     return btn('stock-item:'+i,art(pictures[i])+'<span>'+labelDate(w.today,day)+'</span>',products[i]+' · '+labelDate(w.today,day),w.discarded.has(i));
     }).join('');
-    return '<p>'+(w.phase==='check'?'Vandaag is het 15 december. Tik op alles dat vóór vandaag verlopen is.':'Tik op de overgebleven producten van oudste naar nieuwste datum.')+'</p><div class="date-shelf">'+items+'</div>'+
-     (w.phase==='check'?check('stock-sort','Controleer afvoer'):'<div class="stock-front" aria-label="Vooraan in het schap">'+w.ordered.map(i=>'<span>'+art(pictures[i])+'<small>'+w.dates[i]+' dec.</small></span>').join('')+'</div>'+check('stock-undo','Laatste terug')+check('stock-check','Controleer de volgorde'));
+    return calendar+'<p>'+(w.phase==='check'?'Tik op alle producten met een datum vóór vandaag.':'Tik op de overgebleven producten van oudste naar nieuwste datum.')+'</p><div class="date-shelf">'+items+'</div>'+
+     (w.phase==='check'?check('stock-sort','Controleer afvoer'):'<div class="stock-front" aria-label="Vooraan in het schap">'+w.ordered.map(i=>'<span>'+art(pictures[i])+'<small>'+labelDate(w.today,w.dates[i])+'</small></span>').join('')+'</div>'+check('stock-undo','Laatste terug')+check('stock-check','Controleer de volgorde'));
    }
-   case 'opening':return '<p>Volg de openingslijst en tik op de voorwerpen in de winkel.</p>'+
-    '<div class="opening-scene">'+operations.map((label,i)=>button('opening-step:'+i,
-     '<span>'+(w.completed.includes(i)?'✓ ': '')+label+'</span>',label,'opening-spot opening-spot-'+i,w.completed.includes(i)?'disabled':'')).join('')+'</div>'+
-    '<ol class="opening-list">'+w.order.map(n=>'<li class="'+(w.completed.includes(n)?'opening-done':'')+'">'+operations[n]+'</li>').join('')+'</ol>';
+   case 'opening':{
+    const effects=['<i class="shop-light"></i>','<i class="shop-till">0,00</i>','<i class="shop-cloth"></i>','<i class="shop-sign">OPEN</i>','<i class="shop-door"></i>'];
+    return '<p>Volg de openingslijst en tik op de voorwerpen in de winkel.</p>'+
+     '<div class="opening-scene">'+(w.completed.includes(0)?'':'<i class="shop-dim" aria-hidden="true"></i>')+
+     '<div class="shop-effects" data-last="'+(w.completed.at(-1)??'')+'" aria-hidden="true">'+w.completed.map(i=>effects[i]).join('')+'</div>'+
+     operations.map((label,i)=>button('opening-step:'+i,
+      '<span>'+(w.completed.includes(i)?'✓ ': '')+label+'</span>',label,'opening-spot opening-spot-'+i,w.completed.includes(i)?'disabled':'')).join('')+'</div>'+
+     '<ol class="opening-list">'+w.order.map(n=>'<li class="'+(w.completed.includes(n)?'opening-done':'')+'">'+operations[n]+'</li>').join('')+'</ol>';
+   }
   }
  }
  const overlaps=(a,len,b,other)=>a<b+other&&b<a+len;
@@ -87,6 +99,7 @@ const planningGames = (() => {
     const [size,from,duration]=group;
     if(tables[i]<size)return feedback('Deze tafel heeft te weinig plaatsen.');
     if([...w.assigned].some(([n,table])=>table===i&&overlaps(from,duration,w.groups[n][1],w.groups[n][2])))return feedback('Deze tafel is dan al bezet.');
+    w.lastWritten=w.selected;w.lastWriteAt=Date.now();
     w.assigned.set(w.selected,i);
     if(w.assigned.size===w.groups.length)return win('Alle reserveringen zijn ingepland.');
     next(w);break;
@@ -97,6 +110,7 @@ const planningGames = (() => {
     if(time+task.duration>5)return feedback('Die behandeling past hier niet meer.');
     if(w.selected===1&&(!w.assigned.has(0)||time<w.assigned.get(0).time+3))return feedback('Plan eerst de kleuring en houd 30 minuten inwerktijd vrij.');
     if([...w.assigned].some(([n,when])=>when.staff===staff&&overlaps(time,task.duration,when.time,w.tasks[n].duration)))return feedback('Deze medewerker is dan bezet.');
+    w.lastWritten=w.selected;w.lastWriteAt=Date.now();
     w.assigned.set(w.selected,{staff,time});
     if(w.assigned.size===w.tasks.length)return win('Alle kappersafspraken staan in de agenda.');
     next(w);break;
@@ -109,7 +123,7 @@ const planningGames = (() => {
     else if(!w.discarded.has(i)&&!w.ordered.includes(i))w.ordered.push(i);
     break;
    case 'stock-sort':
-    if(!w.dates.every((day,k)=>w.discarded.has(k)===(day<15)))return feedback('Vergelijk de datums nog eens met 15 december.');
+    if(!w.dates.every((day,k)=>w.discarded.has(k)===(day<0)))return feedback('Vergelijk de datums met vandaag op de kalender.');
     w.phase='sort';break;
    case 'stock-undo':w.ordered.pop();break;
    case 'stock-check':

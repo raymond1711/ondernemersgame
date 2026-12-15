@@ -241,3 +241,27 @@
 .display-window,.date-shelf{padding:15% 11% 24%}
 .display-window button,.date-shelf button{padding-bottom:2px}
 .display-window,.date-shelf{padding:0 11%;grid-template-rows:45% 30%}
+.book-ink{position:relative;display:block;width:100%;color:#214c71;font-family:"Snell Roundhand","Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:clamp(11px,3vw,16px);font-weight:600;line-height:1.04}
+.book-ink>span{display:block}
+.book-ink.writing>span{animation:book-write .57s ease-out both}
+.book-ink i{display:none}
+.book-ink.writing i{display:block;position:absolute;top:0;left:0;width:3px;height:13px;border-radius:2px;background:#643c29;transform:translateY(-65%) rotate(31deg);animation:book-pen .57s linear both}
+@keyframes book-write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes book-pen{from{left:0;opacity:1}90%{opacity:1}to{left:100%;opacity:0}}
+.stock-calendar{display:grid;grid-template-rows:auto 1fr auto;width:87px;margin:6px auto 8px;overflow:hidden;border:1px solid #aa8453;border-radius:8px;background:#fff2d6;color:#41352a;text-align:center;box-shadow:0 3px 4px #533c2650}
+.stock-calendar span{padding:3px 4px;background:#305949;color:#fff4d8;font-size:11px;text-transform:capitalize}
+.stock-calendar strong{margin:2px 0;font:700 29px/1 Georgia,serif}
+.stock-calendar small{font-size:10px;padding-bottom:3px}
+.shop-effects,.shop-dim{position:absolute;inset:0;pointer-events:none}
+.shop-dim{background:#2425395e}
+.shop-effects i{display:block;position:absolute}
+.shop-light{inset:7% 26% 40% 24%;background:radial-gradient(ellipse at 50% 12%,#ffd77785,#f8c56d38 35%,transparent 72%);mix-blend-mode:screen}
+.shop-till{left:13%;top:46%;width:11%;border:1px solid #425f43;border-radius:2px;background:#193827;color:#b1f095;text-align:center;font:700 clamp(6px,2.1vw,10px) monospace}
+.shop-cloth{left:11%;top:72%;width:31%;height:4%;border:1px solid #e0bd8e;border-radius:2px;background:repeating-linear-gradient(90deg,#f3e5b7 0 5px,#93b190 5px 7px);transform:skewX(-11deg)}
+.shop-sign{left:54%;top:65%;width:15%;height:18%;display:grid!important;place-items:center;transform:skewX(-8deg) rotate(4deg);background:#2b5745;color:#fff1b7;border:2px solid #b69464;border-radius:2px;text-align:center;font:700 clamp(8px,2.5vw,14px) Georgia,serif}
+.shop-door{inset:0;background:url("./planning-opening-open.webp") center/100% 100% no-repeat;clip-path:inset(23% 6% 16% 69%)}
+.shop-effects[data-last="4"] .shop-door{animation:shop-roll .58s ease-out both}
+.shop-effects[data-last="0"] .shop-light,.shop-effects[data-last="1"] .shop-till,.shop-effects[data-last="2"] .shop-cloth,.shop-effects[data-last="3"] .shop-sign{animation:shop-appear .3s ease-out both}
+@keyframes shop-roll{from{clip-path:inset(84% 6% 16% 69%)}to{clip-path:inset(23% 6% 16% 69%)}}
+@keyframes shop-appear{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.book-ink.writing>span,.book-ink.writing i,.opening-scene .shop-effects i{animation:none!important}.book-ink.writing i{display:none}}
