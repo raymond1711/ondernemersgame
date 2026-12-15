@@ -762,9 +762,9 @@ const jobInstructions={
  opening:['Volg de openingslijst en tik op de voorwerpen in de winkel. Begin met het licht.','Voer alle stappen op tijd in de juiste volgorde uit.','De tijd loopt af voordat de winkel klaar is.'],
  buying:['Vergelijk aantallen, prijzen en levertijden. Selecteer de aanbiedingen die je wilt bestellen.','Koop genoeg van beide producten binnen je budget, met levering binnen één dag.','De tijd loopt af voordat je de bestelling plaatst.'],
  gym:['Lees de wens en het budget van de klant en tik op een abonnement.','Kies voor alle drie klanten het passende abonnement.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
- roster:['Kies een medewerker en tik op een dienst waarvoor die beschikbaar is.','Plan genoeg medewerkers in voor ochtend en middag.','De tijd loopt af voordat beide diensten bezet zijn.'],
+ roster:['Sleep een medewerker naar een dienst waarvoor die beschikbaar is. Je kunt ook eerst de medewerker en daarna de dienst aantikken.','Plan genoeg medewerkers in voor ochtend en middag.','De tijd loopt af voordat beide diensten bezet zijn.'],
  returns:['Lees per klant de bongegevens en de retourregels. Tik op de passende oplossing.','Handel alle drie retouren correct af.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
- closing:['Kies een munt of biljet op de toonbank en tik op het vak met dezelfde waarde. De kassa telt zelf op en toont het verschil.','Sorteer al het geld en tik op Sluit de kassa.','De tijd loopt af voordat je de kassa afsluit.']
+ closing:['Sleep een munt of biljet naar het vak met dezelfde waarde. Aantikken kan ook. De kassa telt zelf op en toont het verschil.','Sorteer al het geld en tik op Sluit de kassa.','De tijd loopt af voordat je de kassa afsluit.']
 };
 function showJobIntro(id){
  const game=games.find(([key])=>key===id),instructions=jobInstructions[id];
@@ -870,7 +870,7 @@ function finishJob(won,note){
  const active=job;
  cancelAnimationFrame(frame);drive=null;
  shelfDrag?.ghost?.remove();shelfDrag=null;scrubPointer=null;scrubTile=null;
- displayDrag?.ghost?.remove();displayDrag=null;
+ workDrag?.ghost?.remove();workDrag=null;
  job.ended=true;job.won=won;job.feedback=note;
  if(won){
   job.result=saveFinish(job);
@@ -1109,37 +1109,48 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])window.add
  pizzaGesture=null;
  if(job===active&&!job.ended)renderJobs();
 });
-let displayDrag=null;
+const dragWork={
+ display:['[data-display-product]','[data-display-drop]','display-pick','display-place','img'],
+ roster:['[data-job^="work:worker:"],[data-roster-person]','[data-job^="work:shift:"]','worker','shift','img'],
+ closing:['[data-job^="work:cash-piece:"]','[data-job^="work:cash-slot:"]','cash-piece','cash-slot','.currency']
+};
+let workDrag=null, suppressWorkClick=false;
 app.addEventListener('pointerdown',event=>{
- const product=event.target.closest('[data-display-product]');
- if(!product||job?.id!=='display'||job.ended||displayDrag||jobExpired())return;
- displayDrag={pointer:event.pointerId,job,product,index:Number(product.dataset.displayProduct),x:event.clientX,y:event.clientY};
+ suppressWorkClick=false;
+ const config=dragWork[job?.id],product=config&&event.target.closest(config[0]);
+ if(!product||job.ended||workDrag||event.button!==0||jobExpired())return;
+ const index=Number(product.dataset.rosterPerson??product.dataset.job.split(':').at(-1));
+ workDrag={pointer:event.pointerId,job,product,index,config,x:event.clientX,y:event.clientY};
  product.setPointerCapture(event.pointerId);
 });
 app.addEventListener('pointermove',event=>{
- const drag=displayDrag;
+ const drag=workDrag;
  if(drag?.pointer!==event.pointerId||job!==drag.job||job.ended)return;
  if(!drag.ghost&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>6){
-  drag.ghost=drag.product.querySelector('img').cloneNode();
-  drag.ghost.className='display-drag-ghost';
+  drag.ghost=document.createElement('span');
+  drag.ghost.className='display-drag-ghost work-drag-ghost';
+  drag.ghost.append(drag.product.querySelector(drag.config[4]).cloneNode(true));
   app.append(drag.ghost);
  }
  if(drag.ghost){drag.ghost.style.left=event.clientX+'px';drag.ghost.style.top=event.clientY+'px';}
 });
 for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,e=>{
- const drag=displayDrag;
+ const drag=workDrag;
  if(drag?.pointer!==e.pointerId)return;
- displayDrag=null;
+ workDrag=null;
  if(!drag.ghost)return;
  drag.ghost.remove();
- const slot=event==='pointerup'?document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-display-drop]'):null;
+ suppressWorkClick=event==='pointerup';
+ const slot=event==='pointerup'?document.elementFromPoint(e.clientX,e.clientY)?.closest(drag.config[1]):null;
  if(!slot||job!==drag.job||job.ended||jobExpired())return;
- extraGames.action(job,'display-pick',drag.index);
- extraGames.action(job,'display-place',Number(slot.dataset.displayDrop));
+ extraGames.action(job,drag.config[2],drag.index);
+ const result=extraGames.action(job,drag.config[3],Number(slot.dataset.job.split(':').at(-1)));
+ job.feedback=result.note||'';
  job.work.selected=null;
  renderJobs();
 });
 app.addEventListener('click',event=>{
+ if(suppressWorkClick&&event.detail>0){suppressWorkClick=false;return;}
  const action=event.target.closest('[data-job]')?.dataset.job;
  if(action==='stop-drive')return;
  if(!action){

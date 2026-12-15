@@ -333,3 +333,9 @@
 .closing-tray small{position:absolute;right:4px;bottom:2px;color:#fff4d8;background:#284f3e;padding:0 3px;border-radius:3px}
 .closing-counter .currency.note{width:40px;height:26px}
 .closing-balance{padding:9px;background:#e8ebca;color:#364f32;font-weight:700;border-radius:6px}
+
+.roster-picks button,[data-roster-person],.closing-counter button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.roster-staff{flex-wrap:wrap}
+.roster-picks img,[data-roster-person] img{pointer-events:none}
+.work-drag-ghost{display:grid;place-items:center}
+.work-drag-ghost img{width:80%;height:80%;object-fit:contain}

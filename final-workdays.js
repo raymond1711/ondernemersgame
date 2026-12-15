@@ -89,11 +89,11 @@ const finalWorkdays=(()=>{
       '<span class="game-stats">'+features[i].map(label=>badge('•',label)).join('')+'</span>',name)).join(''),2);
    }
    case 'roster':
-    return '<div class="roster-picks">'+w.team.map(({name,available},i)=>btn('worker:'+i,portrait(names.indexOf(name))+'<strong>'+name+'</strong>'+
+    return '<p>Sleep medewerkers naar een dienst.</p><div class="roster-picks">'+w.team.map(({name,available},i)=>btn('worker:'+i,portrait(names.indexOf(name))+'<strong>'+name+'</strong>'+
      '<small>'+['Ochtend','Middag','Beide','Afwezig'][available<0?3:available]+'</small>',name,w.selected===i)).join('')+'</div>'+
      grid(['Ochtend','Middag'].map((name,i)=>{
-      const people=[...w.assigned].filter(([,slot])=>slot===i).map(([id])=>w.team[id].name);
-      const slots=Array.from({length:w.need[i]},(_,n)=>people[n]?portrait(names.indexOf(people[n])):'<i class="roster-slot"></i>').join('');
+      const people=[...w.assigned].filter(([,slot])=>slot===i).map(([id])=>id);
+      const slots=Array.from({length:Math.max(w.need[i],people.length)},(_,n)=>people[n]===undefined?'<i class="roster-slot"></i>':'<span data-roster-person="'+people[n]+'" title="'+w.team[people[n]].name+'">'+portrait(names.indexOf(w.team[people[n]].name))+'</span>').join('');
       return btn('shift:'+i,'<strong>'+name+' · '+people.length+'/'+w.need[i]+'</strong><span class="roster-staff">'+slots+'</span>',name);
      }).join(''),2)+main('roster-check','Controleer rooster');
    case 'returns':{
@@ -110,7 +110,7 @@ const finalWorkdays=(()=>{
     const ready=w.sorted.size===w.pieces.length;
     return '<div class="closing-cash-scene">'+scene+'<div class="closing-display"><span>Geteld <b>'+euro(total)+'</b></span><span>Volgens kassa <b>'+euro(w.expected)+'</b></span></div></div>'+
      (ready?'<p class="closing-balance">'+(total===w.expected?'Kassa klopt':total>w.expected?'Overschot '+euro(total-w.expected):'Tekort '+euro(w.expected-total))+'</p>'+main('seal','Sluit de kassa'):
-      '<p>Kies geld van de toonbank en tik op het juiste vak.</p><div class="closing-counter">'+w.pieces.map((value,i)=>w.sorted.has(i)?'<span></span>':btn('cash-piece:'+i,moneyPicture(value),euro(value),w.selected===i)).join('')+'</div>'+
+      '<p>Sleep het geld van de toonbank naar het juiste vak.</p><div class="closing-counter">'+w.pieces.map((value,i)=>w.sorted.has(i)?'<span></span>':btn('cash-piece:'+i,moneyPicture(value),euro(value),w.selected===i)).join('')+'</div>'+
       '<div class="cash-drawer closing-tray">'+units.map((value,i)=>{
        const count=[...w.sorted].filter(k=>w.pieces[k]===value).length;
        return btn('cash-slot:'+i,moneyPicture(value)+(count?'<small>'+count+'×</small>':''),'Vak '+euro(value));
