@@ -253,10 +253,30 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .job-intro dd{margin:3px 0 0;line-height:1.28}
 .intro-record{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;background:#edd8a8;border-radius:7px}
 .job-intro .job-actions button{min-height:44px}
+
+.campaign-sheet h1{margin-top:5px}
+.campaign-sheet h2{font-size:17px;margin:6px 0}
+.campaign-stats,.campaign-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.campaign-stats{padding:7px;background:#edd7a8;border:1px solid #b8935f;border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.campaign-map{position:relative;margin:7px 0;aspect-ratio:1.28;border:2px solid #8a6743;border-radius:9px;background:url("./world-neighborhood.webp") center/cover no-repeat}
+.campaign-map button{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;min-height:0;border-radius:50%;padding:0;background:#255541;color:#fff4d8;border:2px solid #ffe6af;box-shadow:0 2px 6px #30231699}
+.campaign-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:8px}
+.campaign-offers button{min-width:0;display:grid;gap:2px;min-height:54px;font-size:13px;background:#f1ddba}
+.campaign-offers small,.campaign-card small,.campaign-note{display:block;font-size:11px;color:#574832}
+.campaign-letter,.campaign-card,.campaign-district{margin:7px 0;padding:8px;background:#f3e0bb;border:1px solid #bda06e;border-radius:8px}
+.campaign-card{display:grid;grid-template-columns:68px 1fr;gap:6px}
+.campaign-card img{width:62px;height:62px;object-fit:cover;border-radius:4px}
+.campaign-card .campaign-actions{grid-column:1/-1}
+.campaign-business{width:100%;height:clamp(115px,42vw,210px);object-fit:cover;border-radius:8px;background:#d3b88a}
+.campaign-log{padding-left:0;list-style:none}
+.campaign-log li{display:flex;justify-content:space-between;gap:5px;padding:5px;border-bottom:1px solid #d2b88a}
+.campaign-ledger{display:grid;grid-template-columns:1fr auto;gap:5px;padding:6px;background:#f1dfba}
+.campaign-ledger dd{margin:0;text-align:right}
 </style>
 <link rel="stylesheet" href="./extra-games.css">
 </head>
 <body><main id="app"></main>
+<script src="./campaign.js"></script>
 <script src="./final-workdays.js"></script>
 <script src="./planning-games.js"></script>
 <script src="./extra-games.js"></script>
@@ -270,11 +290,11 @@ let view='jobs',drive=null,frame=0;
 function show(){
  app.classList.remove('job-active');
  app.style.backgroundImage='';
- app.innerHTML='<header class="ride-top"><span class="pill">Level '+(job.variant+1)+'</span>'+playerBadge(true)+jobBtn('stop-drive','Alle spellen')+'</header><canvas class="ride" aria-label="Bevoorradingsrit door de stad"></canvas><div class="ridebar"><small id="drive-info">Houd Gas ingedrukt. Volg de weg.</small><progress id="distance" max="1" value="0" aria-label="Afstand naar de kiosk"></progress></div>'+clockMarkup(true)+'<div class="controls"><button data-hold="left" aria-label="Stuur links">'+icon('left')+'</button><button data-hold="right" aria-label="Stuur rechts">'+icon('right')+'</button><button data-hold="gas" class="primary" aria-label="Gas">'+icon('gas')+'</button></div>';
+ app.innerHTML='<header class="ride-top"><span class="pill">Level '+(job.variant+1)+'</span>'+playerBadge(true)+jobBtn('stop-drive',job.career?'Terug':'Alle spellen')+'</header><canvas class="ride" aria-label="Bevoorradingsrit door de stad"></canvas><div class="ridebar"><small id="drive-info">Houd Gas ingedrukt. Volg de weg.</small><progress id="distance" max="1" value="0" aria-label="Afstand naar de kiosk"></progress></div>'+clockMarkup(true)+'<div class="controls"><button data-hold="left" aria-label="Stuur links">'+icon('left')+'</button><button data-hold="right" aria-label="Stuur rechts">'+icon('right')+'</button><button data-hold="gas" class="primary" aria-label="Gas">'+icon('gas')+'</button></div>';
  bindDrive();
 }
 app.addEventListener('click',event=>{
- if(event.target.closest('[data-job="stop-drive"]')){cancelAnimationFrame(frame);drive=null;job=null;renderJobs();}
+ if(event.target.closest('[data-job="stop-drive"]'))leaveJob();
 });
 const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'gas', ' ':'gas'};
 for(const event of ['keydown','keyup']) window.addEventListener(event,e=>{
@@ -624,7 +644,9 @@ const gameLevels={
           [7,9,5],[2,9,6],[8,0,7],[6,3,8],[9,7,4]]
 };
 let job=null, finishedFolderOpen=false;
-const finishedGames=new Set(['drive','deliver','warehouse','orders','serve','clean','shelves','clothes','cash','coffee','bike','press','terrace','pizza','bread','flowers','gifts','keys','reservations','salon','display','stockcheck','opening']);
+const career=campaign.create();
+let careerMode=true, careerPage='home', introOffer=null;
+const finishedGames=new Set(['drive','deliver','warehouse','orders','serve','clean','shelves','clothes','cash','coffee','bike','press','terrace','pizza','bread','flowers','gifts','keys','reservations','salon','display','stockcheck','opening','buying','gym','roster','returns','closing']);
 const recordKey='ondernemersgame-best-times';
 const playerKey='ondernemersgame-player';
 let playerChoice=null,selectingPlayer=false;
@@ -671,9 +693,13 @@ const timeLimits={drive:25,orders:15,serve:20,clean:10,shelves:30,clothes:20,...
 const timeLeft=()=>Math.max(0,(job.deadline-Date.now())/1000);
 function clockMarkup(inRide=false){
  const fraction=timeLeft(),left=Math.ceil(fraction);
- return '<div class="clock-dock '+(inRide?'ride-clock':'')+(left<=5?' urgent':'')+'" id="round-clock" role="timer" aria-label="Resterende tijd"><span class="clock-copy"><progress max="'+timeLimits[job.id]+'" value="'+fraction+'"></progress></span><strong class="clock-number">'+left+' s</strong></div>';
+ return '<div class="clock-dock '+(inRide?'ride-clock':'')+(left<=5?' urgent':'')+'" id="round-clock" role="timer" aria-label="Resterende tijd"><span class="clock-copy"><progress max="'+job.limit+'" value="'+fraction+'"></progress></span><strong class="clock-number">'+left+' s</strong></div>';
 }
-function resetTimer(){job.deadline=timeLimits[job.id]?Date.now()+timeLimits[job.id]*1000:null;}
+function resetTimer(){
+ const level=job.career?.level??1;
+ job.limit=timeLimits[job.id]?Math.round(timeLimits[job.id]*[1.25,1,.85][level]):0;
+ job.deadline=job.limit?Date.now()+job.limit*1000:null;
+}
 function jobExpired(){
  if(!job||job.ended||!job.deadline||Date.now()<job.deadline)return false;
  finishJob(false,'De tijd is op.');
@@ -766,15 +792,17 @@ const jobInstructions={
  returns:['Lees per klant de bongegevens en de retourregels. Tik op de passende oplossing.','Handel alle drie retouren correct af.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
  closing:['Sleep een munt of biljet naar het vak met dezelfde waarde. Aantikken kan ook. De kassa telt zelf op en toont het verschil.','Sorteer al het geld en tik op Sluit de kassa.','De tijd loopt af voordat je de kassa afsluit.']
 };
-function showJobIntro(id){
+function showJobIntro(id,offer=null){
  const game=games.find(([key])=>key===id),instructions=jobInstructions[id];
  if(!game||!instructions||app.querySelector('.job-intro'))return;
  if(job){
   cancelAnimationFrame(frame);drive=null;job=null;renderJobs();
  }
+ introOffer=offer;
  const [how,win,lose]=instructions;
  const record=Number.isFinite(bestTimes[id])?timeFormat.format(bestTimes[id]/1000)+' s':'Nog geen tijdrecord';
  app.insertAdjacentHTML('beforeend','<dialog class="job-intro" aria-labelledby="job-intro-title"><h2 id="job-intro-title">'+game[1]+'</h2>'+
+  (offer!==null&&!career.state.business?'<p>'+campaign.difficulty[career.offers()[offer].level]+' · '+campaign.money(campaign.pay[career.offers()[offer].level][0])+' bij succes</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
   '<p class="intro-record"><strong>Beste tijd</strong><span>'+record+'</span></p><div class="job-actions">'+jobBtn('cancel-intro','Terug')+jobBtn('start-intro:'+id,'Start','primary')+'</div></dialog>');
  const dialog=app.querySelector('.job-intro');
@@ -782,6 +810,7 @@ function showJobIntro(id){
  dialog.showModal();
 }
 function closeJobIntro(){
+ introOffer=null;
  loadTicket++;
  const dialog=app.querySelector('.job-intro');
  if(dialog){dialog.close();dialog.remove();}
@@ -797,18 +826,21 @@ async function requestJob(id,button){
    keys:['./modern-key-head.webp','./modern-key-blade.webp'],
    opening:['./planning-opening-open.webp','./planning-opening-empty-bread.webp']
   }[id]||[])]:[];
- const ticket=++loadTicket;
+ const ticket=++loadTicket,offer=introOffer;
  if(images.length){
   if(button)button.setAttribute('aria-busy','true');
   await Promise.all(images.map(prepareSceneImage));
   if(ticket!==loadTicket)return;
  }
- beginJob(id);
+ const assignment=offer===null?null:career.start(offer);
+ if(offer!==null&&!assignment){closeJobIntro();return renderJobs();}
+ introOffer=null;
+ beginJob(id,assignment);
 }
-function beginJob(id){
+function beginJob(id,assignment=null){
  const levels=gameLevels[id];
  const variant=Math.floor(Math.random()*(levels?.length??10)),level=levels?.[variant];
- job={id,variant,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice};
+ job={id,variant,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
  resetTimer();
  if(job.deadline)animateClock(job);
  if(id in extraGames.limits)extraGames.start(job);
@@ -830,7 +862,7 @@ function beginJob(id){
   }
   job.addresses=deliveryAddresses(job);
   job.targets=[...level.targets];
-  job.done=new Set();job.pos=job.start;job.budget=deliveryBudget(job)+4;job.heading=0;
+  job.done=new Set();job.pos=job.start;job.budget=deliveryBudget(job)+[7,4,2][job.career?.level??1];job.heading=0;
  }
  if(id==='warehouse'){
   Object.assign(job,makeBoard(level));
@@ -872,6 +904,15 @@ function finishJob(won,note){
  shelfDrag?.ghost?.remove();shelfDrag=null;scrubPointer=null;scrubTile=null;
  workDrag?.ghost?.remove();workDrag=null;
  job.ended=true;job.won=won;job.feedback=note;
+ if(job.career){
+  const elapsed=(performance.now()-job.startedAt)/1000;
+  const quality=job.limit ? .7+.3*Math.min(1,Math.max(0,1.55-elapsed/job.limit)):1;
+  career.finish(won,quality);
+  if(!career.state.business){
+   const last=career.state.log.at(-1);
+   if(last)job.feedback+=' Vergoeding: '+campaign.money(last.amount)+'.';
+  }
+ }
  if(won){
   job.result=saveFinish(job);
   if(job.id==='warehouse'){
@@ -887,11 +928,17 @@ function finishJob(won,note){
    setTimeout(()=>{
     if(job!==active)return;
     const retry=app.querySelector('.ride-retry');
-    if(retry)retry.innerHTML=jobBtn('retry','Opnieuw');
+    if(retry)retry.innerHTML=job.career?jobBtn('menu','Verder','primary'):jobBtn('retry','Opnieuw');
    },1200);
    return;
   }
  }
+ renderJobs();
+}
+function leaveJob(){
+ loadTicket++;
+ if(job?.career&&!job.ended)career.finish(false);
+ cancelAnimationFrame(frame);drive=null;job=null;
  renderJobs();
 }
 function renderJobs(){
@@ -900,10 +947,15 @@ function renderJobs(){
  app.style.backgroundImage='url('+art.map+')';
  if(!job){
   if(!playerChoice||selectingPlayer){app.innerHTML=playerSelector();return;}
+  if(careerMode){
+   app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby campaign-sheet">'+
+    campaign.render(career,careerPage,jobBtn,games)+jobBtn('practice','Vrij spelen')+'</section>';
+   return;
+  }
   const cards=games.filter(([id])=>finishedGames.has(id)===finishedFolderOpen).map(([id,title])=>
    jobBtn('open:'+id,'<span class="job-thumb '+id+'" aria-hidden="true"></span><strong>'+title+'</strong>','job-card')).join('');
   const folder=finishedFolderOpen?jobBtn('finished-folder','← Alle mappen'):jobBtn('finished-folder','Technisch klaar · '+finishedGames.size+' spellen','primary');
-  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(finishedFolderOpen?'Technisch klaar':'Minigames in ontwikkeling')+'</h1>'+folder+'<div class="job-list">'+cards+'</div></section>';
+  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(finishedFolderOpen?'Technisch klaar':'Minigames in ontwikkeling')+'</h1>'+jobBtn('campaign-home','← Terug naar de stad')+folder+'<div class="job-list">'+cards+'</div></section>';
   return;
  }
  const info=games.find(game=>game[0]===job.id);
@@ -915,9 +967,9 @@ function renderJobs(){
  const previousSheet=app.querySelector('.job-sheet');
  const scroll=previousSheet?.dataset.round===String(job.startedAt)?previousSheet.scrollTop:0;
  const content=lost
-  ? '<div class="outcome">'+(job.fitting?fittingScene(job.fitting.row,job.fitting.choice,job.fitting.mood):'')+'<h2>Poging voorbij</h2><p>'+job.feedback+'</p><div class="job-actions">'+jobBtn('retry','Opnieuw spelen','primary')+jobBtn('menu','Alle spellen')+'</div></div>'
+  ? '<div class="outcome">'+(job.fitting?fittingScene(job.fitting.row,job.fitting.choice,job.fitting.mood):'')+'<h2>Poging voorbij</h2><p>'+job.feedback+'</p><div class="job-actions">'+(job.career?jobBtn('menu','Verder','primary'):jobBtn('retry','Opnieuw spelen','primary')+jobBtn('menu','Alle spellen'))+'</div></div>'
   : won?'<div class="final-play" inert>'+gameContent()+'</div>':gameContent();
- app.innerHTML='<header class="job-header">'+jobBtn('menu','Alle spellen')+badge+jobBtn('retry','Herstart')+'</header><section data-round="'+job.startedAt+'" class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+' <small class="level-chip">Level '+(job.variant+1)+'</small></h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
+ app.innerHTML='<header class="job-header">'+jobBtn('menu',job.career?(job.ended?'Verder':'Stop klus'):'Alle spellen')+badge+(job.career?'':jobBtn('retry','Herstart'))+'</header><section data-round="'+job.startedAt+'" class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+' <small class="level-chip">Level '+(job.variant+1)+'</small></h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
  if(won||(!lost&&planningGames.has(job.id))){const sheet=app.querySelector('.job-sheet');if(sheet)sheet.scrollTop=scroll;}
 }
 function warehouseActor(motion){
@@ -1170,7 +1222,24 @@ app.addEventListener('click',event=>{
   return requestJob(id,button);
  }
  if(type==='finished-folder'&&!job){loadTicket++;finishedFolderOpen=!finishedFolderOpen;return renderJobs();}
- if(type==='menu'){loadTicket++;job=null;return renderJobs();}
+ if(type==='menu')return leaveJob();
+ if(type==='practice'&&!job){careerMode=false;return renderJobs();}
+ if(type.startsWith('campaign-')&&!job){
+  careerMode=true;
+  const action=type.slice(9);
+  if(action==='offer'){
+   const offer=career.offers()[i];
+   if(offer)return showJobIntro(offer.id,i);
+  }else if(action==='goal')career.goal(id);
+  else if(action==='confirm'){
+   const business=campaign.businesses[id];
+   if(business&&window.confirm('Koop '+business.name+'? Startbedrag '+campaign.money(campaign.startup(business))+'.')&&career.buy(id))careerPage='home';
+  }else if(action==='next'){career.nextDay();careerPage='home';}
+  else if(action==='letter')career.dismissLetter();
+  else if(action==='employee')career.employee();
+  else if(['home','catalog','districts'].includes(action))careerPage=action;
+  return renderJobs();
+ }
  if(type==='switch-cash-player'&&job?.id==='cash'){
   job.player=job.player==='man'?'vrouw':'man';
   playerChoice=job.player;
