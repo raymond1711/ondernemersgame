@@ -852,12 +852,13 @@ function renderJobs(){
  const timed=!job.ended&&Boolean(job.deadline);
  const dock=won?resultMarkup():timed?clockMarkup():'';
  const badge=job.id==='cash'?jobBtn('switch-cash-player',playerBadge()+'<span>Wissel kassier</span>','player-control'):playerBadge(job.id==='deliver');
- const scroll=app.querySelector('.job-sheet')?.scrollTop||0;
+ const previousSheet=app.querySelector('.job-sheet');
+ const scroll=previousSheet?.dataset.round===String(job.startedAt)?previousSheet.scrollTop:0;
  const content=lost
   ? '<div class="outcome">'+(job.fitting?fittingScene(job.fitting.row,job.fitting.choice,job.fitting.mood):'')+'<h2>Poging voorbij</h2><p>'+job.feedback+'</p><div class="job-actions">'+jobBtn('retry','Opnieuw spelen','primary')+jobBtn('menu','Alle spellen')+'</div></div>'
   : won?'<div class="final-play" inert>'+gameContent()+'</div>':gameContent();
- app.innerHTML='<header class="job-header">'+jobBtn('menu','Alle spellen')+badge+jobBtn('retry','Herstart')+'</header><section class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+' <small class="level-chip">Level '+(job.variant+1)+'</small></h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
- if(won){const sheet=app.querySelector('.job-sheet');if(sheet)sheet.scrollTop=scroll;}
+ app.innerHTML='<header class="job-header">'+jobBtn('menu','Alle spellen')+badge+jobBtn('retry','Herstart')+'</header><section data-round="'+job.startedAt+'" class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+' <small class="level-chip">Level '+(job.variant+1)+'</small></h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
+ if(won||(!lost&&planningGames.has(job.id))){const sheet=app.querySelector('.job-sheet');if(sheet)sheet.scrollTop=scroll;}
 }
 function warehouseActor(motion){
  const style=motion?' style="--dx:'+motion.dc+';--dy:'+motion.dr+';--push-x:'+(motion.dr<0?0:motion.dc>0?100/3:motion.dr>0?200/3:100)+'%"':'';

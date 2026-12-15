@@ -10,7 +10,7 @@ const planningGames = (() => {
  const pictures=['Appel','Druiven','Baguette','Melk','Sap','Kaas'];
  const tables=[2,4,6], times=['12:00','12:30','13:00','13:30'];
  const operations=['Licht aan','Kassa starten','Werkplek controleren','Stoepbord buiten zetten','Rolluik openen','Brood aanvullen','Plant water geven','Prijskaartje klaarzetten'];
- const openingRounds=[[0,1,2,3,4],[0,6,5,1,4],[0,5,7,3,4],[0,2,6,3,4],[0,1,7,6,4],[0,5,2,1,4],[0,6,7,5,4],[0,7,2,3,4],[0,2,5,7,3,4],[0,6,2,1,7,4]];
+ const openingRounds=[[0,1,2,4,3],[0,6,5,1,4],[0,5,7,4,3],[0,2,6,4,3],[0,1,7,6,4],[0,5,2,1,4],[0,6,7,5,4],[0,7,2,4,3],[0,2,5,7,4,3],[0,6,2,1,7,4]];
  const guestNames=['De Vries','Jansen','Bakker','Visser','Smit','Meijer','De Boer','Mulder','Bos','Van Dijk'];
  const win=note=>({done:true,note});
  const feedback=note=>({note});
@@ -83,9 +83,11 @@ const planningGames = (() => {
      (w.phase==='check'?check('stock-sort','Controleer afvoer'):'<div class="stock-front" aria-label="Vooraan in het schap">'+w.ordered.map(i=>'<span>'+art(pictures[i])+'<small>'+labelDate(w.today,w.dates[i])+'</small></span>').join('')+'</div>'+check('stock-undo','Laatste terug')+check('stock-check','Controleer de volgorde'));
    }
    case 'opening':{
-    const effects=['<i class="shop-light"></i>','<i class="shop-till">0,00</i>','<i class="shop-cloth"></i>','<i class="shop-sign">OPEN</i>','<i class="shop-door"></i>','<i class="shop-bread">'+art('Baguette')+art('Croissant')+'</i>','<i class="shop-water"><b></b><b></b><b></b></i>','<i class="shop-tag">€ 2,50</i>'];
+    const effects=['<i class="shop-light"></i>','<i class="shop-till">0,00</i>','<i class="shop-clean-surface"></i><i class="shop-cloth"></i>','<i class="shop-sign">OPEN</i>','<i class="shop-door"></i>','<i class="shop-bread">'+art('Baguette')+art('Croissant')+'</i>','<i class="shop-water"><b></b><b></b><b></b></i>','<i class="shop-tag">€ 2,50</i>'];
+    const pending=(w.order.includes(2)&&!w.completed.includes(2)?'<i class="shop-dust" aria-hidden="true"></i>':'')+
+     (w.order.includes(7)&&!w.completed.includes(7)?'<i class="shop-tag empty" aria-hidden="true"></i>':'');
     return '<p>Volg de openingslijst en tik op de voorwerpen in de winkel.</p>'+
-     '<div class="opening-scene">'+(w.completed.includes(0)?'':'<i class="shop-dim" aria-hidden="true"></i>')+
+     '<div class="opening-scene">'+pending+(w.completed.includes(0)?'':'<i class="shop-dim" aria-hidden="true"></i>')+
      '<div class="shop-effects" data-last="'+(w.completed.at(-1)??'')+'" aria-hidden="true">'+w.completed.map(i=>effects[i]).join('')+'</div>'+
      operations.map((label,i)=>button('opening-step:'+i,
       '',label,'opening-spot opening-spot-'+i,w.completed.includes(i)?'disabled':'')).join('')+'</div>'+

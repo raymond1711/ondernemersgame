@@ -282,3 +282,17 @@
 .shop-effects[data-last="6"] .shop-water b{animation:shop-water .85s ease-in both}
 @keyframes shop-water{from{transform:translateY(-8px) rotate(24deg);opacity:0}55%{opacity:1}to{transform:translateY(12px) rotate(24deg);opacity:.7}}
 .shop-effects .shop-tag{left:52%;top:38%;width:12%;padding:2px;border-radius:2px;background:#ffe9b9;color:#483326;text-align:center;transform:rotate(-5deg);font:700 clamp(7px,2.4vw,12px) Georgia,serif}
+.appointment-book .planning-grid{grid-auto-rows:48px}
+.appointment-book .planning-grid>*{min-height:0;height:100%;overflow:hidden}
+.appointment-book .planning-button.occupied{color:#254c6c}
+.appointment-book .book-ink{max-height:100%;overflow:hidden}
+.opening-scene .shop-dim{background:#121625db;z-index:1}
+.opening-scene .opening-spot{z-index:2}
+.shop-dust,.opening-scene .shop-tag.empty{position:absolute;display:block;pointer-events:none}
+.shop-dust{left:10%;top:70%;width:35%;height:4%;background:radial-gradient(circle,#513621b0 0 1px,transparent 2px) 0 0/7px 5px}
+.shop-clean-surface{left:10%;top:70%;width:35%;height:4%;background:linear-gradient(90deg,transparent,#ffe8aa68,transparent);transform:skewX(-11deg)}
+.shop-effects[data-last="2"] .shop-clean-surface{animation:shop-wipe .48s ease-out both}
+@keyframes shop-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.opening-scene .shop-tag{left:53%;top:38%;width:12%;min-height:13px;border:1px solid #ac8b5e}
+.shop-tag.empty{background:#ffe9b9;color:transparent}
+.shop-effects .shop-sign{left:56%;top:67%;width:12%;height:12%;background:transparent;border:0;transform:rotate(6deg) skewX(-5deg);font-size:clamp(7px,2.4vw,12px);text-shadow:0 1px #232b20}
