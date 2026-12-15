@@ -83,8 +83,9 @@ const planningGames = (() => {
      (w.phase==='check'?check('stock-sort','Controleer afvoer'):'<div class="stock-front" aria-label="Vooraan in het schap">'+w.ordered.map(i=>'<span>'+art(pictures[i])+'<small>'+labelDate(w.today,w.dates[i])+'</small></span>').join('')+'</div>'+check('stock-undo','Laatste terug')+check('stock-check','Controleer de volgorde'));
    }
    case 'opening':{
-    const effects=['<i class="shop-light"></i>','<i class="shop-till">0,00</i>','<i class="shop-clean-surface"></i><i class="shop-cloth"></i>','<i class="shop-sign">OPEN</i>','<i class="shop-door"></i>','<i class="shop-bread">'+art('Baguette')+art('Croissant')+'</i>','<i class="shop-water"><b></b><b></b><b></b></i>','<i class="shop-tag">€ 2,50</i>'];
-    const pending=(w.order.includes(2)&&!w.completed.includes(2)?'<i class="shop-dust" aria-hidden="true"></i>':'')+
+    const effects=['<i class="shop-light"></i>','<i class="shop-till">0,00</i>','<i class="shop-clean-surface"></i><i class="shop-cloth"></i>','<i class="shop-sign">OPEN</i>','<i class="shop-door"></i>','','<i class="shop-water"><b></b><b></b><b></b></i>','<i class="shop-tag">€ 2,50</i>'];
+    const pending=(w.order.includes(5)&&!w.completed.includes(5)?'<i class="shop-empty-bread" aria-hidden="true"></i>':'')+
+     (w.order.includes(2)&&!w.completed.includes(2)?'<i class="shop-dust" aria-hidden="true"></i>':'')+
      (w.order.includes(7)&&!w.completed.includes(7)?'<i class="shop-tag empty" aria-hidden="true"></i>':'');
     return '<p>Volg de openingslijst en tik op de voorwerpen in de winkel.</p>'+
      '<div class="opening-scene">'+pending+(w.completed.includes(0)?'':'<i class="shop-dim" aria-hidden="true"></i>')+
