@@ -30,7 +30,7 @@ const extraGames = (() => {
  const printOrders = [[4,7,2,0,5,8,1,3,6],[6,2,4,7,5,0,1,8,3],[2,5,8,1,6,7,4,3,0],[5,1,7,8,0,4,3,6,2],[8,5,1,2,6,3,7,0,4]];
  const patios = [[0,3,5,8],[1,2,6,7],[0,1,7,8],[2,3,4,6],[1,4,5,6],[0,2,5,7],[1,3,6,8],[0,4,6,7],[2,4,5,8],[0,3,4,8]];
  const staffVariants={cash:'man',pizza:'man',flowers:'man',gifts:'vrouw'};
- const sceneArt = (id,player) => './work-'+(id==='keys'?'bike':id)+
+ const sceneArt = (id,player) => planningGames.has(id)?'./'+planningGames.games[id][2]:'./work-'+(id==='keys'?'bike':id)+
   (staffVariants[id]&&staffVariants[id]===player?'-'+player:id==='terrace'?'-floor':'')+'.webp';
  const printArt = job => './'+posterArt[job.variant%posterArt.length];
  const floorSpots = [[18,32],[50,32],[82,32],[18,52],[50,52],[82,52],[18,72],[50,72],[82,72]];
@@ -44,6 +44,7 @@ const extraGames = (() => {
  const done = note => ({done:true,note});
  const retry = note => ({note});
  function start(job){
+  if(planningGames.has(job.id))return planningGames.start(job);
   if(trials[job.id])return prototypes.start(job);
   switch(job.id){
    case 'cash': job.work={sales:sales[job.variant],coins:[]}; break;
@@ -58,6 +59,7 @@ const extraGames = (() => {
   }
  }
  function render(job){
+  if(planningGames.has(job.id))return planningGames.render(job,iconButton,foodArt);
   if(trials[job.id])return prototypes.render(job);
   const w=job.work;
   switch(job.id){
@@ -127,6 +129,7 @@ const extraGames = (() => {
  }
  function action(job,type,value){
   const w=job.work,i=Number(value);
+  if(planningGames.has(job.id))return planningGames.action(job,type,i);
   if(trials[job.id])return prototypes.action(job,type,i);
   switch(type){
    case 'money': if(change.includes(i)&&w.coins.length<40)w.coins.push(i);break;
@@ -329,5 +332,9 @@ const extraGames = (() => {
    return {};
   }
  };
+ for(const [id,[title,hint,picture,limit]] of Object.entries(planningGames.games)){
+  titles.push([id,title,hint]);
+  limits[id]=limit;
+ }
  return {titles,limits,sceneArt,start,render,action};
 })();

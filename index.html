@@ -248,6 +248,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <link rel="stylesheet" href="./extra-games.css">
 </head>
 <body><main id="app"></main>
+<script src="./planning-games.js"></script>
 <script src="./extra-games.js"></script>
 <script>
 
@@ -613,7 +614,7 @@ const gameLevels={
           [7,9,5],[2,9,6],[8,0,7],[6,3,8],[9,7,4]]
 };
 let job=null, finishedFolderOpen=false;
-const finishedGames=new Set(['drive','deliver','warehouse','orders','serve','clean','shelves','clothes','cash','coffee','bike','press','terrace']);
+const finishedGames=new Set(['drive','deliver','warehouse','orders','serve','clean','shelves','clothes','cash','coffee','bike','press','terrace','pizza','bread','flowers','gifts','keys']);
 const recordKey='ondernemersgame-best-times';
 const playerKey='ondernemersgame-player';
 let playerChoice=null,selectingPlayer=false;
@@ -750,7 +751,7 @@ function beginJob(id){
  resetTimer();
  if(job.deadline)animateClock(job);
  if(id in extraGames.limits)extraGames.start(job);
- if(id==='flowers'){
+ if(id==='flowers'||id==='display'){
   const active=job;
   setTimeout(()=>{
    if(job!==active||active.ended)return;
