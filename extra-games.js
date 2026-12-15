@@ -29,7 +29,9 @@ const extraGames = (() => {
  const posterArt = ['world-neighborhood.webp','cafe-seated.webp','world-street.webp'];
  const printOrders = [[4,7,2,0,5,8,1,3,6],[6,2,4,7,5,0,1,8,3],[2,5,8,1,6,7,4,3,0],[5,1,7,8,0,4,3,6,2],[8,5,1,2,6,3,7,0,4]];
  const patios = [[0,3,5,8],[1,2,6,7],[0,1,7,8],[2,3,4,6],[1,4,5,6],[0,2,5,7],[1,3,6,8],[0,4,6,7],[2,4,5,8],[0,3,4,8]];
- const sceneArt = (id,player) => './work-'+(id==='keys'?'bike':id)+(player==='man'&&id==='cash'?'-man':id==='terrace'?'-floor':'')+'.webp';
+ const staffVariants={cash:'man',pizza:'man',flowers:'man',gifts:'vrouw'};
+ const sceneArt = (id,player) => './work-'+(id==='keys'?'bike':id)+
+  (staffVariants[id]&&staffVariants[id]===player?'-'+player:id==='terrace'?'-floor':'')+'.webp';
  const printArt = job => './'+posterArt[job.variant%posterArt.length];
  const floorSpots = [[18,32],[50,32],[82,32],[18,52],[50,52],[82,52],[18,72],[50,72],[82,72]];
  const storeSpot = [82,87];
@@ -237,7 +239,7 @@ const extraGames = (() => {
       half.map((n,k)=>drawing(n+6,'pizza-topping topping-'+k)).join(''),
       i?'Rechterhelft':'Linkerhelft',w.side===i&&!j.won?'selected-half':'','aria-pressed="'+(w.side===i)+'"')).join('');
      return hint('Links: '+w.order[0].map(n=>toppings[n]).join(' + ')+'<br>Rechts: '+w.order[1].map(n=>toppings[n]).join(' + '))+
-      scene('pizza','<div class="trial-pizza">'+pizza+'</div>')+
+      scene('pizza','<div class="trial-pizza">'+pizza+'</div>',j.player)+
       row(drawButtons('topping',toppings,6))+row(control('clear','Leeg deze helft')+control('bake','Bak pizza'));
     }
     case 'bread':return hint('Haal elk brood uit de oven zodra de wijzer in het gouden vak komt.')+
@@ -251,14 +253,14 @@ const extraGames = (() => {
      const bouquet=preview?w.order:w.picked;
      const flowers=bouquet.map((n,i)=>'<span style="--stem:'+i+'">'+drawing(n)+'</span>').join('');
      return hint(preview?'Onthoud het voorbeeldboeket.':j.won?'Je boeket is klaar.':'Kies de bloemen uit je hoofd.')+
-      scene('flowers','<div class="trial-bouquet '+(j.won?'bound':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+'</div>')+
+      scene('flowers','<div class="trial-bouquet '+(j.won?'bound':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+'</div>',j.player)+
       row(drawButtons('stem',stems,0,preview))+row(control('undo-trial','Haal laatste bloem weg',preview)+control('bind-flowers','Bind boeket',preview));
     }
     case 'gifts':{
      const boxes=sizes.map((size,i)=>iconButton('box:'+i,drawing(11)+'<span>'+size+'</span>',size+' formaat doos','trial-box size-'+i,
       'aria-pressed="'+(w.box===i)+'" '+(w.folds.length?'disabled':''))).join('');
      return hint('Bekijk het cadeau en kies een passende doos.')+
-      scene('gifts','<div class="trial-gifts">'+boxes+'<div class="trial-present size-'+w.size+(j.won?' wrapped':'')+'" aria-label="Cadeau op de werkbank"></div></div>')+
+      scene('gifts','<div class="trial-gifts">'+boxes+'<div class="trial-present size-'+w.size+(j.won?' wrapped':'')+'" aria-label="Cadeau op de werkbank"></div></div>',j.player)+
       (w.folds.length?hint('Gevouwen: '+w.folds.length+' van 4'):hint('Onthoud de vouwvolgorde: '+w.order.map(n=>sides[n]).join(' → ')))+
       row(buttons('fold',sides))+row(control('tape','Plak dicht'));
     }
