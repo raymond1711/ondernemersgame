@@ -193,31 +193,37 @@ const extraGames = (() => {
   return {};
  }
  const trials = {
-  pizza:['Pizza bakken','Verdeel de toppings over de twee helften.','coffee',35],
-  bread:['Brood uit de oven','Haal de drie platen eruit als het brood goudbruin is.','coffee',30],
+  pizza:['Pizza bakken','Bestrijk het deeg en voeg de toppings uit de bestelling toe.','coffee',35],
+  bread:['Brood uit de oven','Houd zes ovens in de gaten en haal het brood er goudbruin uit.','coffee',30],
   flowers:['Boeketten binden','Maak het voorbeeldboeket na.','terrace',35],
   gifts:['Cadeaus inpakken','Kies een passende doos en vouw het papier dicht.','cash',28],
   keys:['Sleutels bijmaken','Maak een kopie van het getoonde patroon.','bike',35]
  };
  titles.push(...Object.entries(trials).map(([id,[title,hint]])=>[id,title,hint]));
  Object.entries(trials).forEach(([id,entry])=>{limits[id]=entry[3];});
- const toppings=['Tomaat','Champignon','Paprika','Kaas','Olijf'];
+ const toppings=['Tomaat','Champignon','Paprika','Olijf'];
+ const pizzaSprites=[4,5,6,3];
+ const gifts=['Speelgoedauto','Boek','Speelgoedtrein','Knuffelbeer','Stapel boeken','Hobbelpaard'];
  const stems=['Tulp','Roos','Zonnebloem','Eucalyptus','Margriet'];
  const breadNames=['Baguette','Pistolet','Volkorenbrood'];
  const drawing=(i,classes='')=>'<span aria-hidden="true" class="trial-drawing '+classes+'" style="--sprite-x:'+i%4*100/3+'%;--sprite-y:'+Math.floor(i/4)*50+'%"></span>';
+ const detail=(i,classes='')=>'<span aria-hidden="true" class="trial-detail '+classes+'" style="--sprite-x:'+i%4*100/3+'%;--sprite-y:'+Math.floor(i/4)*100/3+'%"></span>';
  const sizes=['Klein','Middel','Groot'];
  const sides=['Boven','Rechts','Onder','Links'];
  const prototypes = {
   start(j){
    const v=j.variant;
    j.work=({
-    pizza:()=>({order:[[v%5,(v+1)%5],[(v+2)%5,(v+3+Math.floor(v/5))%5]],halves:[[],[]],side:0}),
+    pizza:()=>({order:[v%4,(v+1+Math.floor(v/4))%4],picked:[],sauce:new Set(),cheese:new Set()}),
     bread:()=>{
-     const breads=Array.from({length:3},(_,i)=>(v+i*(v<5?1:2))%3);
-     return {startedAt:Date.now(),breads,ready:breads.map(i=>[3,5.5,8][i]+(v%4)*.27),done:new Set()};
+     const breads=Array.from({length:6},(_,i)=>(i+v)%3);
+     const order=breads.map((type,i)=>[type*1.95+(i>=3?.97:0),i]).sort(([a],[b])=>a-b);
+     const ready=Array(6);
+     order.forEach(([delay,i])=>{ready[i]=2.1+delay+(v%3)*.14;});
+     return {startedAt:Date.now(),breads,ready,done:new Set()};
     },
     flowers:()=>({order:[v%5,(v+2)%5,(v+2)%5,(v+3+Math.floor(v/5))%5],picked:[],previewDone:false}),
-    gifts:()=>({size:v%3,box:-1,folds:[],order:Array.from({length:4},(_,i)=>(i*(v<5?1:3)+v)%4)}),
+    gifts:()=>({item:[0,1,2,3,4,5,1,3,0,4][v],size:[0,0,1,1,2,2][[0,1,2,3,4,5,1,3,0,4][v]],box:-1,folds:[],order:Array.from({length:4},(_,i)=>(i*(v<5?1:3)+v)%4)}),
     keys:()=>({target:Array.from({length:6},(_,i)=>((v+3)*(i+1)+Math.floor(i*i/2)+Math.floor(v/3))%3+1),cuts:[3,3,3,3,3,3],at:0})
    })[j.id]();
   },
@@ -230,37 +236,42 @@ const extraGames = (() => {
    const drawButtons=(action,labels,offset,disabled=false)=>labels.map((label,i)=>iconButton(action+':'+i,drawing(offset+i)+'<span>'+label+'</span>',label,'work-secondary trial-option',disabled?'disabled':'')).join('');
    const chart=(values,label,active=-1)=>{
     const top=values.flatMap((height,i)=>[i*16.66+'% '+(34-height*10)+'%', (i*16.66+11.5)+'% '+(34-height*10)+'%']).join(',');
-    return '<div class="trial-key"><strong>'+label+'</strong><div class="key-metal" role="img" aria-label="'+label+': '+values.join(', ')+'"><i class="key-head"></i><i class="key-shaft" style="--profile:polygon('+top+',100% 34%,100% 54%,94% 75%,0 75%)"></i>'+
+    return '<div class="trial-key"><strong>'+label+'</strong><div class="key-metal" role="img" aria-label="'+label+': '+values.join(', ')+'">'+detail(14,'key-head')+'<i class="key-shaft" style="--profile:polygon('+top+',100% 34%,100% 54%,94% 75%,0 75%)"></i>'+
      (active<0?'':'<span class="key-guide" style="left:'+(27+active*11.4)+'%"></span>')+'</div></div>';
    };
    switch(j.id){
     case 'pizza':{
-     const pizza=w.halves.map((half,i)=>iconButton('half:'+i,
-      half.map((n,k)=>drawing(n+6,'pizza-topping topping-'+k)).join(''),
-      i?'Rechterhelft':'Linkerhelft',w.side===i&&!j.won?'selected-half':'','aria-pressed="'+(w.side===i)+'"')).join('');
-     return hint('Links: '+w.order[0].map(n=>toppings[n]).join(' + ')+'<br>Rechts: '+w.order[1].map(n=>toppings[n]).join(' + '))+
-      scene('pizza','<div class="trial-pizza">'+pizza+'</div>',j.player)+
-      row(drawButtons('topping',toppings,6))+row(control('clear','Leeg deze helft')+control('bake','Bak pizza'));
+     const phase=w.sauce.size<4?'sauce':w.cheese.size<4?'cheese':'';
+     const quadrants=Array.from({length:4},(_,i)=>'<span class="pizza-quarter quarter-'+i+'">'+
+      '<span class="pizza-layer sauce'+(w.sauce.has(i)?' spread':'')+'">'+detail(1)+'</span><span class="pizza-layer cheese'+(w.cheese.has(i)?' spread':'')+'">'+detail(2)+'</span>'+
+      '<button data-job="work:spread:'+i+'" data-spread="'+i+'" aria-label="Bestrijk deel '+(i+1)+'" '+(phase?'':'disabled')+'></button></span>').join('');
+     const pieces=w.picked.map((n,k)=>detail(pizzaSprites[n],'topping topping-'+k)).join('');
+     return hint('Bestelling: '+w.order.map(n=>toppings[n]).join(' en ')+'.')+
+      scene('pizza','<div class="pizza-dough" aria-label="Pizza op de toonbank">'+detail(0)+quadrants+pieces+'</div>',j.player)+
+      hint(phase?(phase==='sauce'?'Verdeel de tomatensaus':'Verdeel de kaas')+' over het deeg. Veeg of tik over alle vier delen.':'Voeg de toppings van de bestelling toe.')+
+      row(toppings.map((label,i)=>iconButton('topping:'+i,detail(pizzaSprites[i])+'<span>'+label+'</span>',label,'trial-option work-secondary',phase?'disabled':'')).join(''))+
+      row(control('clear','Opnieuw beleggen')+control('bake','Bak pizza',Boolean(phase)));
     }
     case 'bread':return hint('Haal elk brood uit de oven zodra de wijzer in het gouden vak komt.')+
      scene('bread','<div class="trial-ovens">'+w.ready.map((seconds,i)=>{
       const elapsed=Math.max(0,(Date.now()-w.startedAt)/1000),bread=w.breads[i];
-      return iconButton('oven:'+i,'<strong>'+breadNames[bread]+'</strong><span class="oven-door"><i class="loaf loaf-'+bread+'"></i></span><i class="oven-meter" style="--heat:'+seconds+'s;--elapsed:'+(-elapsed)+'s"></i>',
-       'Haal '+breadNames[bread].toLowerCase()+' uit de oven','work-secondary '+(w.done.has(i)?'baked':''),w.done.has(i)?'disabled':'');
+      return iconButton('oven:'+i,'<strong>'+breadNames[bread]+'</strong><i class="oven-meter" style="--heat:'+seconds+'s;--elapsed:'+(-elapsed)+'s"></i>',
+       'Haal '+breadNames[bread].toLowerCase()+' uit de oven','work-secondary '+(w.done.has(i)?'baked':''),'style="--oven:'+bread*50+'%" '+(w.done.has(i)?'disabled':''));
      }).join('')+'</div>');
     case 'flowers':{
      const preview=!w.previewDone;
      const bouquet=preview?w.order:w.picked;
+     const bound=preview||j.won;
      const flowers=bouquet.map((n,i)=>'<span style="--stem:'+i+'">'+drawing(n)+'</span>').join('');
      return hint(preview?'Onthoud het voorbeeldboeket.':j.won?'Je boeket is klaar.':'Kies de bloemen uit je hoofd.')+
-      scene('flowers','<div class="trial-bouquet '+(j.won?'bound':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+'</div>',j.player)+
+      scene('flowers','<div class="trial-bouquet '+(bound?'bound':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+(bound?'<i class="bouquet-wrap" aria-hidden="true"></i>':'')+'</div>',j.player)+
       row(drawButtons('stem',stems,0,preview))+row(control('undo-trial','Haal laatste bloem weg',preview)+control('bind-flowers','Bind boeket',preview));
     }
     case 'gifts':{
      const boxes=sizes.map((size,i)=>iconButton('box:'+i,drawing(11)+'<span>'+size+'</span>',size+' formaat doos','trial-box size-'+i,
       'aria-pressed="'+(w.box===i)+'" '+(w.folds.length?'disabled':''))).join('');
-     return hint('Bekijk het cadeau en kies een passende doos.')+
-      scene('gifts','<div class="trial-gifts">'+boxes+'<div class="trial-present size-'+w.size+(j.won?' wrapped':'')+'" aria-label="Cadeau op de werkbank"></div></div>',j.player)+
+     return hint('Kies een passende doos voor: '+gifts[w.item].toLowerCase()+'.')+
+      scene('gifts','<div class="trial-gifts">'+boxes+'<div class="trial-present size-'+w.size+(j.won?' wrapped':'')+'" role="img" aria-label="'+gifts[w.item]+'">'+(j.won?'':detail(8+w.item))+'</div></div>',j.player)+
       (w.folds.length?hint('Gevouwen: '+w.folds.length+' van 4'):hint('Onthoud de vouwvolgorde: '+w.order.map(n=>sides[n]).join(' → ')))+
       row(buttons('fold',sides))+row(control('tape','Plak dicht'));
     }
@@ -274,17 +285,21 @@ const extraGames = (() => {
    const w=j.work;
    const equal=(a,b)=>a.length===b.length&&[...a].sort().every((n,k)=>n===[...b].sort()[k]);
    switch(type){
-    case 'half':w.side=i;break;
-    case 'topping':if(w.halves[w.side].length<4)w.halves[w.side].push(i);break;
-    case 'clear':w.halves[w.side]=[];break;
-    case 'bake':return w.order.every((half,k)=>equal(half,w.halves[k]))?done('De pizza is klaar.'):retry('Controleer de toppings op beide helften.');
+    case 'spread':{
+     const layer=w.sauce.size<4?w.sauce:w.cheese;
+     if(i>=0&&i<4)layer.add(i);
+     break;
+    }
+    case 'topping':if(w.cheese.size===4&&!w.picked.includes(i))w.picked.push(i);break;
+    case 'clear':w.picked=[];break;
+    case 'bake':return w.sauce.size===4&&w.cheese.size===4&&equal(w.order,w.picked)?done('De pizza is klaar.'):retry('Controleer saus, kaas en toppings.');
     case 'oven':{
      if(w.done.has(i))break;
      const elapsed=(Date.now()-w.startedAt)/1000;
      if(elapsed<w.ready[i])return retry('Nog te vroeg. Wacht tot het gouden vak.');
-     if(elapsed>w.ready[i]+2.7)return {lost:true,note:'Een plaat is aangebrand.'};
+     if(elapsed>w.ready[i]+1.7)return {lost:true,note:'Een plaat is aangebrand.'};
      w.done.add(i);
-     if(w.done.size===3)return done('Alle broden zijn goudbruin.');
+     if(w.done.size===6)return done('Alle broden zijn goudbruin.');
      break;
     }
     case 'stem':if(w.previewDone&&w.picked.length<6)w.picked.push(i);break;

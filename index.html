@@ -729,7 +729,7 @@ async function requestJob(id,button){
  const images=id==='orders'?[playerChoice==='man'?'./counter-man.webp':'./cohesive-counter.webp',...products.map(p=>foodPictures[p])]
   :id==='clean'?['./world-clean.webp','./clean-table.webp','./mop-'+playerChoice+'.webp']
   :id==='cash'?[extraGames.sceneArt(id,'man'),extraGames.sceneArt(id,'vrouw')]
-  :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice),...(['pizza','flowers','gifts'].includes(id)?['./trial-props.webp']:[])]:[];
+  :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice),...(['pizza','flowers','gifts','keys'].includes(id)?['./trial-props.webp','./trial-details.webp']:[])]:[];
  const ticket=++loadTicket;
  if(images.length){
   if(button)button.setAttribute('aria-busy','true');
@@ -1016,6 +1016,30 @@ app.addEventListener('pointermove',event=>{
  if(tile!==scrubTile){scrubTile=tile;if(tile!==undefined)scrub(Number(tile));}
 });
 for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,e=>{if(e.pointerId===scrubPointer){scrubPointer=null;scrubTile=null;}});
+let pizzaGesture=null;
+function spreadPizza(tile){
+ if(!tile||job!==pizzaGesture?.job||job.ended||jobExpired())return;
+ const quarter=Number(tile.dataset.spread);
+ job.work[pizzaGesture.layer].add(quarter);
+ tile.parentElement.querySelector('.'+pizzaGesture.layer).classList.add('spread');
+}
+app.addEventListener('pointerdown',event=>{
+ const tile=event.target.closest('[data-spread]');
+ if(!tile||tile.disabled||job?.id!=='pizza'||pizzaGesture||job.ended||jobExpired())return;
+ event.preventDefault();
+ tile.closest('.pizza-dough').setPointerCapture(event.pointerId);
+ pizzaGesture={pointer:event.pointerId,job,layer:job.work.sauce.size<4?'sauce':'cheese'};
+ spreadPizza(tile);
+});
+app.addEventListener('pointermove',event=>{
+ if(pizzaGesture?.pointer===event.pointerId)spreadPizza(document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-spread]'));
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,e=>{
+ if(pizzaGesture?.pointer!==e.pointerId)return;
+ const active=pizzaGesture.job;
+ pizzaGesture=null;
+ if(job===active&&!job.ended)renderJobs();
+});
 app.addEventListener('click',event=>{
  const action=event.target.closest('[data-job]')?.dataset.job;
  if(action==='stop-drive')return;
@@ -1041,6 +1065,7 @@ app.addEventListener('click',event=>{
  job.feedback='';
  if(type==='work'&&job.work){
   const [,command,value]=action.split(':');
+  if(command==='spread'&&event.detail>0)return;
   const result=extraGames.action(job,command,value);
   if(result.done||result.lost)return finishJob(Boolean(result.done),result.note);
   job.feedback=result.note||'';
