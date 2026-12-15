@@ -612,7 +612,8 @@ const gameLevels={
  clothes:[[0,6,9],[7,1,8],[6,2,7],[9,3,8],[4,8,6],
           [7,9,5],[2,9,6],[8,0,7],[6,3,8],[9,7,4]]
 };
-let job=null;
+let job=null, finishedFolderOpen=false;
+const finishedGames=new Set(['drive','deliver','warehouse','orders','serve','clean','shelves','clothes','cash','coffee','bike','press','terrace']);
 const recordKey='ondernemersgame-best-times';
 const playerKey='ondernemersgame-player';
 let playerChoice=null,selectingPlayer=false;
@@ -823,7 +824,10 @@ function renderJobs(){
  app.style.backgroundImage='url('+art.map+')';
  if(!job){
   if(!playerChoice||selectingPlayer){app.innerHTML=playerSelector();return;}
-  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>Test de minigames</h1><p>Kies een klus om te spelen.</p><div class="job-list">'+games.map(([id,title])=>jobBtn('open:'+id,'<span class="job-thumb '+id+'" aria-hidden="true"></span><strong>'+title+'</strong>','job-card')).join('')+'</div></section>';
+  const cards=games.filter(([id])=>finishedGames.has(id)===finishedFolderOpen).map(([id,title])=>
+   jobBtn('open:'+id,'<span class="job-thumb '+id+'" aria-hidden="true"></span><strong>'+title+'</strong>','job-card')).join('');
+  const folder=finishedFolderOpen?jobBtn('finished-folder','← Alle mappen'):jobBtn('finished-folder','Technisch klaar · '+finishedGames.size+' spellen','primary');
+  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(finishedFolderOpen?'Technisch klaar':'Minigames')+'</h1>'+folder+'<div class="job-list">'+cards+'</div></section>';
   return;
  }
  const info=games.find(game=>game[0]===job.id);
@@ -1016,6 +1020,7 @@ app.addEventListener('click',event=>{
  if(type==='select-player'){selectingPlayer=true;return renderJobs();}
  if(type==='cancel-player'){selectingPlayer=false;return renderJobs();}
  if(type==='open'&&playerChoice)return requestJob(id,event.target.closest('button'));
+ if(type==='finished-folder'&&!job){loadTicket++;finishedFolderOpen=!finishedFolderOpen;return renderJobs();}
  if(type==='menu'){loadTicket++;job=null;return renderJobs();}
  if(type==='switch-cash-player'&&job?.id==='cash'){
   job.player=job.player==='man'?'vrouw':'man';

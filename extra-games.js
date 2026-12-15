@@ -49,7 +49,7 @@ const extraGames = (() => {
    case 'press': job.work={pieces:[...printOrders[job.variant%printOrders.length]],selected:null}; break;
    case 'terrace':{
     const tiles=patios[job.variant];
-    job.work={items:new Map(tiles.map((slot,i)=>[slot,i%2?'cushion':'parasol'])),awning:false,carried:null,position:[50,91],from:[50,91]};
+    job.work={items:new Map(tiles.map((slot,i)=>[slot,i%2?'cushion':'parasol'])),awningRetracted:false,carried:null,position:[50,91],from:[50,91]};
     break;
    }
   }
@@ -108,8 +108,8 @@ const extraGames = (() => {
     }).join('');
     const [x,y]=w.position,[fromX,fromY]=w.from;
     const actor='<span class="patio-worker '+(w.carried===null?'':'has-cushion')+'" aria-hidden="true" style="--px:'+x+'%;--py:'+y+'%;--from-x:'+fromX+'%;--from-y:'+fromY+'%"></span>';
-    return '<p>Trek de luifel uit, klap de parasols in en berg de kussens op in de kist.</p>'+
-     scene('terrace',iconButton('awning','<i aria-hidden="true"></i>',w.awning?'Luifel uitgetrokken':'Trek de luifel uit','patio-awning '+(w.awning?'extended':''),w.awning?'disabled':'')+
+    return '<p>Trek de luifel in, klap de parasols in en berg de kussens op in de kist.</p>'+
+     scene('terrace',iconButton('awning','<i aria-hidden="true"></i>',w.awningRetracted?'Luifel ingetrokken':'Trek de luifel in','patio-awning '+(w.awningRetracted?'':'extended'),w.awningRetracted?'disabled':'')+
       iconButton('terrace-store','<i class="cushion-box" aria-hidden="true"></i><span>Kist</span>','Leg het gekozen kussen in de kist','patio-store '+(w.carried===null?'':'ready'),'style="--px:'+storeSpot[0]+'%;--py:'+storeSpot[1]+'%"')+
       props+actor,job.player)+
      '<small class="work-hint">'+(w.carried===null?'Tik op een kussen en daarna op de kist rechtsboven.':'Kussen opgepakt. Tik op de kist.')+'</small>';
@@ -171,7 +171,7 @@ const extraGames = (() => {
    case 'print':
     if(!w.pieces.every((piece,index)=>piece===index))return retry('De poster sluit nog niet aan.');
     return done('De poster is scherp gedrukt.');
-   case 'awning':walk(w,[50,19]);w.awning=true;break;
+   case 'awning':walk(w,[50,19]);w.awningRetracted=true;break;
    case 'terrace':
     if(!w.items.has(i))return {};
     walk(w,floorSpots[i]);
@@ -184,7 +184,7 @@ const extraGames = (() => {
     w.items.delete(w.carried);w.carried=null;
     break;
   }
-  if(job.id==='terrace'&&!w.items.size&&w.awning)return done('Het terras is droog en opgeruimd.');
+  if(job.id==='terrace'&&!w.items.size&&w.awningRetracted)return done('Het terras is droog en opgeruimd.');
   return {};
  }
  return {titles,limits,sceneArt,start,render,action};
