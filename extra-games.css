@@ -138,11 +138,6 @@
 .trial-present.wrapped{outline:2px solid #ffe6ad}
 .trial-key{display:block;padding:7px 10px;margin:6px 0;border:1px solid #b98f53;border-radius:9px;background:#eddabd}
 .trial-key strong{font-size:12px}
-.key-metal{position:relative;height:57px;filter:drop-shadow(0 2px 2px #47341e70)}
-.trial-key .key-head,.trial-key .key-shaft{position:absolute;display:block;border:0;border-radius:0;height:auto;background:linear-gradient(180deg,#bd9451,#f5d994 44%,#b58845 72%,#cda260)}
-.trial-key .key-head{inset:5px auto 4px 0;width:31%;border-radius:45% 34% 34% 45%;mask-image:radial-gradient(circle at 30% 50%,transparent 0 6px,#000 6.5px)}
-.trial-key .key-shaft{inset:10px 0 0 27%;clip-path:var(--profile)}
-.key-guide{position:absolute;top:3px;width:9%;height:4px;border-radius:3px;background:#386c53}
 .work-pizza,.work-flowers,.work-gifts,.work-bread{background-size:100% 100%}
 .work-bread .trial-ovens{inset:30% 3% 6%;align-items:stretch}
 .work-bread .trial-ovens button{min-height:0;align-content:space-between;background:#21191069;border:1px solid #dcb37d75}
@@ -181,8 +176,6 @@
 .bouquet-wrap{position:absolute;inset:54% 3% 0 34%;background:linear-gradient(138deg,#d9b685 0 30%,#eacfa4 31% 57%,#aa7751 58% 65%,#c89767 66%);clip-path:polygon(0 4%,43% 17%,100% 0,58% 91%,28% 100%);filter:drop-shadow(1px 3px 2px #4f391e)}
 .work-gifts .trial-present:not(.wrapped){background:none;box-shadow:none;height:auto;margin:0 auto 2px}
 .trial-present .trial-detail{width:100%;filter:drop-shadow(0 2px 3px #552d217d)}
-.trial-key .key-head{inset:-9px auto auto 1%;width:34%;height:76px;background:inherit;background-image:url("./trial-details.webp");background-position:var(--sprite-x) var(--sprite-y);background-size:400% 400%;background-repeat:no-repeat;mask-image:none;z-index:1}
-.trial-key .key-shaft{left:25%;background:linear-gradient(180deg,#bd9451,#f5d994 38%,#b58845 58%,#e5bf74 63%,#9a753c 73%)}
 
 .work-bread .trial-ovens{inset:2% 2% 5%;gap:3px}
 .work-bread .trial-ovens button{background:url("./work-bread.webp") var(--oven) 0/300% 200% no-repeat;border:0;border-radius:4px;padding:3px}
@@ -195,6 +188,9 @@
 .pizza-order p{position:relative;margin:0;padding:5px 7px;border-radius:8px;background:#fff2d6;color:#304536;font-size:12px;line-height:1.15;box-shadow:0 2px 6px #30241e56}
 .pizza-order p::before{content:"";position:absolute;left:-5px;bottom:8px;border-block:4px solid transparent;border-right:6px solid #fff2d6}
 .work-flowers .trial-bouquet.bound .bouquet-portrait{inset:0;width:100%;height:100%;transform:none;background:url("./wrapped-bouquets.webp") var(--bouquet-x) var(--bouquet-y)/300% 400% no-repeat;filter:drop-shadow(0 2px 2px #4f391e80)}
-.trial-key .key-head{inset:0 auto 0 0;width:33%;height:auto;background:url("./modern-key-head.webp") 93% 50%/contain no-repeat;mask-image:none}
-.trial-key .key-shaft{inset:10px 0 5px 29%;background:url("./modern-key-blade.webp") center/100% 100% no-repeat;clip-path:var(--profile)}
-.trial-key .key-shaft{top:13px;bottom:12px}
+
+.key-metal{--shoulder:64px;position:relative;width:min(100%,210px);height:57px;margin-inline:auto;filter:drop-shadow(0 2px 2px #47341e70)}
+.trial-key .key-head,.trial-key .key-shaft{position:absolute;display:block;border:0;border-radius:0}
+.trial-key .key-head{inset:0 auto 0 0;width:68.4px;height:57px;background:url("./modern-key-head.webp") left center/100% 100% no-repeat;z-index:1}
+.trial-key .key-shaft{inset:14px 0 14px var(--shoulder);height:auto;background:url("./modern-key-blade.webp") center/100% 100% no-repeat;clip-path:var(--profile)}
+.key-guide{position:absolute;top:7px;left:calc(var(--shoulder) + (100% - var(--shoulder))*var(--guide));width:12px;height:4px;transform:translateX(-50%);border-radius:3px;background:#386c53}

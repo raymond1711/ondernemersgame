@@ -235,9 +235,13 @@ const extraGames = (() => {
    const hint=message=>'<p>'+message+'</p>';
    const drawButtons=(action,labels,offset,disabled=false)=>labels.map((label,i)=>iconButton(action+':'+i,drawing(offset+i)+'<span>'+label+'</span>',label,'work-secondary trial-option',disabled?'disabled':'')).join('');
    const chart=(values,label,active=-1)=>{
-    const top=values.flatMap((height,i)=>[i*16.66+'% '+(34-height*10)+'%', (i*16.66+11.5)+'% '+(34-height*10)+'%']).join(',');
-    return '<div class="trial-key"><strong>'+label+'</strong><div class="key-metal" role="img" aria-label="'+label+': '+values.join(', ')+'"><i class="key-head"></i><i class="key-shaft" style="--profile:polygon('+top+',100% 34%,100% 54%,94% 75%,0 75%)"></i>'+
-     (active<0?'':'<span class="key-guide" style="left:'+(27+active*11.4)+'%"></span>')+'</div></div>';
+    const top=values.flatMap((height,i)=>{
+     const x=6+i*15;
+     const depth=(3-height)*14;
+     return [x+'% '+depth+'%',(x+10)+'% '+depth+'%'];
+    }).join(',');
+    return '<div class="trial-key"><strong>'+label+'</strong><div class="key-metal" role="img" aria-label="'+label+': '+values.join(', ')+'"><i class="key-head"></i><i class="key-shaft" style="--profile:polygon(0 0,3% 0,'+top+',96% 28%,100% 44%,100% 72%,94% 100%,0 100%)"></i>'+
+     (active<0?'':'<span class="key-guide" style="--guide:'+(11+active*15)/100+'"></span>')+'</div></div>';
    };
    switch(j.id){
     case 'pizza':{
