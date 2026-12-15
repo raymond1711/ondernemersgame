@@ -809,6 +809,7 @@ function finishJob(won,note){
  const active=job;
  cancelAnimationFrame(frame);drive=null;
  shelfDrag?.ghost?.remove();shelfDrag=null;scrubPointer=null;scrubTile=null;
+ displayDrag?.ghost?.remove();displayDrag=null;
  job.ended=true;job.won=won;job.feedback=note;
  if(won){
   job.result=saveFinish(job);
@@ -1045,6 +1046,36 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])window.add
  const active=pizzaGesture.job;
  pizzaGesture=null;
  if(job===active&&!job.ended)renderJobs();
+});
+let displayDrag=null;
+app.addEventListener('pointerdown',event=>{
+ const product=event.target.closest('[data-display-product]');
+ if(!product||job?.id!=='display'||job.ended||displayDrag||jobExpired())return;
+ displayDrag={pointer:event.pointerId,job,product,index:Number(product.dataset.displayProduct),x:event.clientX,y:event.clientY};
+ product.setPointerCapture(event.pointerId);
+});
+app.addEventListener('pointermove',event=>{
+ const drag=displayDrag;
+ if(drag?.pointer!==event.pointerId||job!==drag.job||job.ended)return;
+ if(!drag.ghost&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>6){
+  drag.ghost=drag.product.querySelector('img').cloneNode();
+  drag.ghost.className='display-drag-ghost';
+  app.append(drag.ghost);
+ }
+ if(drag.ghost){drag.ghost.style.left=event.clientX+'px';drag.ghost.style.top=event.clientY+'px';}
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,e=>{
+ const drag=displayDrag;
+ if(drag?.pointer!==e.pointerId)return;
+ displayDrag=null;
+ if(!drag.ghost)return;
+ drag.ghost.remove();
+ const slot=event==='pointerup'?document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-display-drop]'):null;
+ if(!slot||job!==drag.job||job.ended||jobExpired())return;
+ extraGames.action(job,'display-pick',drag.index);
+ extraGames.action(job,'display-place',Number(slot.dataset.displayDrop));
+ job.work.selected=null;
+ renderJobs();
 });
 app.addEventListener('click',event=>{
  const action=event.target.closest('[data-job]')?.dataset.job;

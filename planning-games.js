@@ -2,9 +2,9 @@ const planningGames = (() => {
  const games={
   reservations:['Tafelreserveringen plannen','Geef elke groep een tafel die groot genoeg en vrij is.','cafe-seated.webp',45],
   salon:['Kappersafspraken indelen','Plan de behandelingen en gebruik de inwerktijd slim.','work-gifts.webp',48],
-  display:['Etalage inrichten','Onthoud de etalage en plaats de artikelen terug.','world-stock.webp',32],
-  stockcheck:['Verse voorraad controleren','Haal verlopen voorraad weg en leg de oudste vooraan.','world-level-shelves.webp',35],
-  opening:['Winkel openen','Maak de winkel klaar om klanten te ontvangen.','work-cash.webp',30]
+  display:['Etalage inrichten','Onthoud de etalage en plaats de artikelen terug.','planning-display.webp',32],
+  stockcheck:['Verse voorraad controleren','Haal verlopen voorraad weg en leg de oudste vooraan.','planning-stock.webp',35],
+  opening:['Winkel openen','Maak de winkel klaar om klanten te ontvangen.','planning-opening.webp',30]
  };
  const products=['Appel','Druiven','Brood','Melk','Sap','Kaas'];
  const pictures=['Appel','Druiven','Baguette','Melk','Sap','Kaas'];
@@ -35,6 +35,7 @@ const planningGames = (() => {
   const w=j.work;
   const btn=(cmd,visual,label,pressed=false,disabled=false)=>button(cmd,visual,label,'work-secondary planning-button','aria-pressed="'+pressed+'" '+(disabled?'disabled':''));
   const check=(cmd,label)=>button(cmd,label,label,'primary');
+  const book=(caption,inbox,schedule)=>'<div class="appointment-book"><div class="book-inbox"><h2>'+caption+'</h2>'+inbox+'</div><div class="book-page"><h2>Vul de agenda in</h2>'+schedule+'</div></div>';
   const grid=(content,cols)=>'<div class="planning-grid" style="--planning-cols:'+cols+'">'+content+'</div>';
   switch(j.id){
    case 'reservations':{
@@ -43,7 +44,7 @@ const planningGames = (() => {
      const entry=[...w.assigned].find(([party,where])=>where===table&&slot>=w.groups[party][1]&&slot<w.groups[party][1]+w.groups[party][2]);
      return btn('assign-table:'+table,entry?w.groups[entry[0]][0]+' gasten':'Vrij',size+' plaatsen om '+label,false,slot!==w.groups[w.selected][1]);
     }).join('')).join('');
-    return '<p>Kies een reservering en tik op een passende tafel op de begintijd.</p>'+grid(groups,2)+grid('<strong>Tafel</strong>'+times.map(t=>'<strong>'+t+'</strong>').join('')+schedule,5);
+    return '<p>Kies een reservering en tik op een passende tafel op de begintijd.</p>'+book('Reserveringen',grid(groups,2),grid('<strong>Tafel</strong>'+times.map(t=>'<strong>'+t+'</strong>').join('')+schedule,5));
    }
    case 'salon':{
     const tasks=w.tasks.map(({label,duration},i)=>btn('plan-select:'+i,label+' · '+duration*15+' min',label,w.selected===i,w.assigned.has(i))).join('');
@@ -52,21 +53,27 @@ const planningGames = (() => {
      const entry=[...w.assigned].find(([task,where])=>where.staff===s&&t>=where.time&&t<where.time+w.tasks[task].duration);
      return btn('assign-salon:'+(s*5+t),entry?w.tasks[entry[0]].label.split(' · ')[0]:'Vrij',employee+' om '+(t===4?'10:00':'09:'+String(t*15).padStart(2,'0')),false,Boolean(entry));
     }).join('')).join('');
-    return '<p>Plan Noors uitspoelbeurt pas nadat de kleur 30 minuten heeft ingewerkt. In die tijd kunnen medewerkers anderen helpen.</p>'+grid(tasks,2)+grid('<strong>Medewerker</strong>'+['09:00','09:15','09:30','09:45','10:00'].map(t=>'<strong>'+t+'</strong>').join('')+schedule,6);
+    return '<p>Plan Noors uitspoelbeurt pas nadat de kleur 30 minuten heeft ingewerkt. In die tijd kunnen medewerkers anderen helpen.</p>'+book('Kappersafspraken',grid(tasks,2),grid('<strong>Medewerker</strong>'+['09:00','09:15','09:30','09:45','10:00'].map(t=>'<strong>'+t+'</strong>').join('')+schedule,6));
    }
    case 'display':{
     const values=w.previewDone?w.placed:w.pattern;
-    const shelf=values.map((p,i)=>btn('display-place:'+i,p===null?'Leeg':art(pictures[p]),p===null?'Leeg vak '+(i+1):products[p],false,!w.previewDone)).join('');
-    return '<p>'+(w.previewDone?'Kies een artikel en tik op het juiste vak.':'Onthoud deze etalage.')+'</p>'+grid(shelf,3)+
-     (w.previewDone?grid(products.map((p,i)=>btn('display-pick:'+i,art(pictures[i])+'<span>'+p+'</span>',p,w.selected===i)).join(''),3)+check('display-check','Controleer de etalage'):'');
+    const shelf=values.map((p,i)=>'<button data-job="work:display-place:'+i+'" data-display-drop="'+i+'" aria-label="Etalagevak '+(i+1)+(p===null?' leeg':', '+products[p])+'" '+(w.previewDone?'':'disabled')+'>'+(p===null?'':art(pictures[p]))+'</button>').join('');
+    const tray=products.map((p,i)=>'<button data-job="work:display-pick:'+i+'" data-display-product="'+i+'" aria-pressed="'+(w.selected===i)+'" aria-label="'+p+'">'+art(pictures[i])+'<span>'+p+'</span></button>').join('');
+    return '<p>'+(w.previewDone?'Sleep de producten naar hun plek in de etalage.':'Onthoud deze etalage.')+'</p><div class="display-window">'+shelf+'</div>'+
+     (w.previewDone?'<div class="display-tray">'+tray+'</div>'+check('display-check','Controleer de etalage'):'');
    }
    case 'stockcheck':{
-    const items=w.dates.map((day,i)=>btn('stock-item:'+i,art(pictures[i])+'<span>'+day+' december</span>',products[i]+' · '+day+' december',w.discarded.has(i),w.ordered.includes(i)||(w.phase==='sort'&&w.discarded.has(i)))).join('');
-    return '<p>'+(w.phase==='check'?'Vandaag is het 15 december. Tik op alles dat vóór vandaag verlopen is.':'Tik op de overgebleven producten van oudste naar nieuwste datum.')+'</p>'+grid(items,3)+
-     (w.phase==='check'?check('stock-sort','Controleer afvoer'):'<p>Voorop: '+w.ordered.map(i=>products[i]).join(' → ')+'</p>'+check('stock-undo','Laatste terug')+check('stock-check','Controleer de volgorde'));
+    const items=w.dates.map((day,i)=>{
+     if(w.phase==='sort'&&(w.discarded.has(i)||w.ordered.includes(i)))return '<span class="stock-gap"></span>';
+     return btn('stock-item:'+i,art(pictures[i])+'<span>'+day+' dec.</span>',products[i]+' · '+day+' december',w.discarded.has(i));
+    }).join('');
+    return '<p>'+(w.phase==='check'?'Vandaag is het 15 december. Tik op alles dat vóór vandaag verlopen is.':'Tik op de overgebleven producten van oudste naar nieuwste datum.')+'</p><div class="date-shelf">'+items+'</div>'+
+     (w.phase==='check'?check('stock-sort','Controleer afvoer'):'<div class="stock-front" aria-label="Vooraan in het schap">'+w.ordered.map(i=>'<span>'+art(pictures[i])+'<small>'+w.dates[i]+' dec.</small></span>').join('')+'</div>'+check('stock-undo','Laatste terug')+check('stock-check','Controleer de volgorde'));
    }
-   case 'opening':return '<p>Volg de openingslijst. Open het rolluik als laatste.</p><ol class="opening-list">'+w.order.map(n=>'<li class="'+(w.completed.includes(n)?'opening-done':'')+'">'+operations[n]+'</li>').join('')+'</ol>'+
-    grid(w.buttons.map(n=>btn('opening-step:'+n,operations[n],operations[n],false,w.completed.includes(n))).join(''),2);
+   case 'opening':return '<p>Volg de openingslijst en tik op de voorwerpen in de winkel.</p>'+
+    '<div class="opening-scene">'+operations.map((label,i)=>button('opening-step:'+i,
+     '<span>'+(w.completed.includes(i)?'✓ ': '')+label+'</span>',label,'opening-spot opening-spot-'+i,w.completed.includes(i)?'disabled':'')).join('')+'</div>'+
+    '<ol class="opening-list">'+w.order.map(n=>'<li class="'+(w.completed.includes(n)?'opening-done':'')+'">'+operations[n]+'</li>').join('')+'</ol>';
   }
  }
  const overlaps=(a,len,b,other)=>a<b+other&&b<a+len;

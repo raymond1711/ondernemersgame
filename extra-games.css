@@ -205,3 +205,39 @@
 .opening-list{padding:10px 24px;background:#f4dfb6;border:1px solid #bb986d;border-radius:8px}
 .opening-list li{padding:4px}
 .opening-done{text-decoration:line-through;color:#366448}
+.appointment-book{margin:8px 0 12px;padding:7px;border-radius:10px;background:#60442f;box-shadow:0 3px 6px #4b372a79}
+.book-inbox,.book-page{padding:7px;background:repeating-linear-gradient(#fff0cc 0 22px,#dec69e 23px,#fff0cc 24px);border:1px solid #bf9b6b;border-radius:4px}
+.book-inbox{border-bottom:3px double #8e6d49}.book-page{border-top:3px double #8e6d49}
+.appointment-book h2{margin:0 0 5px;color:#433821;font-family:Georgia,serif;font-size:17px}
+.appointment-book .planning-grid{background:#ffefd6a8;border-color:#c3a575;margin:0}
+.appointment-book .planning-button{background:#f8e9c9;color:#334b44;border-color:#d6bd8b;font-family:Georgia,serif}
+.appointment-book .planning-button[aria-pressed=true]{background:#295e49;color:#fff4d8}
+.appointment-book .planning-button:disabled{opacity:.63}
+.display-window,.date-shelf{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));padding:1% 8% 10%;height:clamp(170px,60vw,234px);border:2px solid #80613d;border-radius:9px;background:url("./planning-display.webp") center/100% 100%}
+.date-shelf{background-image:url("./planning-stock.webp")}
+.display-window button,.date-shelf button{min-width:0;display:grid;place-items:end center;align-content:end;border:0;background:transparent;padding:0 3px 6px;box-shadow:none;border-radius:3px;color:#fff4d8}
+.display-window button:disabled{opacity:1}
+.display-window .item-art,.date-shelf .item-art{width:53%;height:clamp(36px,13vw,56px);object-fit:contain;filter:drop-shadow(0 3px 2px #241a1590)}
+.date-shelf button span{background:#fff0cd;color:#3b2b1f;padding:1px 5px;border-radius:3px;font-size:11px}
+.date-shelf button[aria-pressed=true]{opacity:.48;outline:2px solid #ac574a;outline-offset:-2px}
+.display-tray,.stock-front{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0;padding:5px;border:1px solid #ba9766;border-radius:6px;background:#e6caa0}
+.display-tray button,.stock-front span{display:grid;justify-items:center;min-width:0;min-height:44px;font-size:11px;padding:2px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.display-tray button[aria-pressed=true]{background:#295e49;color:#fff4d8}
+.display-tray img,.stock-front img{width:32px;height:36px;object-fit:contain;pointer-events:none}
+.display-drag-ghost{position:fixed;z-index:1000;width:58px;height:58px;object-fit:contain;transform:translate(-50%,-55%);pointer-events:none;filter:drop-shadow(1px 5px 4px #38231690)}
+.opening-scene{position:relative;height:clamp(205px,68vw,280px);border:2px solid #614a30;border-radius:9px;overflow:hidden;background:url("./planning-opening.webp") center/100% 100%}
+.opening-scene .opening-spot{position:absolute;left:var(--left);top:var(--top);width:var(--width,24%);height:var(--height,27%);min-height:39px;transform:translate(-50%,-50%);padding:0 2px 3px;display:grid;align-content:end;justify-items:center;border:1px solid #ffedac90;border-radius:7px;background:transparent;box-shadow:none}
+.opening-spot span{font-size:clamp(8px,2.4vw,11px);font-weight:750;background:#fff2d6;color:#41392d;padding:2px 4px;border-radius:3px}
+.opening-spot:disabled{opacity:1;border-color:#b4edaf;background:#23622e50}
+.opening-spot:disabled span{background:#295e49;color:white}
+.opening-spot-0{--left:50%;--top:14%;--width:23%}
+.opening-spot-1{--left:22%;--top:48%;--width:25%}
+.opening-spot-2{--left:27%;--top:77%;--width:28%}
+.opening-spot-3{--left:62%;--top:79%;--width:22%}
+.opening-spot-4{--left:84%;--top:44%;--width:23%;--height:42%}
+.job-thumb.display{background-image:url("./planning-display.webp")}
+.job-thumb.stockcheck{background-image:url("./planning-stock.webp")}
+.job-thumb.opening{background-image:url("./planning-opening.webp")}
+.display-window,.date-shelf{padding:15% 11% 24%}
+.display-window button,.date-shelf button{padding-bottom:2px}
+.display-window,.date-shelf{padding:0 11%;grid-template-rows:45% 30%}
