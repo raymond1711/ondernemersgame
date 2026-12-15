@@ -244,6 +244,15 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .clothes-rack{--garment-ratio:104/118}
 .clothes-rack.extra-options{--garment-ratio:104/118}
 .clothes-rack .product-card .garment-preview.added-garment{background-image:url("./world-fourth-garments.webp");background-position:0 var(--customer);background-size:100% 600%;aspect-ratio:104/118}
+
+.job-intro{width:min(calc(100% - 28px),420px);max-height:calc(100% - 32px);overflow:auto;padding:17px;border-radius:14px;border:2px solid #aa8558;background:#fff0d2;color:#25382b;box-shadow:0 10px 38px #21170d80}
+.job-intro::backdrop{background:#251d14bb}
+.job-intro h2{margin:0 0 8px;font-size:23px}
+.job-intro dl{margin:0;font-size:14px}
+.job-intro dt{font-weight:750;margin-top:8px}
+.job-intro dd{margin:3px 0 0;line-height:1.28}
+.intro-record{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;background:#edd8a8;border-radius:7px}
+.job-intro .job-actions button{min-height:44px}
 </style>
 <link rel="stylesheet" href="./extra-games.css">
 </head>
@@ -614,7 +623,7 @@ const gameLevels={
           [7,9,5],[2,9,6],[8,0,7],[6,3,8],[9,7,4]]
 };
 let job=null, finishedFolderOpen=false;
-const finishedGames=new Set(['drive','deliver','warehouse','orders','serve','clean','shelves','clothes','cash','coffee','bike','press','terrace','pizza','bread','flowers','gifts','keys']);
+const finishedGames=new Set(['drive','deliver','warehouse','orders','serve','clean','shelves','clothes','cash','coffee','bike','press','terrace','pizza','bread','flowers','gifts','keys','reservations','salon','display','stockcheck','opening']);
 const recordKey='ondernemersgame-best-times';
 const playerKey='ondernemersgame-player';
 let playerChoice=null,selectingPlayer=false;
@@ -725,6 +734,51 @@ function prepareSceneImage(url){
   image.onload=()=>{if(image.decode)image.decode().then(resolve,resolve);else resolve();};
   image.src=url;
  });
+}
+const jobInstructions={
+ drive:['Houd Gas ingedrukt en stuur met de pijlen langs auto’s en fietsers.','Bereik de kiosk binnen de tijd.','Je botst of de tijd loopt af.'],
+ deliver:['Rijd met de pijlen naar de weg naast ieder huis met de kleur van een pakket.','Bezorg alle pakketten binnen het stappenbudget.','Je stappen zijn op terwijl er nog pakketten over zijn.'],
+ warehouse:['Loop met de pijlen en duw de kratten. Gebruik Zet terug als je vastzit.','Zet alle kratten op de gemarkeerde plekken.','Als een krat vastzit, gebruik je Zet terug of herstart je. Er is geen tijdslimiet.'],
+ orders:['Tik op de producten die de klant vraagt. Op de toonbank kun je een keuze verwijderen. Bevestig daarna.','Verwerk drie juiste bestellingen. Een juiste bestelling levert vijf seconden extra op.','Je bevestigt een foute bestelling of de tijd loopt af.'],
+ serve:['Kies onderin een gerecht en tik op de tafel die het besteld heeft.','Serveer alle vier tafels op tijd.','De tijd loopt af. Een verkeerd gerecht kost looptijd en telt niet mee.'],
+ clean:['Tik of sleep over de vloer. De medewerker loopt om tafels heen. Sommige vlekken vragen twee dweilbeurten.','Dweil alle vlekken weg binnen de tijd.','De tijd loopt af terwijl er nog vlekken zijn.'],
+ shelves:['Sleep de producten uit de doos naar het juiste schap. Een fout geplaatst product gaat terug.','Zet de hele voorraad op de juiste plek binnen de tijd.','De tijd loopt af terwijl er nog producten in de doos zitten.'],
+ clothes:['Lees de wens van de klant en tik op de passende kleding.','Help drie klanten goed. Goed advies geeft vijf seconden extra.','Je kiest een verkeerde outfit of de tijd loopt af.'],
+ cash:['Tik op munten en biljetten. Geef precies het verschil tussen het te betalen en ontvangen bedrag terug.','Geef alle drie klanten het juiste wisselgeld.','De tijd loopt af. Je kunt een verkeerd bedrag herstellen.'],
+ coffee:['Kies het kopje uit het recept. Elke tik schenkt 15 ml. Je mag 5 ml afwijken.','Serveer beide koffies met het juiste kopje en de juiste hoeveelheden.','De tijd loopt af. Kies het kopje opnieuw om het te legen.'],
+ bike:['Draai het wiel door het water. Kies een kleine plakker bij twee bellen en een grote bij drie.','Plak alle drie de lekken op tijd.','De tijd loopt af. Een verkeerde plakker bij een lek kost twee seconden.'],
+ press:['Vergelijk de puzzel met het voorbeeld. Tik op twee stukken om ze om te wisselen.','Leg alle negen stukken goed en druk de poster.','De tijd loopt af voordat je de juiste poster drukt.'],
+ terrace:['Trek de luifel in, klap de parasols dicht en tik op een kussen en daarna op de kist.','Ruim alles op vóór de bui.','De tijd loopt af voordat het terras is opgeruimd.'],
+ pizza:['Verdeel eerst saus en dan kaas over alle vier delen. Tik daarna op de gevraagde toppings.','Beleg de pizza volgens de bestelling en tik op Bak pizza.','De tijd loopt af. Je kunt de toppings opnieuw kiezen.'],
+ bread:['Houd zes ovens in de gaten. Tik zodra de wijzer van een oven in het gouden vak komt.','Haal alle zes broden op tijd uit de oven.','Je haalt aangebrand brood uit de oven of de rondeklok loopt af.'],
+ flowers:['Onthoud het voorbeeldboeket. Het verdwijnt na vier seconden. Kies daarna de juiste bloemen.','Kies de juiste soorten en aantallen en tik op Bind boeket.','De tijd loopt af voordat je het juiste boeket bindt.'],
+ gifts:['Kies een doos die bij het cadeau past. Onthoud de vouwvolgorde: die verdwijnt na de eerste goede vouw.','Vouw alle vier kanten in de juiste volgorde en plak de doos dicht.','De tijd loopt af voordat het cadeau is ingepakt.'],
+ keys:['Vergelijk de kopie met het voorbeeld. Kies een inkeping en vijl die op hoogte.','Maak een passend profiel en controleer de kopie.','De tijd loopt af. Met een blanco sleutel kun je te diepe inkepingen herstellen.'],
+ reservations:['Kies een groep en tik op een tafel op de gevraagde begintijd. Let op grootte en bezetting.','Schrijf alle reserveringen in het boek.','De tijd loopt af voordat alle groepen een tafel hebben.'],
+ salon:['Kies een behandeling en plan die bij Alex of Bo. Laat de kleur bij Noor 30 minuten inwerken vóór het uitspoelen.','Plan alle behandelingen zonder overlap.','De tijd loopt af voordat alle behandelingen zijn ingepland.'],
+ display:['Onthoud de etalage vier seconden. Sleep daarna de producten naar de juiste vakken.','Zet alle zes producten goed terug en controleer de etalage.','De tijd loopt af voordat de etalage klopt.'],
+ stockcheck:['Vergelijk de datums met de kalender. Haal verlopen artikelen weg en tik de rest van oud naar nieuw aan.','Verwijder de verlopen voorraad en zet de houdbare producten op volgorde.','De tijd loopt af voordat de voorraad goed staat.'],
+ opening:['Volg de openingslijst en tik op de voorwerpen in de winkel. Begin met het licht.','Voer alle stappen op tijd in de juiste volgorde uit.','De tijd loopt af voordat de winkel klaar is.']
+};
+function showJobIntro(id){
+ const game=games.find(([key])=>key===id),instructions=jobInstructions[id];
+ if(!game||!instructions||app.querySelector('.job-intro'))return;
+ if(job){
+  cancelAnimationFrame(frame);drive=null;job=null;renderJobs();
+ }
+ const [how,win,lose]=instructions;
+ const record=Number.isFinite(bestTimes[id])?timeFormat.format(bestTimes[id]/1000)+' s':'Nog geen tijdrecord';
+ app.insertAdjacentHTML('beforeend','<dialog class="job-intro" aria-labelledby="job-intro-title"><h2 id="job-intro-title">'+game[1]+'</h2>'+
+  '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  '<p class="intro-record"><strong>Beste tijd</strong><span>'+record+'</span></p><div class="job-actions">'+jobBtn('cancel-intro','Terug')+jobBtn('start-intro:'+id,'Start','primary')+'</div></dialog>');
+ const dialog=app.querySelector('.job-intro');
+ dialog.addEventListener('cancel',event=>{event.preventDefault();closeJobIntro();});
+ dialog.showModal();
+}
+function closeJobIntro(){
+ loadTicket++;
+ const dialog=app.querySelector('.job-intro');
+ if(dialog){dialog.close();dialog.remove();}
 }
 async function requestJob(id,button){
  const images=id==='orders'?[playerChoice==='man'?'./counter-man.webp':'./cohesive-counter.webp',...products.map(p=>foodPictures[p])]
@@ -1090,7 +1144,14 @@ app.addEventListener('click',event=>{
  if(type==='choose-player')return choosePlayer(id);
  if(type==='select-player'){selectingPlayer=true;return renderJobs();}
  if(type==='cancel-player'){selectingPlayer=false;return renderJobs();}
- if(type==='open'&&playerChoice)return requestJob(id,event.target.closest('button'));
+ if(type==='open'&&playerChoice)return showJobIntro(id);
+ if(type==='cancel-intro')return closeJobIntro();
+ if(type==='start-intro'&&!job&&playerChoice){
+  const button=event.target.closest('button');
+  if(!button?.closest('.job-intro')||button.disabled)return;
+  button.disabled=true;
+  return requestJob(id,button);
+ }
  if(type==='finished-folder'&&!job){loadTicket++;finishedFolderOpen=!finishedFolderOpen;return renderJobs();}
  if(type==='menu'){loadTicket++;job=null;return renderJobs();}
  if(type==='switch-cash-player'&&job?.id==='cash'){
@@ -1099,7 +1160,7 @@ app.addEventListener('click',event=>{
   try{localStorage.setItem(playerKey,playerChoice);}catch{}
   return renderJobs();
  }
- if(type==='retry'&&job)return requestJob(job.id,event.target.closest('button'));
+ if(type==='retry'&&job)return showJobIntro(job.id);
  if(!job||job.ended||job.walking||jobExpired())return;
  job.feedback='';
  if(type==='work'&&job.work){
