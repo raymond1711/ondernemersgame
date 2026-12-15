@@ -84,8 +84,8 @@ const extraGames = (() => {
    }
    case 'bike':{
     const leak=w.holes.get(bikeSector(w));
-    return '<p>Draai de band door het water. Kies een plakker die bij de grootte van de luchtbellen past.</p>'+
-     scene('bike','<div class="bike-wheel" style="--rotation:'+(-w.rotation*30)+'deg" aria-hidden="true"><div class="bike-spokes"></div></div><div class="bike-water" aria-hidden="true">'+(leak?'<span class="bike-bubbles '+leak+'"><i></i><i></i><i></i></span>':'')+'</div>')+
+    return '<p>Draai de band door het water. Twee luchtbellen vragen om een kleine plakker, drie om een grote.</p>'+
+     scene('bike','<div class="bike-wheel" style="--rotation:'+(-w.rotation*30)+'deg" aria-hidden="true"><div class="bike-spokes"></div></div><div class="bike-water" aria-hidden="true">'+(leak?'<span class="bike-bubbles '+leak+'">'+'<i></i>'.repeat(leak==='large'?3:2)+'</span>':'')+'</div>')+
      '<div class="work-bar bike-controls">'+iconButton('bike-turn:-1','↶','Draai links','work-secondary bike-turn')+
      '<strong aria-live="polite">'+(leak?(leak==='large'?'Grote':'Kleine')+' luchtbellen':w.holes.size+' lek'+(w.holes.size===1?'':'ken')+' over')+'</strong>'+
      iconButton('bike-turn:1','↷','Draai rechts','work-secondary bike-turn')+'</div><div class="work-bar bike-patches">'+iconButton('bike-patch:small','Kleine plakker','Kleine plakker','primary')+iconButton('bike-patch:large','Grote plakker','Grote plakker','primary')+'</div>';

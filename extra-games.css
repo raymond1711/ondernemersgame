@@ -62,8 +62,8 @@
 .patio-prop .parasol{width:75%;aspect-ratio:1;border-radius:50%;border:1px solid #fbdfb0;background:repeating-conic-gradient(from 20deg,#3b7863 0 45deg,#f2d6a1 45deg 90deg);box-shadow:0 4px 5px #30231891,inset 0 0 10px #3023176b}
 .patio-prop .cushion{width:40%;height:30%;border-radius:5px;background:repeating-linear-gradient(120deg,#dd8a58 0 7px,#f6c995 7px 10px);border:2px solid #f3bb86;box-shadow:inset 0 0 3px #713927,0 2px 4px #241a13aa}
 .patio-prop.carried .cushion{visibility:hidden}
-.work-terrace .patio-store{width:19%;height:17%}
-.cushion-box{display:block;width:80%;height:62%;background:repeating-linear-gradient(#ca9967 0 5px,#9c633c 5px 7px);border:3px solid #9a6d44;border-radius:4px;box-shadow:0 2px 5px #3523119e,inset 0 2px 2px #fff6}
+.work-terrace .patio-store{width:24%;height:22%;grid-template-rows:minmax(0,1fr) auto;gap:2px;padding:3px;z-index:2}
+.cushion-box{display:block;width:94%;align-self:stretch;background:repeating-linear-gradient(#ca9967 0 5px,#9c633c 5px 7px);border:3px solid #9a6d44;border-radius:4px;box-shadow:0 2px 5px #3523119e,inset 0 2px 2px #fff6}
 .work-terrace .patio-awning{position:absolute;top:3%;left:17%;width:48%;height:12%;min-height:0;border:0;background:transparent;box-shadow:none;padding:0;display:grid;align-items:start;z-index:3}
 .patio-awning i{display:block;height:35%;width:100%;border-radius:3px;background:repeating-linear-gradient(90deg,#f6dfaa 0 15px,#487161 15px 30px);box-shadow:0 3px 5px #382612aa}
 .work-terrace .patio-awning.extended{height:20%;opacity:1;pointer-events:none}
