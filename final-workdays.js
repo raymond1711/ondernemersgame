@@ -4,11 +4,11 @@ const finalWorkdays=(()=>{
   gym:['Abonnementen verkopen','Kies een passend sportschoolabonnement.','menu-gym.webp',35],
   roster:['Personeelsrooster maken','Vul de diensten met beschikbare medewerkers.','menu-roster.webp',40],
   returns:['Retouren afhandelen','Bekijk de bon en kies wat de winkel kan aanbieden.','menu-returns.webp',40],
-  closing:['Kassa afsluiten','Tel het geld en vergelijk het met het kassasaldo.','menu-closing.webp',38]
+  closing:['Kassa afsluiten','Sorteer munten en biljetten in de kassalade.','menu-closing.webp',38]
  };
  const win=note=>({done:true,note}),hint=note=>({note});
  const names=['Sam','Jules','Robin','Noor','Alex','Bo','Kim','Dani','Tess','Charlie'];
- const units=[2000,1000,500,200,100,50,20,10];
+ const units=[50,100,200,500,1000,2000];
  const euro=cents=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(cents/100);
  const plans=[
   ['Daluren',19,'Doordeweeks vóór 16.00 uur'],
@@ -51,52 +51,71 @@ const finalWorkdays=(()=>{
    }
    case 'returns':j.work={cases:[v%6,(v+2)%6,(v+3+Math.floor(v/6))%6],done:0};break;
    case 'closing':{
-    const counts=units.map((_,i)=>1+(v+i*3)%4);
-    const total=counts.reduce((sum,n,i)=>sum+n*units[i],0),diff=[-200,-100,-50,0,50,100,200,500,-500,0][v];
-    j.work={counts,total,expected:total-diff,typed:'',checked:false};
+    const pieces=Array.from({length:10},(_,i)=>units[(i*(v%2?5:1)+v+Math.floor(i/6))%units.length]);
+    const total=pieces.reduce((sum,n)=>sum+n,0),diff=[-200,-100,-50,0,50,100,200,500,-500,0][v];
+    j.work={pieces,total,expected:total-diff,sorted:new Set(),selected:null};
     break;
    }
   }
  }
- function render(j,button){
+ function render(j,button,art){
   const w=j.work,[,,image]=games[j.id];
   const btn=(cmd,visual,label,pressed=false)=>button(cmd,visual,label,'work-secondary planning-button','aria-pressed="'+pressed+'"');
   const grid=(content,cols)=>'<div class="planning-grid" style="--planning-cols:'+cols+'">'+content+'</div>';
   const main=(cmd,label)=>button(cmd,label,label,'primary');
   const scene='<div class="last-work-scene" style="--last-art:url(./'+image+')" aria-hidden="true"></div>';
+  const badge=(glyph,label)=>'<span class="game-stat"><i aria-hidden="true">'+glyph+'</i>'+label+'</span>';
+  const portrait=i=>'<img class="game-portrait" src="./wardrobe-'+i%10+'-0.webp" alt="">';
+  const productName=name=>({Brood:'Baguette',Fruit:'Appel'})[name]||name;
+  const moneyPicture=c=>'<span class="currency '+(c>=500?'note':'coin')+' cash-'+c+'">'+(c<100?c+' ct':c/100+' €')+'</span>';
   switch(j.id){
    case 'buying':{
     const selected=[...w.picked].reduce((sum,i)=>sum+w.offers[i].cost,0);
-    return scene+'<p>Voor morgen: '+w.goal.map((n,i)=>n+' × '+w.names[i]).join(' en ')+'. Budget '+euro(w.budget)+'.</p>'+
-     grid(w.offers.map(({i,n,cost,days},k)=>btn('supply:'+k,w.names[i]+' · '+n+' stuks<br>'+euro(cost)+' · '+days+' dag'+(days===1?'':'en'),w.names[i]+' aanbieding '+(k+1),w.picked.has(k))).join(''),2)+
-     '<p>Gekozen: '+euro(selected)+'</p>'+main('buy-now','Plaats bestelling');
+    const goals=w.names.map((name,i)=>{
+     const qty=[...w.picked].reduce((sum,k)=>sum+(w.offers[k].i===i&&w.offers[k].days===1?w.offers[k].n:0),0);
+     return '<span>'+art(productName(name))+'<strong>'+qty+' / '+w.goal[i]+'</strong></span>';
+    }).join('');
+    return scene+'<div class="supplier-board">'+goals+badge('€',euro(selected)+' / '+euro(w.budget))+'</div>'+
+     grid(w.offers.map(({i,n,cost,days},k)=>btn('supply:'+k,
+      '<span class="supplier-product">'+art(productName(w.names[i]))+' × '+n+'</span><span class="game-stats">'+badge('€',euro(cost))+badge('◷',days+' d')+'</span>',
+      w.names[i]+' · '+n+' stuks · '+euro(cost)+' · '+days+' dag(en)',w.picked.has(k))).join(''),2)+main('buy-now','Bestel voor morgen');
    }
    case 'gym':{
-    const [label]=wishes[w.cases[Math.min(w.done,2)]];
-    return scene+'<p>Klant '+Math.min(w.done+1,3)+' van 3</p><p class="last-quote">“'+label+'”</p>'+
-     grid(plans.map(([name,price,terms],i)=>btn('plan-gym:'+i,name+' · € '+price+'/mnd<br>'+terms,name)).join(''),2);
+    const n=w.cases[Math.min(w.done,2)];
+    const brief=[['≤ € 20','Overdag'],['≤ € 28','Avond','Per maand'],['≤ € 24','Weekend','Jaar is prima'],['≤ € 33','Groepsles','Per maand']][n];
+    const features=[['Overdag'],['Alle uren','Per maand'],['Alle uren','Per jaar'],['Alle uren','Groepsles','Per maand']];
+    return scene+'<div class="customer-brief">'+portrait(j.variant+w.done)+'<div>'+brief.map((label,i)=>badge(i===0?'€':'✓',label)).join('')+'</div><small>'+Math.min(w.done+1,3)+'/3</small></div>'+
+     grid(plans.map(([name,price],i)=>btn('plan-gym:'+i,'<strong>'+name+'</strong>'+badge('€','€ '+price+'/mnd')+
+      '<span class="game-stats">'+features[i].map(label=>badge('•',label)).join('')+'</span>',name)).join(''),2);
    }
    case 'roster':
-    return scene+'<p>Kies een medewerker en tik op een dienst. Iedereen kan maximaal één dienst werken.</p>'+
-     grid(w.team.map(({name,available},i)=>btn('worker:'+i,name+' · '+['Ochtend','Middag','Beide','Afwezig'][available<0?3:available]+(w.assigned.has(i)?'<br>Ingepland':''),name,w.selected===i)).join(''),2)+
+    return '<div class="roster-picks">'+w.team.map(({name,available},i)=>btn('worker:'+i,portrait(names.indexOf(name))+'<strong>'+name+'</strong>'+
+     '<small>'+['Ochtend','Middag','Beide','Afwezig'][available<0?3:available]+'</small>',name,w.selected===i)).join('')+'</div>'+
      grid(['Ochtend','Middag'].map((name,i)=>{
       const people=[...w.assigned].filter(([,slot])=>slot===i).map(([id])=>w.team[id].name);
-      return btn('shift:'+i,name+' · '+people.length+'/'+w.need[i]+(people.length?'<br>'+people.join(', '):''),name);
+      const slots=Array.from({length:w.need[i]},(_,n)=>people[n]?portrait(names.indexOf(people[n])):'<i class="roster-slot"></i>').join('');
+      return btn('shift:'+i,'<strong>'+name+' · '+people.length+'/'+w.need[i]+'</strong><span class="roster-staff">'+slots+'</span>',name);
      }).join(''),2)+main('roster-check','Controleer rooster');
    case 'returns':{
-    const [label]=returnCases[w.cases[Math.min(w.done,2)]];
-    return scene+'<p>Klant '+Math.min(w.done+1,3)+' van 3</p><p class="last-quote">'+label+'</p>'+
-     '<p class="work-hint">Bon nodig. Ongeopend binnen 30 dagen: geld terug of omruilen. Defect met bon: reparatie als die mogelijk is.</p>'+
-     grid(returnOptions.map((option,i)=>btn('return-answer:'+i,option,option)).join(''),2);
+    const n=w.cases[Math.min(w.done,2)];
+    const [condition,when,receipt,wish]=returnCases[n][0].split(' · ');
+    const icons=['€','↔','⚒','×'];
+    return scene+'<div class="customer-brief">'+portrait(j.variant+w.done)+'<div class="return-receipt">'+badge('▤',receipt)+badge('◷',when)+badge('□',condition)+
+     (n===0||n===1||n===2||n===5?badge('→',wish):'')+'</div><small>'+Math.min(w.done+1,3)+'/3</small></div>'+
+     '<div class="return-rules"><span>Bon + ongeopend ≤ 30 dagen: € of ↔</span><span>Bon + defect: ⚒</span></div>'+
+     grid(returnOptions.map((option,i)=>btn('return-answer:'+i,'<b class="return-symbol" aria-hidden="true">'+icons[i]+'</b>'+option,option)).join(''),2);
    }
-   case 'closing':
-    return scene+'<p>Kassasaldo volgens het dagoverzicht: <strong>'+euro(w.expected)+'</strong>.</p>'+
-     grid(w.counts.map((n,i)=>'<strong>'+n+' × '+euro(units[i])+'</strong>').join(''),4)+
-     (w.checked?'<p>Geteld: '+euro(w.total)+'. Wat klopt voor deze kassa?</p>'+
-       grid(['Tekort','Klopt','Overschot'].map((label,i)=>btn('balance:'+i,label,label)).join(''),3):
-       '<p>Geteld: <strong>'+euro(Number(w.typed||0))+'</strong></p>'+
-       grid([...Array.from({length:10},(_,i)=>btn('digit:'+i,String(i),'Cijfer '+i)),btn('erase','⌫','Wis laatste cijfer'),main('count','Bevestig telling')].join(''),4)+
-       '<small class="work-hint">Tik het bedrag in centen. Voor € 12,50 tik je 1250.</small>');
+   case 'closing':{
+    const total=[...w.sorted].reduce((sum,i)=>sum+w.pieces[i],0);
+    const ready=w.sorted.size===w.pieces.length;
+    return '<div class="closing-cash-scene">'+scene+'<div class="closing-display"><span>Geteld <b>'+euro(total)+'</b></span><span>Volgens kassa <b>'+euro(w.expected)+'</b></span></div></div>'+
+     (ready?'<p class="closing-balance">'+(total===w.expected?'Kassa klopt':total>w.expected?'Overschot '+euro(total-w.expected):'Tekort '+euro(w.expected-total))+'</p>'+main('seal','Sluit de kassa'):
+      '<p>Kies geld van de toonbank en tik op het juiste vak.</p><div class="closing-counter">'+w.pieces.map((value,i)=>w.sorted.has(i)?'<span></span>':btn('cash-piece:'+i,moneyPicture(value),euro(value),w.selected===i)).join('')+'</div>'+
+      '<div class="cash-drawer closing-tray">'+units.map((value,i)=>{
+       const count=[...w.sorted].filter(k=>w.pieces[k]===value).length;
+       return btn('cash-slot:'+i,moneyPicture(value)+(count?'<small>'+count+'×</small>':''),'Vak '+euro(value));
+      }).join('')+'</div>');
+   }
   }
  }
  function action(j,command,i){
@@ -125,14 +144,14 @@ const finalWorkdays=(()=>{
     if(i!==returnCases[w.cases[w.done]][1])return hint('Kijk nog eens naar de bon, de staat en de retourregels.');
     if(++w.done===3)return win('Alle drie retouren zijn afgehandeld.');
     break;
-   case 'digit':if(w.typed.length<6)w.typed+=i;break;
-   case 'erase':w.typed=w.typed.slice(0,-1);break;
-   case 'count':
-    if(Number(w.typed)!==w.total)return hint('Het getelde bedrag klopt nog niet.');
-    w.checked=true;break;
-   case 'balance':
-    if(i!==Math.sign(w.total-w.expected)+1)return hint('Vergelijk het getelde bedrag met het kassasaldo.');
-    return win('De kassa is afgesloten en het verschil is genoteerd.');
+   case 'cash-piece':if(!w.sorted.has(i)&&w.pieces[i]!==undefined)w.selected=i;break;
+   case 'cash-slot':
+    if(w.selected===null)return hint('Kies eerst een munt of biljet.');
+    if(units[i]!==w.pieces[w.selected])return hint('Dat is een ander vak.');
+    w.sorted.add(w.selected);w.selected=null;break;
+   case 'seal':
+    if(w.sorted.size!==w.pieces.length)return hint('Sorteer eerst al het geld.');
+    return win('De kassa is geteld en afgesloten.');
   }
   return {};
  }

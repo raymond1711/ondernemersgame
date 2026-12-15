@@ -41,7 +41,7 @@ const planningGames = (() => {
  const dateLabel=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short'});
  const labelDate=(today,offset)=>dateLabel.format(new Date(today.getFullYear(),today.getMonth(),today.getDate()+offset));
  function render(j,button,art){
-  if(finalWorkdays.shows(j.id))return finalWorkdays.render(j,button);
+  if(finalWorkdays.shows(j.id))return finalWorkdays.render(j,button,art);
   const w=j.work;
   const btn=(cmd,visual,label,pressed=false,disabled=false)=>button(cmd,visual,label,'work-secondary planning-button','aria-pressed="'+pressed+'" '+(disabled?'disabled':''));
   const ink=(text,isLatest)=>'<span class="book-ink '+(isLatest&&Date.now()-w.lastWriteAt<750?'writing':'')+'"><span>'+text+'</span><i aria-hidden="true"></i></span>';

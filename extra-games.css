@@ -306,3 +306,30 @@
 .job-thumb.roster{background-image:url("./menu-roster.webp")}
 .job-thumb.returns{background-image:url("./menu-returns.webp")}
 .job-thumb.closing{background-image:url("./menu-closing.webp")}
+.supplier-board,.customer-brief,.closing-display{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px;background:#fff0d2;border:1px solid #c6a575;border-radius:8px;margin:6px 0}
+.supplier-board>span,.supplier-product,.game-stats{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px}
+.supplier-board img,.supplier-product img{width:34px;height:34px;object-fit:contain}
+.game-stat{display:inline-flex;align-items:center;gap:3px;padding:2px 4px;background:#f9edce;color:#2d4d40;border:1px solid #d5bd90;border-radius:4px;font-size:11px}
+.game-stat i{font-style:normal;color:#7a522c;font-weight:800}
+.game-portrait{display:block;width:45px;height:48px;object-fit:cover;object-position:center 25%;border:1px solid #ab8b61;border-radius:8px;background:#e6c19a}
+.customer-brief>div{flex:1;display:flex;gap:4px;flex-wrap:wrap}
+.customer-brief>small{align-self:start}
+.roster-picks,.closing-counter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:7px 0}
+.roster-picks button,.closing-counter button{min-width:0;display:grid;justify-items:center;gap:2px;padding:3px;font-size:12px}
+.roster-staff{display:flex;align-items:center;justify-content:center;gap:3px}
+.roster-staff .game-portrait,.roster-slot{width:23px;height:28px;border-radius:5px}
+.roster-slot{display:block;border:1px dashed #997747;background:#ebd5ad}
+.return-symbol{display:block;font-size:21px}
+.return-rules{display:flex;flex-wrap:wrap;gap:4px 9px;margin:4px 0;color:#574434;font-size:11px}
+.closing-cash-scene{position:relative}
+.closing-display{font-size:12px}
+.closing-display span{display:grid;gap:3px;text-align:center;flex:1}
+.closing-display b{font-size:17px;font-variant-numeric:tabular-nums}
+.closing-counter{grid-template-columns:repeat(5,minmax(0,1fr));padding:5px;background:repeating-linear-gradient(#d5a26c 0 15px,#c59565 16px 18px);border:1px solid #9b653d;border-radius:7px}
+.closing-counter>*{min-height:43px}
+.closing-counter button{place-items:center;background:transparent;border:0;box-shadow:none}
+.closing-counter button[aria-pressed=true]{outline:2px solid #225f48;background:#f8dfaf}
+.closing-tray .planning-button{position:relative;display:grid;place-items:center;min-height:44px;background:#43352a;border:1px solid #b98f65}
+.closing-tray small{position:absolute;right:4px;bottom:2px;color:#fff4d8;background:#284f3e;padding:0 3px;border-radius:3px}
+.closing-counter .currency.note{width:40px;height:26px}
+.closing-balance{padding:9px;background:#e8ebca;color:#364f32;font-weight:700;border-radius:6px}
