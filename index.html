@@ -827,7 +827,7 @@ function renderJobs(){
   const cards=games.filter(([id])=>finishedGames.has(id)===finishedFolderOpen).map(([id,title])=>
    jobBtn('open:'+id,'<span class="job-thumb '+id+'" aria-hidden="true"></span><strong>'+title+'</strong>','job-card')).join('');
   const folder=finishedFolderOpen?jobBtn('finished-folder','← Alle mappen'):jobBtn('finished-folder','Technisch klaar · '+finishedGames.size+' spellen','primary');
-  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(finishedFolderOpen?'Technisch klaar':'Minigames')+'</h1>'+folder+'<div class="job-list">'+cards+'</div></section>';
+  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(finishedFolderOpen?'Technisch klaar':'Minigames in ontwikkeling')+'</h1>'+folder+'<div class="job-list">'+cards+'</div></section>';
   return;
  }
  const info=games.find(game=>game[0]===job.id);
@@ -1034,7 +1034,7 @@ app.addEventListener('click',event=>{
  if(type==='work'&&job.work){
   const [,command,value]=action.split(':');
   const result=extraGames.action(job,command,value);
-  if(result.done)return finishJob(true,result.note);
+  if(result.done||result.lost)return finishJob(Boolean(result.done),result.note);
   job.feedback=result.note||'';
   return renderJobs();
  }

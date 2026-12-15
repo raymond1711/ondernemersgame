@@ -29,10 +29,10 @@ const extraGames = (() => {
  const posterArt = ['world-neighborhood.webp','cafe-seated.webp','world-street.webp'];
  const printOrders = [[4,7,2,0,5,8,1,3,6],[6,2,4,7,5,0,1,8,3],[2,5,8,1,6,7,4,3,0],[5,1,7,8,0,4,3,6,2],[8,5,1,2,6,3,7,0,4]];
  const patios = [[0,3,5,8],[1,2,6,7],[0,1,7,8],[2,3,4,6],[1,4,5,6],[0,2,5,7],[1,3,6,8],[0,4,6,7],[2,4,5,8],[0,3,4,8]];
- const sceneArt = (id,player) => './work-'+id+(player==='man'&&id==='cash'?'-man':id==='terrace'?'-floor':'')+'.webp';
+ const sceneArt = (id,player) => trials[id]?sceneArt(trials[id][2],player): './work-'+id+(player==='man'&&id==='cash'?'-man':id==='terrace'?'-floor':'')+'.webp';
  const printArt = job => './'+posterArt[job.variant%posterArt.length];
- const floorSpots = [[18,32],[50,32],[82,32],[18,55],[50,55],[82,55],[18,78],[50,78],[82,78]];
- const storeSpot = [83,12];
+ const floorSpots = [[18,32],[50,32],[82,32],[18,52],[50,52],[82,52],[18,72],[50,72],[82,72]];
+ const storeSpot = [82,87];
 
  const money = new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'});
  const price = cents => money.format(cents/100);
@@ -42,6 +42,7 @@ const extraGames = (() => {
  const done = note => ({done:true,note});
  const retry = note => ({note});
  function start(job){
+  if(trials[job.id])return prototypes.start(job);
   switch(job.id){
    case 'cash': job.work={sales:sales[job.variant],coins:[]}; break;
    case 'coffee': job.work={orders:coffeeOrders[job.variant],cup:-1,espresso:0,milk:0}; break;
@@ -55,6 +56,7 @@ const extraGames = (() => {
   }
  }
  function render(job){
+  if(trials[job.id])return prototypes.render(job);
   const w=job.work;
   switch(job.id){
    case 'cash':{
@@ -112,7 +114,7 @@ const extraGames = (() => {
      scene('terrace',iconButton('awning','<i aria-hidden="true"></i>',w.awningRetracted?'Luifel ingetrokken':'Trek de luifel in','patio-awning '+(w.awningRetracted?'':'extended'),w.awningRetracted?'disabled':'')+
       iconButton('terrace-store','<i class="cushion-box" aria-hidden="true"></i><span>Kist</span>','Leg het gekozen kussen in de kist','patio-store '+(w.carried===null?'':'ready'),'style="--px:'+storeSpot[0]+'%;--py:'+storeSpot[1]+'%"')+
       props+actor,job.player)+
-     '<small class="work-hint">'+(w.carried===null?'Tik op een kussen en daarna op de kist rechtsboven.':'Kussen opgepakt. Tik op de kist.')+'</small>';
+     '<small class="work-hint">'+(w.carried===null?'Tik op een kussen en daarna op de kist rechtsonder.':'Kussen opgepakt. Tik op de kist.')+'</small>';
    }
   }
  }
@@ -123,6 +125,7 @@ const extraGames = (() => {
  }
  function action(job,type,value){
   const w=job.work,i=Number(value);
+  if(trials[job.id])return prototypes.action(job,type,i);
   switch(type){
    case 'money': if(change.includes(i)&&w.coins.length<40)w.coins.push(i);break;
    case 'cash-undo':w.coins.pop();break;
@@ -180,12 +183,100 @@ const extraGames = (() => {
     break;
    case 'terrace-store':
     if(w.carried===null)return retry('Pak eerst een kussen op.');
-    walk(w,[storeSpot[0],storeSpot[1]+13]);
+    walk(w,[storeSpot[0],storeSpot[1]-11]);
     w.items.delete(w.carried);w.carried=null;
     break;
   }
   if(job.id==='terrace'&&!w.items.size&&w.awningRetracted)return done('Het terras is droog en opgeruimd.');
   return {};
  }
+ const trials = {
+  pizza:['Pizza bakken','Verdeel de toppings over de twee helften.','coffee',35],
+  bread:['Brood uit de oven','Haal de drie platen eruit als het brood goudbruin is.','coffee',30],
+  flowers:['Boeketten binden','Maak het voorbeeldboeket na.','terrace',35],
+  gifts:['Cadeaus inpakken','Kies een passende doos en vouw het papier dicht.','cash',28],
+  keys:['Sleutels bijmaken','Maak een kopie van het getoonde patroon.','bike',35]
+ };
+ titles.push(...Object.entries(trials).map(([id,[title,hint]])=>[id,title,hint]));
+ Object.entries(trials).forEach(([id,entry])=>{limits[id]=entry[3];});
+ const toppings=['🍅 Tomaat','🍄 Champignon','🫑 Paprika','🧀 Kaas','🫒 Olijf'];
+ const stems=['🌷 Tulp','🌹 Roos','🌻 Zonnebloem','🌿 Groen','🌼 Margriet'];
+ const sizes=['Klein','Middel','Groot'];
+ const sides=['Boven','Rechts','Onder','Links'];
+ const prototypes = {
+  start(j){
+   const v=j.variant;
+   j.work=({
+    pizza:()=>({order:[[v%5,(v+1)%5],[(v+2)%5,(v+3+Math.floor(v/5))%5]],halves:[[],[]],side:0}),
+    bread:()=>({startedAt:Date.now(),ready:[0,1,2].map(i=>2+i*2+((v+i)%3)*.35),done:new Set()}),
+    flowers:()=>({order:[v%5,(v+2)%5,(v+2)%5,(v+3+Math.floor(v/5))%5],picked:[]}),
+    gifts:()=>({size:v%3,box:-1,folds:[],order:Array.from({length:4},(_,i)=>(i*(v<5?1:3)+v)%4)}),
+    keys:()=>({target:Array.from({length:6},(_,i)=>((v+3)*(i+1)+Math.floor(i*i/2)+Math.floor(v/3))%3+1),cuts:[3,3,3,3,3,3],at:0})
+   })[j.id]();
+  },
+  render(j){
+   const w=j.work;
+   const buttons=(action,labels)=>labels.map((label,i)=>iconButton(action+':'+i,label,label,'work-secondary')).join('');
+   const control=(name,label,disabled=false)=>iconButton(name,label,label,'primary',disabled?'disabled':'');
+   const row=content=>'<div class="work-bar">'+content+'</div>';
+   const hint=message=>'<p>'+message+'</p>';
+   const chart=(values,label)=>'<div class="trial-key" role="img" aria-label="'+label+': '+values.join(', ')+'">'+values.map(n=>'<i style="--height:'+n+'">'+n+'</i>').join('')+'</div>';
+   switch(j.id){
+    case 'pizza':return hint('Links: '+w.order[0].map(n=>toppings[n]).join(' + ')+'<br>Rechts: '+w.order[1].map(n=>toppings[n]).join(' + '))+
+     '<div class="trial-pizza">'+w.halves.map((half,i)=>iconButton('half:'+i,'<span>'+ (i?'Rechts':'Links')+'</span><b>'+half.map(n=>toppings[n].split(' ')[0]).join(' ')+'</b>',i?'Rechterhelft':'Linkerhelft',w.side===i?'picked':'','aria-pressed="'+(w.side===i)+'"')).join('')+'</div>'+
+     row(buttons('topping',toppings))+row(control('clear','Leeg deze helft')+control('bake','Bak pizza'));
+    case 'bread':return hint('Tik op een oven zodra de wijzer in het gouden vak komt.')+
+     '<div class="trial-ovens">'+w.ready.map((seconds,i)=>{
+      const elapsed=Math.max(0,(Date.now()-w.startedAt)/1000);
+      return iconButton('oven:'+i,'<strong>Oven '+(i+1)+'</strong><span>🍞</span><i class="oven-meter" style="--heat:'+seconds+'s;--elapsed:'+(-elapsed)+'s"></i>',
+       'Haal plaat uit oven '+(i+1),'work-secondary '+(w.done.has(i)?'baked':''),w.done.has(i)?'disabled':'');
+     }).join('')+'</div>';
+    case 'flowers':return hint('Voorbeeldboeket: '+w.order.map(n=>stems[n]).join(' · '))+
+     '<div class="trial-bouquet" aria-label="Jouw boeket">'+(w.picked.map(n=>stems[n].split(' ')[0]).join(' ')||'💐')+'</div>'+
+     row(buttons('stem',stems))+row(control('undo-trial','Haal laatste bloem weg')+control('bind-flowers','Bind boeket'));
+    case 'gifts':return hint('Dit cadeau is '+sizes[w.size].toLowerCase()+'. Kies de passende doos en vouw volgens de pijlen.')+
+     row(buttons('box',sizes))+'<div class="trial-parcel" aria-label="Ingepakt: '+w.folds.length+' kanten">'+(w.box<0?'🎁':sizes[w.box]+' · '+w.folds.length+'/4')+'</div>'+
+     hint('Vouwvolgorde: '+w.order.map(n=>sides[n]).join(' → '))+row(buttons('fold',sides))+row(control('tape','Plak dicht'));
+    case 'keys':return hint('Vijl elke inkeping tot de hoogte van het voorbeeld. Kies welke inkeping je wilt bewerken.')+
+     chart(w.target,'Voorbeeld')+chart(w.cuts,'Kopie')+
+     row(w.cuts.map((_,i)=>iconButton('notch:'+i,String(i+1),'Kies inkeping '+(i+1),'work-secondary','aria-pressed="'+(i===w.at)+'"')).join(''))+
+     row(control('file','Vijl inkeping')+control('blank','Nieuwe blanco sleutel')+control('key-check','Controleer de kopie'));
+   }
+  },
+  action(j,type,i){
+   const w=j.work;
+   const equal=(a,b)=>a.length===b.length&&[...a].sort().every((n,k)=>n===[...b].sort()[k]);
+   switch(type){
+    case 'half':w.side=i;break;
+    case 'topping':if(w.halves[w.side].length<4)w.halves[w.side].push(i);break;
+    case 'clear':w.halves[w.side]=[];break;
+    case 'bake':return w.order.every((half,k)=>equal(half,w.halves[k]))?done('De pizza is klaar.'):retry('Controleer de toppings op beide helften.');
+    case 'oven':{
+     if(w.done.has(i))break;
+     const elapsed=(Date.now()-w.startedAt)/1000;
+     if(elapsed<w.ready[i])return retry('Nog te vroeg. Wacht tot het gouden vak.');
+     if(elapsed>w.ready[i]+2.7)return {lost:true,note:'Een plaat is aangebrand.'};
+     w.done.add(i);
+     if(w.done.size===3)return done('Alle broden zijn goudbruin.');
+     break;
+    }
+    case 'stem':if(w.picked.length<6)w.picked.push(i);break;
+    case 'undo-trial':w.picked.pop();break;
+    case 'bind-flowers':return equal(w.picked,w.order)?done('Het boeket is gebonden.'):retry('Vergelijk de bloemen met het voorbeeld.');
+    case 'box':w.box=i;w.folds=[];break;
+    case 'fold':
+     if(w.box!==w.size)return retry('Kies eerst de doos die past.');
+     if(w.folds.length===4)break;
+     if(w.order[w.folds.length]!==i)return retry('Volg de volgende pijl.');
+     w.folds.push(i);break;
+    case 'tape':return w.box===w.size&&w.folds.length===4?done('Het cadeau is ingepakt.'):retry('Vouw eerst alle vier kanten.');
+    case 'notch':w.at=i;break;
+    case 'file':w.cuts[w.at]=Math.max(1,w.cuts[w.at]-1);break;
+    case 'blank':w.cuts.fill(3);break;
+    case 'key-check':return w.cuts.every((n,k)=>w.target[k]===n)?done('De kopie past.'):retry('De inkepingen komen nog niet overeen.');
+   }
+   return {};
+  }
+ };
  return {titles,limits,sceneArt,start,render,action};
 })();
