@@ -1,5 +1,6 @@
 const planningGames = (() => {
  const games={
+  ...finalWorkdays.games,
   reservations:['Tafelreserveringen plannen','Geef elke groep een tafel die groot genoeg en vrij is.','cafe-seated.webp',45],
   salon:['Kappersafspraken indelen','Plan de behandelingen en gebruik de inwerktijd slim.','work-gifts.webp',48],
   display:['Etalage inrichten','Onthoud de etalage en plaats de artikelen terug.','planning-display.webp',32],
@@ -16,6 +17,7 @@ const planningGames = (() => {
  const feedback=note=>({note});
  const has=id=>Object.hasOwn(games,id);
  function start(job){
+  if(finalWorkdays.shows(job.id))return finalWorkdays.start(job);
   const v=job.variant;
   switch(job.id){
    case 'reservations':job.work={groups:[[2,v%2,2],[4,v%2,2],[6,(v>>1)%2,2],[2,3,1],[4,3,1]],names:Array.from({length:5},(_,i)=>guestNames[(v+i)%guestNames.length]),assigned:new Map(),selected:0};break;
@@ -39,6 +41,7 @@ const planningGames = (() => {
  const dateLabel=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short'});
  const labelDate=(today,offset)=>dateLabel.format(new Date(today.getFullYear(),today.getMonth(),today.getDate()+offset));
  function render(j,button,art){
+  if(finalWorkdays.shows(j.id))return finalWorkdays.render(j,button);
   const w=j.work;
   const btn=(cmd,visual,label,pressed=false,disabled=false)=>button(cmd,visual,label,'work-secondary planning-button','aria-pressed="'+pressed+'" '+(disabled?'disabled':''));
   const ink=(text,isLatest)=>'<span class="book-ink '+(isLatest&&Date.now()-w.lastWriteAt<750?'writing':'')+'"><span>'+text+'</span><i aria-hidden="true"></i></span>';
@@ -99,6 +102,7 @@ const planningGames = (() => {
  const overlaps=(a,len,b,other)=>a<b+other&&b<a+len;
  const next=w=>{w.selected=[...Array(w.groups?.length??w.tasks.length).keys()].find(i=>!w.assigned.has(i));};
  function action(j,command,i){
+  if(finalWorkdays.shows(j.id))return finalWorkdays.action(j,command,i);
   const w=j.work;
   switch(command){
    case 'plan-select':if(!w.assigned.has(i))w.selected=i;break;

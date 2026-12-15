@@ -296,3 +296,13 @@
 .shop-effects .shop-sign{left:56%;top:67%;width:12%;height:12%;background:transparent;border:0;transform:rotate(6deg) skewX(-5deg);font-size:clamp(7px,2.4vw,12px);text-shadow:0 1px #232b20}
 
 .opening-scene .shop-empty-bread{position:absolute;inset:0;pointer-events:none;background:url("./planning-opening-empty-bread.webp") center/100% 100% no-repeat}
+.last-work-scene{height:clamp(110px,36vw,170px);border:2px solid #80613d;border-radius:8px;background:var(--last-art) center/cover no-repeat}
+.last-quote{padding:9px 10px;background:#fff2d6;color:#344b3b;border:1px solid #d5be91;border-radius:8px}
+.job-thumb.keys{background-image:url("./menu-keys.webp")}
+.job-thumb.salon{background-image:url("./menu-salon.webp")}
+.job-thumb.reservations{background-image:url("./menu-reservations.webp")}
+.job-thumb.buying{background-image:url("./menu-buying.webp")}
+.job-thumb.gym{background-image:url("./menu-gym.webp")}
+.job-thumb.roster{background-image:url("./menu-roster.webp")}
+.job-thumb.returns{background-image:url("./menu-returns.webp")}
+.job-thumb.closing{background-image:url("./menu-closing.webp")}
