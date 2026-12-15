@@ -236,7 +236,7 @@ const extraGames = (() => {
    const drawButtons=(action,labels,offset,disabled=false)=>labels.map((label,i)=>iconButton(action+':'+i,drawing(offset+i)+'<span>'+label+'</span>',label,'work-secondary trial-option',disabled?'disabled':'')).join('');
    const chart=(values,label,active=-1)=>{
     const top=values.flatMap((height,i)=>[i*16.66+'% '+(34-height*10)+'%', (i*16.66+11.5)+'% '+(34-height*10)+'%']).join(',');
-    return '<div class="trial-key"><strong>'+label+'</strong><div class="key-metal" role="img" aria-label="'+label+': '+values.join(', ')+'">'+detail(14,'key-head')+'<i class="key-shaft" style="--profile:polygon('+top+',100% 34%,100% 54%,94% 75%,0 75%)"></i>'+
+    return '<div class="trial-key"><strong>'+label+'</strong><div class="key-metal" role="img" aria-label="'+label+': '+values.join(', ')+'"><i class="key-head"></i><i class="key-shaft" style="--profile:polygon('+top+',100% 34%,100% 54%,94% 75%,0 75%)"></i>'+
      (active<0?'':'<span class="key-guide" style="left:'+(27+active*11.4)+'%"></span>')+'</div></div>';
    };
    switch(j.id){
@@ -245,9 +245,12 @@ const extraGames = (() => {
      const quadrants=Array.from({length:4},(_,i)=>'<span class="pizza-quarter quarter-'+i+'">'+
       '<span class="pizza-layer sauce'+(w.sauce.has(i)?' spread':'')+'">'+detail(1)+'</span><span class="pizza-layer cheese'+(w.cheese.has(i)?' spread':'')+'">'+detail(2)+'</span>'+
       '<button data-job="work:spread:'+i+'" data-spread="'+i+'" aria-label="Bestrijk deel '+(i+1)+'" '+(phase?'':'disabled')+'></button></span>').join('');
-     const pieces=w.picked.map((n,k)=>detail(pizzaSprites[n],'topping topping-'+k)).join('');
-     return hint('Bestelling: '+w.order.map(n=>toppings[n]).join(' en ')+'.')+
-      scene('pizza','<div class="pizza-dough" aria-label="Pizza op de toonbank">'+detail(0)+quadrants+pieces+'</div>',j.player)+
+     const pieces=w.picked.map((n,k)=>{
+      const points=[[24,30],[54,21],[70,48],[55,69],[25,62],[44,44]];
+      return points.map(([x,y],i)=>'<span class="pizza-bit ingredient-'+n+'" style="--x:'+(x+(k%2?7:-3))+'%;--y:'+(y+(k%2?6:-4))+'%;--angle:'+(i*58+k*21)+'deg"></span>').join('');
+     }).join('');
+     const order='<div class="pizza-order"><span class="pizza-customer" aria-hidden="true"></span><p>Ik wil graag '+w.order.map(n=>toppings[n].toLowerCase()).join(' en ')+' op mijn pizza.</p></div>';
+     return scene('pizza',order+'<div class="pizza-dough" aria-label="Pizza op de toonbank">'+detail(0)+quadrants+pieces+'</div>',j.player)+
       hint(phase?(phase==='sauce'?'Verdeel de tomatensaus':'Verdeel de kaas')+' over het deeg. Veeg of tik over alle vier delen.':'Voeg de toppings van de bestelling toe.')+
       row(toppings.map((label,i)=>iconButton('topping:'+i,detail(pizzaSprites[i])+'<span>'+label+'</span>',label,'trial-option work-secondary',phase?'disabled':'')).join(''))+
       row(control('clear','Opnieuw beleggen')+control('bake','Bak pizza',Boolean(phase)));
@@ -262,9 +265,11 @@ const extraGames = (() => {
      const preview=!w.previewDone;
      const bouquet=preview?w.order:w.picked;
      const bound=preview||j.won;
-     const flowers=bouquet.map((n,i)=>'<span style="--stem:'+i+'">'+drawing(n)+'</span>').join('');
+     const flowers=bound
+      ? '<span class="bouquet-portrait" style="--bouquet-x:'+j.variant%3*50+'%;--bouquet-y:'+Math.floor(j.variant/3)*100/3+'%"></span>'
+      : bouquet.map((n,i)=>'<span style="--stem:'+i+'">'+drawing(n)+'</span>').join('');
      return hint(preview?'Onthoud het voorbeeldboeket.':j.won?'Je boeket is klaar.':'Kies de bloemen uit je hoofd.')+
-      scene('flowers','<div class="trial-bouquet '+(bound?'bound':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+(bound?'<i class="bouquet-wrap" aria-hidden="true"></i>':'')+'</div>',j.player)+
+      scene('flowers','<div class="trial-bouquet '+(bound?'bound':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+'</div>',j.player)+
       row(drawButtons('stem',stems,0,preview))+row(control('undo-trial','Haal laatste bloem weg',preview)+control('bind-flowers','Bind boeket',preview));
     }
     case 'gifts':{

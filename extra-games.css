@@ -187,3 +187,14 @@
 .work-bread .trial-ovens{inset:2% 2% 5%;gap:3px}
 .work-bread .trial-ovens button{background:url("./work-bread.webp") var(--oven) 0/300% 200% no-repeat;border:0;border-radius:4px;padding:3px}
 .work-bread .trial-ovens .baked{background:linear-gradient(#3c584cdb,#222e28ee),url("./work-bread.webp") var(--oven) 0/300% 200%}
+.pizza-dough .pizza-bit{position:absolute;left:var(--x);top:var(--y);width:15%;aspect-ratio:1;pointer-events:none;transform:translate(-50%,-50%) rotate(var(--angle));background:url("./pizza-slices.webp") var(--topping-x) 0/400% 100% no-repeat;filter:drop-shadow(0 1px 1px #684a39)}
+.ingredient-0{--topping-x:0%}.ingredient-1{--topping-x:33.333%}.ingredient-2{--topping-x:66.667%}.ingredient-3{--topping-x:100%}
+.pizza-dough .ingredient-3{width:12%}
+.pizza-order{position:absolute;inset:5px auto auto 5px;width:min(53%,210px);display:flex;align-items:end;gap:3px}
+.pizza-customer{width:33px;aspect-ratio:1;flex:none;border-radius:50%;border:1px solid #fff4d8;background:#bc9d75 url("./wrapped-bouquets.webp") 50% 100%/300% 400% no-repeat}
+.pizza-order p{position:relative;margin:0;padding:5px 7px;border-radius:8px;background:#fff2d6;color:#304536;font-size:12px;line-height:1.15;box-shadow:0 2px 6px #30241e56}
+.pizza-order p::before{content:"";position:absolute;left:-5px;bottom:8px;border-block:4px solid transparent;border-right:6px solid #fff2d6}
+.work-flowers .trial-bouquet.bound .bouquet-portrait{inset:0;width:100%;height:100%;transform:none;background:url("./wrapped-bouquets.webp") var(--bouquet-x) var(--bouquet-y)/300% 400% no-repeat;filter:drop-shadow(0 2px 2px #4f391e80)}
+.trial-key .key-head{inset:0 auto 0 0;width:33%;height:auto;background:url("./modern-key-head.webp") 93% 50%/contain no-repeat;mask-image:none}
+.trial-key .key-shaft{inset:10px 0 5px 29%;background:url("./modern-key-blade.webp") center/100% 100% no-repeat;clip-path:var(--profile)}
+.trial-key .key-shaft{top:13px;bottom:12px}

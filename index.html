@@ -729,7 +729,12 @@ async function requestJob(id,button){
  const images=id==='orders'?[playerChoice==='man'?'./counter-man.webp':'./cohesive-counter.webp',...products.map(p=>foodPictures[p])]
   :id==='clean'?['./world-clean.webp','./clean-table.webp','./mop-'+playerChoice+'.webp']
   :id==='cash'?[extraGames.sceneArt(id,'man'),extraGames.sceneArt(id,'vrouw')]
-  :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice),...(['pizza','flowers','gifts','keys'].includes(id)?['./trial-props.webp','./trial-details.webp']:[])]:[];
+  :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice),...({
+   pizza:['./trial-details.webp','./pizza-slices.webp','./wrapped-bouquets.webp'],
+   flowers:['./trial-props.webp','./wrapped-bouquets.webp'],
+   gifts:['./trial-props.webp','./trial-details.webp'],
+   keys:['./modern-key-head.webp','./modern-key-blade.webp']
+  }[id]||[])]:[];
  const ticket=++loadTicket;
  if(images.length){
   if(button)button.setAttribute('aria-busy','true');
