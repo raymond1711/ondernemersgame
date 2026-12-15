@@ -9,14 +9,16 @@ const planningGames = (() => {
  const products=['Appel','Druiven','Brood','Melk','Sap','Kaas'];
  const pictures=['Appel','Druiven','Baguette','Melk','Sap','Kaas'];
  const tables=[2,4,6], times=['12:00','12:30','13:00','13:30'];
- const operations=['Licht aan','Kassa starten','Werkplek controleren','Stoepbord buiten zetten','Rolluik openen'];
+ const operations=['Licht aan','Kassa starten','Werkplek controleren','Stoepbord buiten zetten','Rolluik openen','Brood aanvullen','Plant water geven','Prijskaartje klaarzetten'];
+ const openingRounds=[[0,1,2,3,4],[0,6,5,1,4],[0,5,7,3,4],[0,2,6,3,4],[0,1,7,6,4],[0,5,2,1,4],[0,6,7,5,4],[0,7,2,3,4],[0,2,5,7,3,4],[0,6,2,1,7,4]];
+ const guestNames=['De Vries','Jansen','Bakker','Visser','Smit','Meijer','De Boer','Mulder','Bos','Van Dijk'];
  const win=note=>({done:true,note});
  const feedback=note=>({note});
  const has=id=>Object.hasOwn(games,id);
  function start(job){
   const v=job.variant;
   switch(job.id){
-   case 'reservations':job.work={groups:[[2,v%2,2],[4,v%2,2],[6,(v>>1)%2,2],[2,3,1],[4,3,1]],assigned:new Map(),selected:0};break;
+   case 'reservations':job.work={groups:[[2,v%2,2],[4,v%2,2],[6,(v>>1)%2,2],[2,3,1],[4,3,1]],names:Array.from({length:5},(_,i)=>guestNames[(v+i)%guestNames.length]),assigned:new Map(),selected:0};break;
    case 'salon':
     job.work={tasks:[
      {label:'Noor · Kleur aanbrengen',duration:1},{label:'Noor · Uitspoelen en föhnen',duration:1+v%2},
@@ -29,7 +31,7 @@ const planningGames = (() => {
     job.work={today,dates,discarded:new Set(),ordered:[],phase:'check'};
     break;
    }
-   case 'opening':job.work={order:v%2?[0,2,1,3,4]:[0,1,2,3,4],completed:[]};break;
+   case 'opening':job.work={order:openingRounds[v],completed:[]};break;
   }
  }
  const months=new Intl.DateTimeFormat('nl-NL',{month:'long'});
@@ -41,25 +43,28 @@ const planningGames = (() => {
   const btn=(cmd,visual,label,pressed=false,disabled=false)=>button(cmd,visual,label,'work-secondary planning-button','aria-pressed="'+pressed+'" '+(disabled?'disabled':''));
   const ink=(text,isLatest)=>'<span class="book-ink '+(isLatest&&Date.now()-w.lastWriteAt<750?'writing':'')+'"><span>'+text+'</span><i aria-hidden="true"></i></span>';
   const check=(cmd,label)=>button(cmd,label,label,'primary');
-  const book=(caption,inbox,schedule)=>'<div class="appointment-book"><div class="book-inbox"><h2>'+caption+'</h2>'+inbox+'</div><div class="book-page"><h2>Vul de agenda in</h2>'+schedule+'</div></div>';
+  const book=(caption,inbox,schedule)=>'<div class="appointment-book"><div class="book-inbox"><h2>'+caption+'</h2>'+inbox+'</div><div class="book-page"><h2>'+(j.id==='reservations'?'Reserveringsboek':'Afsprakenboek')+'</h2>'+schedule+'</div></div>';
   const grid=(content,cols)=>'<div class="planning-grid" style="--planning-cols:'+cols+'">'+content+'</div>';
   switch(j.id){
    case 'reservations':{
-    const groups=w.groups.map(([size,start,duration],i)=>btn('plan-select:'+i,size+' gasten · '+times[start]+' · '+duration*30+' min',size+' gasten om '+times[start],w.selected===i,w.assigned.has(i))).join('');
-    const schedule=tables.map((size,table)=>'<strong>'+size+' plaatsen</strong>'+times.map((label,slot)=>{
+    const groups=w.groups.map(([size,start,duration],i)=>btn('plan-select:'+i,w.names[i]+' · '+size+' pers. · '+times[start]+' · '+duration*30+' min',w.names[i]+' om '+times[start],w.selected===i,w.assigned.has(i))).join('');
+    const schedule=times.map((label,slot)=>'<strong>'+label+'</strong>'+tables.map((size,table)=>{
      const entry=[...w.assigned].find(([party,where])=>where===table&&slot>=w.groups[party][1]&&slot<w.groups[party][1]+w.groups[party][2]);
-     return btn('assign-table:'+table,entry?ink(w.groups[entry[0]][0]+' gasten',entry[0]===w.lastWritten&&slot===w.groups[entry[0]][1]):'Vrij',size+' plaatsen om '+label,false,slot!==w.groups[w.selected][1]);
+     const atStart=entry&&slot===w.groups[entry[0]][1];
+     const note=entry?(atStart?ink(w.names[entry[0]]+' · '+w.groups[entry[0]][0]+'p',entry[0]===w.lastWritten):'↳'):'—';
+     return btn('assign-table:'+table,note,'Tafel voor '+size+' personen om '+label,false,Boolean(entry)||slot!==w.groups[w.selected][1]);
     }).join('')).join('');
-    return '<p>Kies een reservering en tik op een passende tafel op de begintijd.</p>'+book('Reserveringen',grid(groups,2),grid('<strong>Tafel</strong>'+times.map(t=>'<strong>'+t+'</strong>').join('')+schedule,5));
+    return '<p>Kies een reservering en tik op een passende tafel op de begintijd.</p>'+book('Binnengekomen reserveringen',grid(groups,2),grid('<strong>Tijd</strong>'+tables.map(size=>'<strong>Tafel · '+size+' p</strong>').join('')+schedule,4));
    }
    case 'salon':{
     const tasks=w.tasks.map(({label,duration},i)=>btn('plan-select:'+i,label+' · '+duration*15+' min',label,w.selected===i,w.assigned.has(i))).join('');
     const staff=['Alex','Bo'];
-    const schedule=staff.map((employee,s)=>'<strong>'+employee+'</strong>'+Array.from({length:5},(_,t)=>{
+    const schedule=['09:00','09:15','09:30','09:45','10:00'].map((label,t)=>'<strong>'+label+'</strong>'+staff.map((employee,s)=>{
      const entry=[...w.assigned].find(([task,where])=>where.staff===s&&t>=where.time&&t<where.time+w.tasks[task].duration);
-     return btn('assign-salon:'+(s*5+t),entry?ink(w.tasks[entry[0]].label.split(' · ')[0],entry[0]===w.lastWritten&&t===entry[1].time):'Vrij',employee+' om '+(t===4?'10:00':'09:'+String(t*15).padStart(2,'0')),false,Boolean(entry));
+     const note=entry?(t===entry[1].time?ink(w.tasks[entry[0]].label,entry[0]===w.lastWritten):'↳'):'—';
+     return btn('assign-salon:'+(s*5+t),note,employee+' om '+label,false,Boolean(entry));
     }).join('')).join('');
-    return '<p>Plan Noors uitspoelbeurt pas nadat de kleur 30 minuten heeft ingewerkt. In die tijd kunnen medewerkers anderen helpen.</p>'+book('Kappersafspraken',grid(tasks,2),grid('<strong>Medewerker</strong>'+['09:00','09:15','09:30','09:45','10:00'].map(t=>'<strong>'+t+'</strong>').join('')+schedule,6));
+    return '<p>Plan Noors uitspoelbeurt pas nadat de kleur 30 minuten heeft ingewerkt. In die tijd kunnen medewerkers anderen helpen.</p>'+book('Binnengekomen kappersafspraken',grid(tasks,2),grid('<strong>Tijd</strong><strong>Alex</strong><strong>Bo</strong>'+schedule,3));
    }
    case 'display':{
     const values=w.previewDone?w.placed:w.pattern;
@@ -78,12 +83,12 @@ const planningGames = (() => {
      (w.phase==='check'?check('stock-sort','Controleer afvoer'):'<div class="stock-front" aria-label="Vooraan in het schap">'+w.ordered.map(i=>'<span>'+art(pictures[i])+'<small>'+labelDate(w.today,w.dates[i])+'</small></span>').join('')+'</div>'+check('stock-undo','Laatste terug')+check('stock-check','Controleer de volgorde'));
    }
    case 'opening':{
-    const effects=['<i class="shop-light"></i>','<i class="shop-till">0,00</i>','<i class="shop-cloth"></i>','<i class="shop-sign">OPEN</i>','<i class="shop-door"></i>'];
+    const effects=['<i class="shop-light"></i>','<i class="shop-till">0,00</i>','<i class="shop-cloth"></i>','<i class="shop-sign">OPEN</i>','<i class="shop-door"></i>','<i class="shop-bread">'+art('Baguette')+art('Croissant')+'</i>','<i class="shop-water"><b></b><b></b><b></b></i>','<i class="shop-tag">€ 2,50</i>'];
     return '<p>Volg de openingslijst en tik op de voorwerpen in de winkel.</p>'+
      '<div class="opening-scene">'+(w.completed.includes(0)?'':'<i class="shop-dim" aria-hidden="true"></i>')+
      '<div class="shop-effects" data-last="'+(w.completed.at(-1)??'')+'" aria-hidden="true">'+w.completed.map(i=>effects[i]).join('')+'</div>'+
      operations.map((label,i)=>button('opening-step:'+i,
-      '<span>'+(w.completed.includes(i)?'✓ ': '')+label+'</span>',label,'opening-spot opening-spot-'+i,w.completed.includes(i)?'disabled':'')).join('')+'</div>'+
+      '',label,'opening-spot opening-spot-'+i,w.completed.includes(i)?'disabled':'')).join('')+'</div>'+
      '<ol class="opening-list">'+w.order.map(n=>'<li class="'+(w.completed.includes(n)?'opening-done':'')+'">'+operations[n]+'</li>').join('')+'</ol>';
    }
   }

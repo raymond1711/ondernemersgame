@@ -265,3 +265,20 @@
 @keyframes shop-roll{from{clip-path:inset(84% 6% 16% 69%)}to{clip-path:inset(23% 6% 16% 69%)}}
 @keyframes shop-appear{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.book-ink.writing>span,.book-ink.writing i,.opening-scene .shop-effects i{animation:none!important}.book-ink.writing i{display:none}}
+.book-page .planning-grid{background:#ffefd655;gap:0;padding:0}
+.book-page .planning-grid>*{border:0;border-bottom:1px solid #c5a775;border-right:1px solid #dcc298;border-radius:0;box-shadow:none;background:transparent}
+.book-page .planning-grid>strong{display:grid;place-items:center;min-height:32px;font-size:12px}
+.book-page .planning-grid .planning-button:disabled{opacity:1}
+.book-page .planning-button:disabled .book-ink{color:#254c6c}
+.opening-scene .opening-spot,.opening-scene .opening-spot:disabled{border:0;background:transparent;box-shadow:none}
+.opening-scene .opening-spot:focus-visible{outline:2px solid #fff0a7;outline-offset:-2px}
+.opening-spot-0{--height:18%}.opening-spot-4{--width:19%}.opening-spot-5{--left:29%;--top:33%;--width:22%;--height:15%}
+.opening-spot-6{--left:12%;--top:24%;--width:13%;--height:18%}
+.opening-spot-7{--left:58%;--top:39%;--width:17%;--height:15%}
+.shop-effects .shop-bread{left:18%;top:30%;display:flex;width:23%;height:13%;align-items:end;filter:drop-shadow(0 2px 2px #40271390)}
+.shop-bread .item-art{width:53%;height:100%;object-fit:contain}
+.shop-effects .shop-water{left:9%;top:16%;width:14%;height:15%}
+.shop-water b{display:inline-block;width:6px;height:9px;margin:2px;border-radius:70% 33% 65% 35%;background:#a6e2e8;transform:rotate(24deg);box-shadow:0 1px 3px #264c5980}
+.shop-effects[data-last="6"] .shop-water b{animation:shop-water .85s ease-in both}
+@keyframes shop-water{from{transform:translateY(-8px) rotate(24deg);opacity:0}55%{opacity:1}to{transform:translateY(12px) rotate(24deg);opacity:.7}}
+.shop-effects .shop-tag{left:52%;top:38%;width:12%;padding:2px;border-radius:2px;background:#ffe9b9;color:#483326;text-align:center;transform:rotate(-5deg);font:700 clamp(7px,2.4vw,12px) Georgia,serif}
