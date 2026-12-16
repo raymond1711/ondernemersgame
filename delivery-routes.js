@@ -130,7 +130,7 @@ const deliveryRoutes=(()=>{
   const start=nearest(layout[0],stops.map(s=>s.node));
   consolidate(nodes,new Set([start,...stops.map(stop=>stop.node)]));
   const targets=stops.slice(0,4);
-  return {name,map,routeIndex,stops,targets,pos:start,heading:routeIndex?180:90,done:new Set(),budget:shortest(start,targets)+[7,5,3][difficulty]};
+  return {name,map,routeIndex,stops,targets,pos:start,heading:heading[(routeIndex?['down','up','right','left']:['right','left','down','up']).find(direction=>start.edges[direction])],done:new Set(),budget:shortest(start,targets)+[7,5,3][difficulty]};
  }
  function move(run,direction){
   const next=run.pos.edges[direction];

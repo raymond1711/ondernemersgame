@@ -287,8 +287,9 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .delivery-map{position:relative;width:min(100%,420px);aspect-ratio:1;margin:0 auto 6px;border-radius:12px;background:#a0a464 var(--map) center/100% 100% no-repeat;box-shadow:0 6px 15px #523e3350;overflow:hidden}
 .delivery-address{position:absolute;z-index:2;width:clamp(11px,3.8vw,16px);aspect-ratio:1;display:grid;place-items:center;transform:translate(-50%,-50%);border:2px solid #fff4d8;border-radius:4px;background:var(--address);color:#fff;font-size:10px;font-weight:800;box-shadow:0 1px 3px #312418}
 .delivery-decoy{opacity:.52}
-.delivery-address.delivered{border-color:#f5dc8e}
-.delivery-bus{position:absolute;z-index:3;left:var(--x);top:var(--y);width:6%;height:6%;display:grid;place-items:center;transform:translate(-50%,-50%) rotate(var(--heading));pointer-events:none}
+.delivery-address.delivered{background:none;border:0;box-shadow:none;width:clamp(14px,4.2vw,19px)}
+.delivery-address.delivered img{width:100%;height:auto;filter:drop-shadow(0 1px 2px #312418)}
+.delivery-bus{position:absolute;z-index:3;left:var(--x);top:var(--y);width:3.4%;height:3.4%;display:grid;place-items:center;transform:translate(-50%,-50%) rotate(var(--heading));pointer-events:none}
 .delivery-bus img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 2px #30201a)}
 .delivery-bus.driving{animation:delivery-drive .18s ease-out both}
 @keyframes delivery-drive{from{left:var(--from-x);top:var(--from-y);transform:translate(-50%,-50%) rotate(var(--from-heading))}}
@@ -1028,7 +1029,7 @@ function deliveryGame(){
  const label=code=>colors[code][0];
  const markers=run.stops.map(stop=>{
   const delivered=run.done.has(stop.code),target=run.targets.includes(stop);
-  return '<span class="delivery-address '+(target?'target-address':'delivery-decoy')+(delivered?' delivered':'')+'" role="img" aria-label="'+label(stop.code)+(delivered?' bezorgd':target?' bezorgadres':' geen pakket')+'" style="left:'+stop.x+'%;top:'+stop.y+'%;--address:'+colors[stop.code][1]+'">'+(delivered?'✓':'')+'</span>';
+  return '<span class="delivery-address '+(target?'target-address':'delivery-decoy')+(delivered?' delivered':'')+'" role="img" aria-label="'+label(stop.code)+(delivered?' bezorgd':target?' bezorgadres':' geen pakket')+'" style="left:'+stop.x+'%;top:'+stop.y+'%;--address:'+colors[stop.code][1]+'">'+(delivered?sprite('crate'):'')+'</span>';
  }).join('');
  const pending=run.targets.filter(stop=>!run.done.has(stop.code)).map(({code})=>
   '<span class="package-mark" style="--parcel:'+colors[code][1]+'" role="img" aria-label="Pakket '+label(code)+'">'+sprite('crate')+'</span>').join('');
