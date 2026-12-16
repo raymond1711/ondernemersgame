@@ -366,3 +366,15 @@
 .map-screen .city-viewport{flex:1 1 auto;min-height:0;width:100%;height:auto;max-width:none;aspect-ratio:auto}
 
 .map-screen .city-controls{flex-shrink:0}
+
+.career-extras{display:grid;gap:4px;margin-bottom:6px;justify-items:start}
+.map-screen .career-extras{display:grid;gap:3px;margin:0}
+.map-screen .career-extras button{min-height:33px;width:100%}
+.inheritance-envelope{background:#d4a875;border:1px solid #aa7a4d;border-radius:10px;padding:10px;margin-top:8px;box-shadow:0 3px 8px #55382060}
+.inheritance-paper{padding:clamp(15px,5vw,25px);background:#fff1cf;color:#47382c;border:1px solid #cdaa78;font:16px/1.5 Georgia,serif;box-shadow:0 2px 6px #573a294e}
+.inheritance-paper h1{font-size:23px;margin:8px 0}
+.inheritance-paper p{margin:0 0 12px}
+.inheritance-paper .inheritance-date{text-align:right;font-size:13px;color:#785b41}
+.inheritance-paper .inheritance-signature{margin:10px 0 0;font-family:"Snell Roundhand","Segoe Print",cursive;font-size:23px;color:#2c5366}
+.inheritance-preview{display:block;color:#76583c}
+.inheritance-envelope>button{margin-top:8px}

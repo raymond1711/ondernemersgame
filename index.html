@@ -962,12 +962,12 @@ function renderJobs(){
   if(!playerChoice||selectingPlayer){app.innerHTML=playerSelector();return;}
   if(careerMode){
    app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby campaign-sheet">'+
-    jobBtn('practice','Vrij spelen')+campaign.render(career,careerPage,jobBtn,games)+'</section>';
+    '<div class="career-extras">'+jobBtn('practice','Vrij spelen')+jobBtn('campaign-letter-preview','Bekijk de erfenisbrief')+'</div>'+campaign.render(career,careerPage,jobBtn,games)+'</section>';
    const viewport=app.querySelector('.city-viewport');
    if(viewport){
     const sheet=viewport.closest('.campaign-sheet');
     sheet.classList.add('map-screen');
-    const practice=sheet.querySelector('[data-job="practice"]');
+    const practice=sheet.querySelector('.career-extras');
     const toolbar=sheet.querySelector('.campaign-actions')||viewport.parentElement.querySelector('.city-controls');
     toolbar.append(practice);
     cityMap.attach(viewport);
@@ -1259,7 +1259,7 @@ app.addEventListener('click',event=>{
   }else if(action==='next'){career.nextDay();careerPage='home';}
   else if(action==='letter')career.dismissLetter();
   else if(action==='employee')career.employee();
-  else if(['home','catalog','districts'].includes(action))careerPage=action;
+  else if(['home','catalog','districts','letter-preview'].includes(action))careerPage=action;
   return renderJobs();
  }
  if(type==='switch-cash-player'&&job?.id==='cash'){

@@ -117,7 +117,17 @@ const campaign=(()=>{
   const stats='<div class="campaign-stats"><strong>Dag '+s.day+'</strong><b>'+money(s.bank)+'</b><span>'+s.log.length+'/3 klussen</span></div>';
   const map=markers=>'<div class="city-panel"><div class="city-controls"><button data-city-control="west">← Woonwijk in aanleg</button><button data-city-control="station">Stationsplein</button></div>'+
    '<div class="city-viewport" tabindex="0" aria-label="Wijkkaart. Veeg naar links of rechts om de wijk te bekijken."><div class="city-world"><img draggable="false" src="./stations-district.webp" alt="">'+markers+'<span class="city-boundary">Woonwijk in aanleg</span></div></div></div>';
-  if(s.letter)return stats+'<article class="campaign-letter"><h1>Een brief over opa</h1><p>Je krijgt € 900 uit de erfenis van je opa. Het staat nu bij je spaargeld.</p>'+btn('letter','Ga verder','primary')+'</article>';
+  if(page==='letter-preview'||s.letter){
+   const preview=page==='letter-preview';
+   return '<div class="inheritance-envelope"><article class="inheritance-paper">'+
+    (preview?'<small class="inheritance-preview">Voorbeeld</small>':'')+
+    '<p class="inheritance-date">Stationswijk</p><h1>Lieve ondernemer,</h1>'+
+    '<p>Weet je nog hoe we vroeger samen langs de winkeltjes bij het station liepen? Jij wees altijd aan welke zaak je zelf zou willen hebben. Ik vond het mooi dat je daar toen al zo over nadacht.</p>'+
+    '<p>Ik heb € 900 voor je apart gehouden. Gebruik het voor die eerste zaak waar je zo hard voor werkt. Misschien helpt het je om net wat eerder de sleutel in handen te krijgen.</p>'+
+    '<p>Loop op je openingsdag nog even naar buiten. Kijk naar je eigen etalage en neem de tijd om ervan te genieten.</p>'+
+    '<p class="inheritance-signature">Veel liefs,<br>Opa</p></article>'+
+    btn(preview?'home':'letter',preview?'Terug':'Vouw de brief dicht','primary')+'</div>';
+  }
   if(page==='catalog'&&!b&&s.day>=3)return stats+'<h1>Bedrijfscatalogus</h1>'+Object.entries(businesses).map(([id,item])=>'<article class="campaign-card"><img src="./'+item.art+'" alt=""><div><h2>'+item.name+'</h2><strong>'+money(startup(item))+' startbedrag</strong><small>Aankoop '+money(item.purchase)+' · voorraad '+money(item.stock)+' · buffer '+money(item.buffer)+'</small></div><div class="campaign-actions">'+btn('goal:'+id,s.goal===id?'Gekozen spaardoel':'Kies als spaardoel')+(s.goal===id&&s.bank>=startup(item)?btn('confirm:'+id,'Bedrijf kopen','primary'):'')+'</div></article>').join('')+btn('home','Terug');
   if(page==='districts'&&b)return stats+'<h1>Wijken</h1><p>Je eerste vestiging staat in de startwijk. Dit zijn de opties voor een volgend filiaal.</p>'+districts.map(([name,detail])=>'<article class="campaign-district"><h2>'+name+'</h2><p>'+detail+'</p></article>').join('')+btn('home','Terug');
   if(s.summary){
