@@ -9,7 +9,7 @@ const planningGames = (() => {
  };
  const products=['Appel','Druiven','Brood','Melk','Sap','Kaas'];
  const pictures=['Appel','Druiven','Baguette','Melk','Sap','Kaas'];
- const tables=[2,4,6], times=['12:00','12:30','13:00','13:30'];
+ const tables=[2,4,6], times=['12:00','12:30','13:00','13:30','14:00','14:30'];
  const operations=['Licht aan','Kassa starten','Werkplek controleren','Stoepbord buiten zetten','Rolluik openen','Brood aanvullen','Plant water geven','Prijskaartje klaarzetten'];
  const openingRounds=[[0,1,2,4,3],[0,6,5,1,4],[0,5,7,4,3],[0,2,6,4,3],[0,1,7,6,4],[0,5,2,1,4],[0,6,7,5,4],[0,7,2,4,3],[0,2,5,7,4,3],[0,6,2,1,7,4]];
  const guestNames=['De Vries','Jansen','Bakker','Visser','Smit','Meijer','De Boer','Mulder','Bos','Van Dijk'];
@@ -18,22 +18,23 @@ const planningGames = (() => {
  const has=id=>Object.hasOwn(games,id);
  function start(job){
   if(finalWorkdays.shows(job.id))return finalWorkdays.start(job);
-  const v=job.variant;
+  const v=job.variant, stage=job.stage||0;
   switch(job.id){
-   case 'reservations':job.work={groups:[[2,v%2,2],[4,v%2,2],[6,(v>>1)%2,2],[2,3,1],[4,3,1]],names:Array.from({length:5},(_,i)=>guestNames[(v+i)%guestNames.length]),assigned:new Map(),selected:0};break;
+   case 'reservations':job.work={groups:[[2,v%2,2],[4,v%2,2],[6,(v>>1)%2,2],[2,3,2],[4,3,2],[6,4,2],[2,5,1]],names:Array.from({length:7},(_,i)=>guestNames[(v+i)%guestNames.length]),assigned:new Map(),selected:0};break;
    case 'salon':
     job.work={tasks:[
      {label:'Noor · Kleur aanbrengen',duration:1},{label:'Noor · Uitspoelen en föhnen',duration:1+v%2},
-     {label:'Sam · Knippen',duration:2},{label:v%3?'Jules · Föhnen':'Jules · Knippen',duration:v%3?1:2},{label:'Robin · Knippen',duration:2}
+     {label:'Sam · Knippen',duration:2},{label:v%3?'Jules · Föhnen':'Jules · Knippen',duration:v%3?1:2},{label:'Robin · Knippen',duration:2},
+     {label:'Alex · Föhnen',duration:1,staff:stage?1:0}
     ],assigned:new Map(),selected:0};break;
    case 'display':job.work={pattern:Array.from({length:6},(_,i)=>(v+i*(v<5?1:5))%6),placed:Array(6).fill(null),selected:null,previewDone:false};break;
    case 'stockcheck':{
-    const offsets=[-3,-1,0,2,4,6],today=new Date();
+    const offsets=stage?[-2,-1,0,0,1,2]:[-3,-1,0,2,4,6],today=new Date();
     const dates=offsets.map((_,i)=>offsets[(v+i*(v%2?5:1))%6]);
     job.work={today,dates,discarded:new Set(),ordered:[],phase:'check'};
     break;
    }
-   case 'opening':job.work={order:openingRounds[v],completed:[]};break;
+   case 'opening':job.work={order:[...new Set([...openingRounds[v],1,2,4,3])],completed:[]};break;
   }
  }
  const months=new Intl.DateTimeFormat('nl-NL',{month:'long'});
@@ -50,17 +51,17 @@ const planningGames = (() => {
   const grid=(content,cols)=>'<div class="planning-grid" style="--planning-cols:'+cols+'">'+content+'</div>';
   switch(j.id){
    case 'reservations':{
-    const groups=w.groups.map(([size,start,duration],i)=>btn('plan-select:'+i,w.names[i]+' · '+size+' pers. · '+times[start]+' · '+duration*30+' min',w.names[i]+' om '+times[start],w.selected===i,w.assigned.has(i))).join('');
+    const groups=w.groups.map(([size,start,duration],i)=>btn('plan-select:'+i,w.names[i]+' · '+size+' pers. · '+times[start]+' · '+duration*30+' min',w.names[i]+' om '+times[start],w.selected===i)).join('');
     const schedule=times.map((label,slot)=>'<strong>'+label+'</strong>'+tables.map((size,table)=>{
      const entry=[...w.assigned].find(([party,where])=>where===table&&slot>=w.groups[party][1]&&slot<w.groups[party][1]+w.groups[party][2]);
      const atStart=entry&&slot===w.groups[entry[0]][1];
      const note=entry?(atStart?ink(w.names[entry[0]]+' · '+w.groups[entry[0]][0]+'p',entry[0]===w.lastWritten):'↳'):'—';
-     return btn('assign-table:'+table,note,'Tafel voor '+size+' personen om '+label,false,Boolean(entry)||slot!==w.groups[w.selected][1]);
+     return btn('assign-table:'+table,note,'Tafel voor '+size+' personen om '+label,false,(Boolean(entry)&&entry[0]!==w.selected)||slot!==w.groups[w.selected]?.[1]);
     }).join('')).join('');
     return '<p>Kies een reservering en tik op een passende tafel op de begintijd.</p>'+book('Binnengekomen reserveringen',grid(groups,2),grid('<strong>Tijd</strong>'+tables.map(size=>'<strong>Tafel · '+size+' p</strong>').join('')+schedule,4));
    }
    case 'salon':{
-    const tasks=w.tasks.map(({label,duration},i)=>btn('plan-select:'+i,label+' · '+duration*15+' min',label,w.selected===i,w.assigned.has(i))).join('');
+    const tasks=w.tasks.map(({label,duration},i)=>btn('plan-select:'+i,label+' · '+duration*15+' min'+(w.tasks[i].staff===undefined?'':' · '+(w.tasks[i].staff===0?'Alex':'Bo')),label,w.selected===i,w.assigned.has(i))).join('');
     const staff=['Alex','Bo'];
     const schedule=['09:00','09:15','09:30','09:45','10:00'].map((label,t)=>'<strong>'+label+'</strong>'+staff.map((employee,s)=>{
      const entry=[...w.assigned].find(([task,where])=>where.staff===s&&t>=where.time&&t<where.time+w.tasks[task].duration);
@@ -90,7 +91,7 @@ const planningGames = (() => {
     const pending=(w.order.includes(5)&&!w.completed.includes(5)?'<i class="shop-empty-bread" aria-hidden="true"></i>':'')+
      (w.order.includes(2)&&!w.completed.includes(2)?'<i class="shop-dust" aria-hidden="true"></i>':'')+
      (w.order.includes(7)&&!w.completed.includes(7)?'<i class="shop-tag empty" aria-hidden="true"></i>':'');
-    return '<p>Volg de openingslijst en tik op de voorwerpen in de winkel.</p>'+
+    return '<p>Bekijk wat klaar moet staan en tik op de voorwerpen. Begin met licht.</p>'+
      '<div class="opening-scene">'+pending+(w.completed.includes(0)?'':'<i class="shop-dim" aria-hidden="true"></i>')+
      '<div class="shop-effects" data-last="'+(w.completed.at(-1)??'')+'" aria-hidden="true">'+w.completed.map(i=>effects[i]).join('')+'</div>'+
      operations.map((label,i)=>button('opening-step:'+i,
@@ -105,12 +106,12 @@ const planningGames = (() => {
   if(finalWorkdays.shows(j.id))return finalWorkdays.action(j,command,i);
   const w=j.work;
   switch(command){
-   case 'plan-select':if(!w.assigned.has(i))w.selected=i;break;
+   case 'plan-select':if(j.id==='reservations'||!w.assigned.has(i))w.selected=i;break;
    case 'assign-table':{
     const group=w.groups[w.selected];if(!group)break;
     const [size,from,duration]=group;
     if(tables[i]<size)return feedback('Deze tafel heeft te weinig plaatsen.');
-    if([...w.assigned].some(([n,table])=>table===i&&overlaps(from,duration,w.groups[n][1],w.groups[n][2])))return feedback('Deze tafel is dan al bezet.');
+    if([...w.assigned].some(([n,table])=>n!==w.selected&&table===i&&overlaps(from,duration,w.groups[n][1],w.groups[n][2])))return feedback('Deze tafel is dan al bezet.');
     w.lastWritten=w.selected;w.lastWriteAt=Date.now();
     w.assigned.set(w.selected,i);
     if(w.assigned.size===w.groups.length)return win('Alle reserveringen zijn ingepland.');
@@ -119,6 +120,7 @@ const planningGames = (() => {
    case 'assign-salon':{
     const task=w.tasks[w.selected];if(!task)break;
     const staff=Math.floor(i/5),time=i%5;
+    if(task.staff!==undefined&&task.staff!==staff)return feedback('Deze klant heeft een specifieke medewerker gevraagd.');
     if(time+task.duration>5)return feedback('Die behandeling past hier niet meer.');
     if(w.selected===1&&(!w.assigned.has(0)||time<w.assigned.get(0).time+3))return feedback('Plan eerst de kleuring en houd 30 minuten inwerktijd vrij.');
     if([...w.assigned].some(([n,when])=>when.staff===staff&&overlaps(time,task.duration,when.time,w.tasks[n].duration)))return feedback('Deze medewerker is dan bezet.');
@@ -141,7 +143,9 @@ const planningGames = (() => {
    case 'stock-check':
     return w.ordered.length===w.dates.length-w.discarded.size&&w.ordered.every((n,k)=>!k||w.dates[n]>=w.dates[w.ordered[k-1]])?win('De voorraad staat op datum.'):feedback('Leg alle houdbare voorraad van oud naar nieuw.');
    case 'opening-step':
-    if(w.order[w.completed.length]!==i)return feedback('Volg de volgende stap op de lijst.');
+    if(!w.order.includes(i)||w.completed.includes(i))return feedback('Deze handeling is nu niet nodig.');
+    if(i!==0&&!w.completed.includes(0))return feedback('Doe eerst het licht aan.');
+    if(i===3&&!w.completed.includes(4))return feedback('Open eerst het rolluik.');
     w.completed.push(i);
     if(w.completed.length===w.order.length)return win('De winkel is open.');
     break;

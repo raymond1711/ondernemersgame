@@ -281,6 +281,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .city-pin span,.city-boundary{background:#fff0d6;color:#304135;padding:3px 7px;border-radius:5px;font-size:11px;white-space:nowrap;box-shadow:0 2px 4px #30231675}
 .city-overview .city-pin span{display:none}
 .city-boundary{position:absolute;left:4%;top:49%;pointer-events:none}
+.table-pin.priority-table{outline:2px solid #e4a13b;outline-offset:3px}
 </style>
 <link rel="stylesheet" href="./extra-games.css">
 </head>
@@ -326,7 +327,7 @@ function bindDrive(){
     control.onpointerdown=e=>{e.preventDefault();control.setPointerCapture(e.pointerId);drive.held[action]=true;};
     control.onpointerup=control.onpointercancel=control.onlostpointercapture=()=>{if(drive)drive.held[action]=false;};
   });
-  const length=820, strip=104;
+  const length=6200, strip=104;
   function fitActor(image,x,y,height,widthHint){
     const aspect=ready(image)?image.naturalWidth/image.naturalHeight:widthHint/height;
     const width=Math.min(widthHint,height*aspect);
@@ -374,7 +375,7 @@ function bindDrive(){
     d.speed=Math.max(0,Math.min(101,d.speed+(d.held.gas?90:-83)*dt));
     d.x=Math.max(-.93,Math.min(.93,d.x+((d.held.right?1:0)-(d.held.left?1:0))*dt*(.45+d.speed/100)));
     d.z+=d.speed*dt;
-    meter.value=d.z/length;info.textContent='Nog '+Math.max(0,Math.ceil(length-d.z))+' m';
+    meter.value=d.z/length;info.textContent=['Winkelstraat','Doorgaande straat','Richting kiosk'][Math.min(2,Math.floor(d.z/(length/3)))]+' · Nog '+Math.max(0,Math.ceil(length-d.z))+' m';
     const horizon=h*.37, focus=w*.95, cameraX=d.x*29, eye=59;
     function project(x,height,z){const scale=focus/z;return [w/2+(x-cameraX)*scale,horizon+(eye-height)*scale,scale];}
     ctx.fillStyle='#b69268';ctx.fillRect(0,0,w,h);
@@ -432,9 +433,9 @@ function bindDrive(){
     const player=fitActor(van,vx,vy+6,Math.min(w*.29,h*.17),w*.23);
     const traffic=[];
     for(const obstacle of job.obstacles){
-      const depth=obstacle.z-d.z;
+      const depth=obstacle.z+Math.min(90,d.z*.014)*obstacle.speed-d.z;
       if(depth< -51||depth>650)continue;
-      const lane=obstacle.x+(obstacle.kind==='bike'?.04*Math.sin(d.z/16):0);
+      const lane=obstacle.x+(obstacle.kind==='bike'?.09*Math.sin(d.z/42):0);
       const [x,y,scale]=project(lane*67,0,depth+75);
       const image=obstacle.kind==='bike'?bike:hatch;
       const factor=scale/(focus/75);
@@ -487,7 +488,7 @@ function animateServer(tableIndex,dish){
  if(dishImage)dishImage.src=foodPictures[dish];
  function step(){
   if(job!==active||active.ended||jobExpired())return;
-  if(path.length===2&&correct){actor.classList.remove('has-dish');active.done.add(dish);const table=app.querySelector('[data-job="table:'+tableIndex+'"]');if(table){table.disabled=true;const guest=table.previousElementSibling;if(guest){guest.classList.add('is-smiling');guest.setAttribute('aria-label','Blije gast');}}}
+  if(path.length===2&&correct){actor.classList.remove('has-dish');active.done.add(tableIndex);const table=app.querySelector('[data-job="table:'+tableIndex+'"]');if(table){table.disabled=true;const guest=table.previousElementSibling;if(guest){guest.classList.add('is-smiling');guest.setAttribute('aria-label','Blije gast');}}}
   const point=path.shift();
   if(point){
    active.workerXY=point;
@@ -498,6 +499,10 @@ function animateServer(tableIndex,dish){
   }
   active.walking=false;
   active.selected=null;
+  if(correct&&active.servePriority!==null){
+   if(tableIndex===active.servePriority)active.servePriority=null;
+   else {active.deadline-=3000;active.feedback='De tafel die het langst wachtte, wacht nog. −3 s';}
+  }
   if(!correct)active.feedback='Deze tafel had '+active.tables[tableIndex]+' besteld.';
   if(active.done.size===4)finishJob(true,'Alle tafels zijn bediend.');
   else renderJobs();
@@ -558,16 +563,16 @@ const colors={R:['Rood','#ab2836'],B:['Blauw','#225b9b'],G:['Groen','#25674d'],Y
 const products=['Burger','Friet','Cola','Water','Wrap','Nuggets'];
 const dishes=['Soep','Pasta','Salade','Tosti','Pannenkoek','Appeltaart'];
 const clothing=[
- ['Man','Jeans en een wit T-shirt','Ik ga uit eten en zoek een nette extra laag.','Colbert','Regenjas','Sportvest','Gevoerd werkvest'],
- ['Vrouw','Zomerjurk en sandalen','Ik moet tien minuten door de regen fietsen.','Lichte regenjas','Wollen trui','Zonnebril','Spijkerjasje'],
- ['Man','Korte broek en hardloopschoenen','Ik ga hardlopen en wil iets dat luchtig zit.','Ademend sportshirt','Nette blouse','Winterjas','Dikke hoodie'],
- ['Vrouw','Donkere broek en laarzen','Ik heb buiten een afspraak en krijg het snel koud.','Warme wollen jas','Linnen top','Dunne regenponcho','Katoenen T-shirt'],
- ['Man','Chino en nette schoenen','Ik zoek een rustig overhemd voor een sollicitatie.','Effen overhemd','Voetbalshirt','Hawaii-shirt','Geruit flanellen overhemd'],
- ['Vrouw','Jeans en sneakers','Ik ga de hele dag winkelen en wil een comfortabele extra laag.','Zacht vest','Gala-jurk','Hoge hakken','Leren bikerjack'],
- ['Man','Groene trui en donkerblauwe broek','Ik ga buiten een uur wandelen in de regen.','Waterdichte jas','Linnen overshirt','Tweed jasje','Sportwindjack'],
- ['Vrouw','Gestreept shirt en lichte jeans','Ik moet zo naar een formeel gesprek. Wat kan ik hierover dragen?','Nette blazer','Regenjas','Sporthoodie','Gebreid vest'],
- ['Man','Zwart T-shirt en chino','Ik ga buiten staan wachten en het vriest. Wat houdt me warm?','Dikke wollen jas','Dun T-shirt','Canvas gilet','Voetbalshirt'],
- ['Vrouw','Crèmekleurig shirt en donkere broek','Ik ga rustig joggen en zoek iets luchtigs voor erover.','Ademend sportjack','Lange nette jas','Dikke wollen trui','Regenponcho']
+ ['Man','Jeans en een wit T-shirt','Ik ga uit eten. Ik zoek iets nets over mijn T-shirt en wil het binnen kunnen aanhouden.','Colbert','Regenjas','Sportvest','Gevoerd werkvest'],
+ ['Vrouw','Zomerjurk en sandalen','Ik moet door de regen fietsen. Ik wil droog blijven en het onderweg niet te warm krijgen.','Lichte regenjas','Wollen trui','Zonnebril','Spijkerjasje'],
+ ['Man','Korte broek en hardloopschoenen','Ik ga hardlopen. Ik wil iets luchtigs dat ik als bovenstuk kan dragen.','Ademend sportshirt','Nette blouse','Winterjas','Dikke hoodie'],
+ ['Vrouw','Donkere broek en laarzen','Ik heb buiten een nette afspraak. Ik zoek een jas die warm genoeg is om stil te staan.','Warme wollen jas','Linnen top','Dunne regenponcho','Katoenen T-shirt'],
+ ['Man','Chino en nette schoenen','Ik heb een sollicitatie. Ik zoek een overhemd zonder print dat bij mijn chino past.','Effen overhemd','Voetbalshirt','Hawaii-shirt','Geruit flanellen overhemd'],
+ ['Vrouw','Jeans en sneakers','Ik ga de hele dag winkelen. Ik wil een zachte extra laag die ik makkelijk uitdoe.','Zacht vest','Gala-jurk','Hoge hakken','Leren bikerjack'],
+ ['Man','Groene trui en donkerblauwe broek','Ik wandel een uur in de regen. Een winddicht jasje is niet genoeg, ik wil droog blijven.','Waterdichte jas','Linnen overshirt','Tweed jasje','Sportwindjack'],
+ ['Vrouw','Gestreept shirt en lichte jeans','Ik heb een formeel gesprek. Ik zoek een nette extra laag die ik binnen kan dragen.','Nette blazer','Regenjas','Sporthoodie','Gebreid vest'],
+ ['Man','Zwart T-shirt en chino','Ik wacht buiten in de vrieskou. Ik wil een warme jas over mijn T-shirt kunnen dragen.','Dikke wollen jas','Dun T-shirt','Canvas gilet','Voetbalshirt'],
+ ['Vrouw','Crèmekleurig shirt en donkere broek','Ik ga joggen. Ik zoek een lichte buitenlaag waarin ik genoeg bewegingsruimte heb.','Ademend sportjack','Lange nette jas','Dikke wollen trui','Regenponcho']
 ];
 const deliveryMap=['#########','#R..#B.Y#','###.#.#.#','#...#...#','#.###.#.#','#S....#.#','#.#.#.#.#','#G..#P..#','#########'];
 const addressSides={R:[0,-1],B:[-1,0],Y:[-1,0],G:[0,-1],P:[1,0]};
@@ -656,8 +661,9 @@ const gameLevels={
 let job=null, finishedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
-const finishedGames=new Set(['drive','deliver','warehouse','orders','serve','clean','shelves','clothes','cash','coffee','bike','press','terrace','pizza','bread','flowers','gifts','keys','reservations','salon','display','stockcheck','opening','buying','gym','roster','returns','closing']);
-const recordKey='ondernemersgame-best-times';
+const finishedGames=new Set();
+const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
+const recordKey='ondernemersgame-best-times-long-rounds-v1';
 const playerKey='ondernemersgame-player';
 let playerChoice=null,selectingPlayer=false;
 try{
@@ -699,7 +705,7 @@ function resultMarkup(inRide=false){
  const time=ms=>timeFormat.format(ms/1000)+' s';
  return '<div class="clock-dock result-dock '+(r.improved?'record':'')+'" role="status"><span class="result-message"><strong>'+(r.improved?'Nieuw tijdrecord!':'Klus geklaard')+'</strong><small>Beste tijd '+time(r.best)+'</small></span><strong class="clock-number">'+time(r.elapsed)+'</strong>'+(inRide?'<span class="ride-retry"></span>':'')+'</div>';
 }
-const timeLimits={drive:25,orders:15,serve:20,clean:10,shelves:30,clothes:20,...extraGames.limits};
+const timeLimits={...extraGames.limits,drive:110,orders:50,serve:90,clean:95,shelves:105,clothes:45,cash:110,coffee:110,bike:105,press:110,terrace:95,pizza:115,bread:110,flowers:110,gifts:110,keys:115,reservations:110,salon:115,display:105,stockcheck:110,opening:100,buying:105,gym:105,roster:115,returns:110,closing:105};
 const timeLeft=()=>Math.max(0,(job.deadline-Date.now())/1000);
 function clockMarkup(inRide=false){
  const fraction=timeLeft(),left=Math.ceil(fraction);
@@ -707,7 +713,7 @@ function clockMarkup(inRide=false){
 }
 function resetTimer(){
  const level=job.career?.level??1;
- job.limit=timeLimits[job.id]?Math.round(timeLimits[job.id]*[1.25,1,.85][level]):0;
+ job.limit=timeLimits[job.id]?Math.min(120,Math.round(timeLimits[job.id]*[1.12,1,.9][level])):0;
  job.deadline=job.limit?Date.now()+job.limit*1000:null;
 }
 function jobExpired(){
@@ -748,7 +754,7 @@ function makeBoard(lines){
 function deliveryBudget(route){
  const goal=(1<<route.targets.length)-1,seen=new Set(),queue=[[route.start,0,0]];
  for(let cursor=0;cursor<queue.length;cursor++){
-  const [pos,mask,steps]=queue[cursor],state=pos*8+mask;
+  const [pos,mask,steps]=queue[cursor],state=pos*(goal+1)+mask;
   if(seen.has(state))continue;
   seen.add(state);
   if(mask===goal)return steps;
@@ -776,18 +782,18 @@ const jobInstructions={
  drive:['Houd Gas ingedrukt en stuur met de pijlen langs auto’s en fietsers.','Bereik de kiosk binnen de tijd.','Je botst of de tijd loopt af.'],
  deliver:['Rijd met de pijlen naar de weg naast ieder huis met de kleur van een pakket.','Bezorg alle pakketten binnen het stappenbudget.','Je stappen zijn op terwijl er nog pakketten over zijn.'],
  warehouse:['Loop met de pijlen en duw de kratten. Gebruik Zet terug als je vastzit.','Zet alle kratten op de gemarkeerde plekken.','Als een krat vastzit, gebruik je Zet terug of herstart je. Er is geen tijdslimiet.'],
- orders:['Tik op de producten die de klant vraagt. Op de toonbank kun je een keuze verwijderen. Bevestig daarna.','Verwerk drie juiste bestellingen. Een juiste bestelling levert vijf seconden extra op.','Je bevestigt een foute bestelling of de tijd loopt af.'],
+ orders:['Tik op de producten die de klant vraagt. Op de toonbank kun je een keuze verwijderen. Bevestig daarna.','Verwerk zeven juiste bestellingen. Let op de aantallen. Een juiste bestelling levert vijf seconden extra op.','Je bevestigt een foute bestelling of de tijd loopt af.'],
  serve:['Kies onderin een gerecht en tik op de tafel die het besteld heeft.','Serveer alle vier tafels op tijd.','De tijd loopt af. Een verkeerd gerecht kost looptijd en telt niet mee.'],
  clean:['Tik of sleep over de vloer. De medewerker loopt om tafels heen. Sommige vlekken vragen twee dweilbeurten.','Dweil alle vlekken weg binnen de tijd.','De tijd loopt af terwijl er nog vlekken zijn.'],
  shelves:['Sleep de producten uit de doos naar het juiste schap. Een fout geplaatst product gaat terug.','Zet de hele voorraad op de juiste plek binnen de tijd.','De tijd loopt af terwijl er nog producten in de doos zitten.'],
- clothes:['Lees de wens van de klant en tik op de passende kleding.','Help drie klanten goed. Goed advies geeft vijf seconden extra.','Je kiest een verkeerde outfit of de tijd loopt af.'],
- cash:['Tik op munten en biljetten. Geef precies het verschil tussen het te betalen en ontvangen bedrag terug.','Geef alle drie klanten het juiste wisselgeld.','De tijd loopt af. Je kunt een verkeerd bedrag herstellen.'],
- coffee:['Kies het kopje uit het recept. Elke tik schenkt 15 ml. Je mag 5 ml afwijken.','Serveer beide koffies met het juiste kopje en de juiste hoeveelheden.','De tijd loopt af. Kies het kopje opnieuw om het te legen.'],
- bike:['Draai het wiel door het water. Kies een kleine plakker bij twee bellen en een grote bij drie.','Plak alle drie de lekken op tijd.','De tijd loopt af. Een verkeerde plakker bij een lek kost twee seconden.'],
- press:['Vergelijk de puzzel met het voorbeeld. Tik op twee stukken om ze om te wisselen.','Leg alle negen stukken goed en druk de poster.','De tijd loopt af voordat je de juiste poster drukt.'],
+ clothes:['Lees de wens van de klant en tik op de passende kleding.','Help zeven klanten goed. Goed advies geeft vijf seconden extra.','Je kiest een verkeerde outfit of de tijd loopt af.'],
+ cash:['Tik op munten en biljetten. Geef precies het verschil tussen het te betalen en ontvangen bedrag terug.','Geef zes klanten het juiste wisselgeld.','De tijd loopt af. Je kunt een verkeerd bedrag herstellen.'],
+ coffee:['Kies het kopje uit het recept. Elke tik schenkt 15 ml. Je mag 5 ml afwijken.','Serveer vijf koffies met het juiste kopje en de juiste hoeveelheden.','De tijd loopt af. Kies het kopje opnieuw om het te legen.'],
+ bike:['Draai het wiel door het water. Kies een kleine plakker bij twee bellen en een grote bij drie.','Plak alle lekken en draai de band daarna helemaal door het water.','De tijd loopt af. Een verkeerde plakker bij een lek kost twee seconden.'],
+ press:['Vergelijk de puzzel met het voorbeeld. Tik op twee stukken om ze om te wisselen.','Leg per poster alle negen stukken goed en druk de poster.','De tijd loopt af voordat je de juiste poster drukt.'],
  terrace:['Trek de luifel in, klap de parasols dicht en tik op een kussen en daarna op de kist.','Ruim alles op vóór de bui.','De tijd loopt af voordat het terras is opgeruimd.'],
  pizza:['Verdeel eerst saus en dan kaas over alle vier delen. Tik daarna op de gevraagde toppings.','Beleg de pizza volgens de bestelling en tik op Bak pizza.','De tijd loopt af. Je kunt de toppings opnieuw kiezen.'],
- bread:['Houd zes ovens in de gaten. Tik zodra de wijzer van een oven in het gouden vak komt.','Haal alle zes broden op tijd uit de oven.','Je haalt aangebrand brood uit de oven of de rondeklok loopt af.'],
+ bread:['Houd zes ovens in de gaten. Tik zodra de wijzer van een oven in het gouden vak komt.','Haal per ronde alle zes broden op tijd uit de oven.','Je haalt aangebrand brood uit de oven of de rondeklok loopt af.'],
  flowers:['Onthoud het voorbeeldboeket. Het verdwijnt na vier seconden. Kies daarna de juiste bloemen.','Kies de juiste soorten en aantallen en tik op Bind boeket.','De tijd loopt af voordat je het juiste boeket bindt.'],
  gifts:['Kies een doos die bij het cadeau past. Onthoud de vouwvolgorde: die verdwijnt na de eerste goede vouw.','Vouw alle vier kanten in de juiste volgorde en plak de doos dicht.','De tijd loopt af voordat het cadeau is ingepakt.'],
  keys:['Vergelijk de kopie met het voorbeeld. Kies een inkeping en vijl die op hoogte.','Maak een passend profiel en controleer de kopie.','De tijd loopt af. Met een blanco sleutel kun je te diepe inkepingen herstellen.'],
@@ -795,11 +801,11 @@ const jobInstructions={
  salon:['Kies een behandeling en plan die bij Alex of Bo. Laat de kleur bij Noor 30 minuten inwerken vóór het uitspoelen.','Plan alle behandelingen zonder overlap.','De tijd loopt af voordat alle behandelingen zijn ingepland.'],
  display:['Onthoud de etalage vier seconden. Sleep daarna de producten naar de juiste vakken.','Zet alle zes producten goed terug en controleer de etalage.','De tijd loopt af voordat de etalage klopt.'],
  stockcheck:['Vergelijk de datums met de kalender. Haal verlopen artikelen weg en tik de rest van oud naar nieuw aan.','Verwijder de verlopen voorraad en zet de houdbare producten op volgorde.','De tijd loopt af voordat de voorraad goed staat.'],
- opening:['Volg de openingslijst en tik op de voorwerpen in de winkel. Begin met het licht.','Voer alle stappen op tijd in de juiste volgorde uit.','De tijd loopt af voordat de winkel klaar is.'],
+ opening:['Begin met het licht. Werk daarna de checklist af. Het stoepbord kan pas naar buiten als het rolluik open is.','Voer alle benodigde stappen op tijd uit.','De tijd loopt af voordat de winkel klaar is.'],
  buying:['Vergelijk aantallen, prijzen en levertijden. Selecteer de aanbiedingen die je wilt bestellen.','Koop genoeg van beide producten binnen je budget, met levering binnen één dag.','De tijd loopt af voordat je de bestelling plaatst.'],
- gym:['Lees de wens en het budget van de klant en tik op een abonnement.','Kies voor alle drie klanten het passende abonnement.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
- roster:['Sleep een medewerker naar een dienst waarvoor die beschikbaar is. Je kunt ook eerst de medewerker en daarna de dienst aantikken.','Plan genoeg medewerkers in voor ochtend en middag.','De tijd loopt af voordat beide diensten bezet zijn.'],
- returns:['Lees per klant de bongegevens en de retourregels. Tik op de passende oplossing.','Handel alle drie retouren correct af.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
+ gym:['Lees de wens en het budget van de klant en tik op een abonnement.','Kies voor alle zeven klanten het passende abonnement.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
+ roster:['Sleep een medewerker naar een dienst waarvoor die beschikbaar is. Je kunt ook eerst de medewerker en daarna de dienst aantikken.','Plan genoeg medewerkers in voor ochtend, middag en sluiting.','De tijd loopt af voordat beide diensten bezet zijn.'],
+ returns:['Lees per klant de bongegevens en de retourregels. Tik op de passende oplossing.','Handel alle zeven retouren correct af.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
  closing:['Sleep een munt of biljet naar het vak met dezelfde waarde. Aantikken kan ook. De kassa telt zelf op en toont het verschil.','Sorteer al het geld en tik op Sluit de kassa.','De tijd loopt af voordat je de kassa afsluit.']
 };
 function showJobIntro(id,offer=null){
@@ -810,13 +816,14 @@ function showJobIntro(id,offer=null){
  }
  introOffer=offer;
  const [how,win,lose]=instructions;
+ const stages=roundStages[id]||1;
  const level=offer!==null&&!career.state.business?career.offers()[offer].level:null;
  const chances=level===null?null:campaign.bonusChances[level];
  const record=Number.isFinite(bestTimes[id])?timeFormat.format(bestTimes[id]/1000)+' s':'Nog geen tijdrecord';
  app.insertAdjacentHTML('beforeend','<dialog class="job-intro" aria-labelledby="job-intro-title"><h2 id="job-intro-title">'+game[1]+'</h2>'+
   (chances?'<p>'+campaign.difficulty[level]+' · '+campaign.money(campaign.pay[level][0])+' basisloon · '+campaign.money(campaign.pay[level][1])+' bij verlies</p>'+
   '<p>Bij succes: '+chances[0]+'% kans op 2× loon en '+chances[1]+'% op 3× loon.</p>':'')+
-  '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+(stages>1?' Speel alle '+stages+' delen.':'')+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
   '<p class="intro-record"><strong>Beste tijd</strong><span>'+record+'</span></p><div class="job-actions">'+jobBtn('cancel-intro','Terug')+jobBtn('start-intro:'+id,'Start','primary')+'</div></dialog>');
  const dialog=app.querySelector('.job-intro');
  dialog.addEventListener('cancel',event=>{event.preventDefault();closeJobIntro();});
@@ -851,11 +858,14 @@ async function requestJob(id,button){
  beginJob(id,assignment);
 }
 function beginJob(id,assignment=null){
- const levels=gameLevels[id];
- const variant=Math.floor(Math.random()*(levels?.length??10)),level=levels?.[variant];
- job={id,variant,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
+ const variant=Math.floor(Math.random()*(gameLevels[id]?.length??10));
+ job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
  resetTimer();
  if(job.deadline)animateClock(job);
+ setupStage();
+}
+function setupStage(){
+ const {id,variant,stage}=job, levels=gameLevels[id], level=levels?.[variant];
  if(id in extraGames.limits)extraGames.start(job);
  if(id==='flowers'||id==='display'){
   const active=job;
@@ -874,25 +884,29 @@ function beginJob(id,assignment=null){
    job.closedStreet=level.closed;
   }
   job.addresses=deliveryAddresses(job);
-  job.targets=[...level.targets];
-  job.done=new Set();job.pos=job.start;job.budget=deliveryBudget(job)+[7,4,2][job.career?.level??1];job.heading=0;
+  job.targets=[...level.targets,...Object.keys(colors).filter(color=>!level.targets.includes(color)).slice(stage,stage+1)];
+  job.done=new Set();job.deliveryMotion=null;job.pos=job.start;job.budget=deliveryBudget(job)+[7,4,2][job.career?.level??1];job.heading=0;
  }
  if(id==='warehouse'){
   Object.assign(job,makeBoard(level));
   job.crates=new Set(job.board.map((item,index)=>item==='o'?index:-1).filter(i=>i>=0));
-  job.pos=job.start;job.history=[];
+  job.pos=job.start;job.history=[];job.motion=null;job.walking=false;
  }
  if(id==='orders'){
-  job.rounds=level.map(order=>order.map(product=>products[product]));
+  job.rounds=[...level,...levels[(variant+3)%10],levels[(variant+6)%10][0]]
+   .map((order,i)=>i<3?order:i===6?[...order,order[0],(order[0]+1)%products.length]:[...order,i%products.length]);
   job.selected=[];
  }
  if(id==='serve'){
-  job.tables=level.map(dish=>dishes[dish]);job.tray=dishes;
+  job.tables=level.map((dish,i)=>dishes[stage&&i===1?level[0]:dish]);job.tray=dishes;
   job.done=new Set();job.selected=null;job.workerXY=[50,34];job.walking=false;
+  job.servePriority=stage?(variant%job.tables.length):null;
  }
  if(id==='clean'){
   job.cleanObstacles=new Set(level.tables);
-  job.dirt=new Map(level.stains.map((cell,i)=>[cell,i%3===0?2:1]));
+  job.cleanTile=Array.from({length:25},(_,i)=>(i+12)%25).find(i=>!job.cleanObstacles.has(i));
+  job.cleanMoving=false;
+  job.dirt=new Map(level.stains.map((cell,i)=>[cell,i%(stage?2:3)===0?2:1]));
  }
  if(id==='shelves'){
   job.groups=stockGroups.map(group=>group.name);
@@ -903,15 +917,43 @@ function beginJob(id,assignment=null){
   job.done=new Set();job.selected=null;
  }
  if(id==='clothes'){
-  job.rounds=level.map(customer=>clothing[customer]);job.options=clothingOptions(job.rounds[0]);job.fitting=null;
+  job.rounds=[...new Set([...level,...levels[(variant+2)%10],...levels[(variant+5)%10],...clothing.keys()])].slice(0,7).map(customer=>clothing[customer]);job.options=clothingOptions(job.rounds[0]);job.fitting=null;
  }
  if(id==='drive'){
-  job.obstacles=shipObstacles.map((obstacle,i)=>({...obstacle,x:obstacle.x*level.side,z:level.distances[i]}));
+  job.obstacles=Array.from({length:7},(_,segment)=>shipObstacles.map((obstacle,i)=>({
+   ...obstacle,x:obstacle.x*level.side*(segment%2?-1:1),z:segment*835+level.distances[i],speed:i%3
+  })).flat());
   view='ride';drive={z:0,x:0,speed:0,last:0,held:{}};show();
  } else renderJobs();
 }
 function finishJob(won,note){
  if(job.ended)return;
+ if(won&&job.id==='pizza'){
+  job.ovenFinish=Date.now()+10000;
+  if(job.stage+1===roundStages.pizza){
+   const active=job;
+   job.work.baking=true;
+   job.feedback='De laatste pizza staat in de oven.';
+   renderJobs();
+   setTimeout(()=>{
+    if(job!==active||active.ended)return;
+    if(!jobExpired())completeJob(true,'Alle pizza’s zijn gebakken.');
+   },10000);
+   return;
+  }
+ }
+ if(won&&job.stage+1<(roundStages[job.id]||1)){
+  job.stage++;
+  job.variant=(job.baseVariant+job.stage*3)%10;
+  job.n=0;
+  job.walking=false;
+  job.feedback='Volgend deel · '+note;
+  setupStage();
+  return;
+ }
+ completeJob(won,note);
+}
+function completeJob(won,note){
  const active=job;
  cancelAnimationFrame(frame);drive=null;
  shelfDrag?.ghost?.remove();shelfDrag=null;scrubPointer=null;scrubTile=null;
@@ -985,8 +1027,8 @@ function renderJobs(){
   }
   const cards=games.filter(([id])=>finishedGames.has(id)===finishedFolderOpen).map(([id,title])=>
    jobBtn('open:'+id,'<span class="job-thumb '+id+'" aria-hidden="true"></span><strong>'+title+'</strong>','job-card')).join('');
-  const folder=finishedFolderOpen?jobBtn('finished-folder','← Alle mappen'):jobBtn('finished-folder','Technisch klaar · '+finishedGames.size+' spellen','primary');
-  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(finishedFolderOpen?'Technisch klaar':'Minigames in ontwikkeling')+'</h1>'+jobBtn('campaign-home','← Terug naar de stad')+folder+jobBtn('open-letter-preview','Bekijk de erfenisbrief')+'<div class="job-list">'+cards+'</div></section>';
+  const folder=finishedFolderOpen?jobBtn('finished-folder','← Alle mappen'):finishedGames.size?jobBtn('finished-folder','Technisch klaar · '+finishedGames.size+' spellen','primary'):'';
+  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(finishedFolderOpen?'Technisch klaar':'Testmodus')+'</h1>'+jobBtn('campaign-home','← Terug naar de stad')+folder+jobBtn('open-letter-preview','Bekijk de erfenisbrief')+'<div class="job-list">'+cards+'</div></section>';
   return;
  }
  const info=games.find(game=>game[0]===job.id);
@@ -1000,7 +1042,7 @@ function renderJobs(){
  const content=lost
   ? '<div class="outcome">'+(job.fitting?fittingScene(job.fitting.row,job.fitting.choice,job.fitting.mood):'')+'<h2>Poging voorbij</h2><p>'+job.feedback+'</p><div class="job-actions">'+(job.career?jobBtn('menu','Verder','primary'):jobBtn('retry','Opnieuw spelen','primary')+jobBtn('menu','Alle spellen'))+'</div></div>'
   : won?'<div class="final-play" inert>'+gameContent()+'</div>':gameContent();
- app.innerHTML='<header class="job-header">'+jobBtn('menu',job.career?(job.ended?'Verder':'Stop klus'):'Alle spellen')+badge+(job.career?'':jobBtn('retry','Herstart'))+'</header><section data-round="'+job.startedAt+'" class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+' <small class="level-chip">Level '+(job.variant+1)+'</small></h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
+ app.innerHTML='<header class="job-header">'+jobBtn('menu',job.career?(job.ended?'Verder':'Stop klus'):'Alle spellen')+badge+(job.career?'':jobBtn('retry','Herstart'))+'</header><section data-round="'+job.startedAt+'" class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+' <small class="level-chip">Level '+(job.baseVariant+1)+((roundStages[job.id]||1)>1?' · Deel '+(job.stage+1)+'/'+roundStages[job.id]:'')+'</small></h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
  if(won||(!lost&&planningGames.has(job.id))){const sheet=app.querySelector('.job-sheet');if(sheet)sheet.scrollTop=scroll;}
 }
 function warehouseActor(motion){
@@ -1070,15 +1112,15 @@ function gameContent(){
  if(job.work)return extraGames.render(job);
  switch(job.id){
   case 'deliver':case 'warehouse':return gridGame();
-  case 'orders':return '<p>Klant '+(job.n+1)+' van 3</p><div class="visual-scene scene-orders shelf-scene player-'+job.player+'"><div class="food-shelf" aria-label="Producten in het rek achter de medewerker">'+products.map((name,i)=>counterProduct(name,i)).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(name=>'<span role="img" aria-label="'+name+'">'+foodArt(name)+'</span>').join('')+'</div><div class="counter-selection" aria-label="Gekozen producten op de toonbank">'+job.selected.map(i=>imageButton('remove-order:'+i,'Haal '+products[i]+' weg',foodArt(products[i]))).join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
-  case 'serve':return '<p>Kies een gerecht en breng het naar de tafel.</p><div class="visual-scene scene-serve cafe-scene seated-cafe">'+job.tables.map((dish,i)=>{const [x,y]=tablesXY[i];const pos='left:'+x+'%;top:'+y+'%';const served=job.done.has(dish);return '<span class="guest-reaction '+(served?'is-smiling':'')+'" role="img" aria-label="'+(served?'Blije gast':'Gast aan tafel')+'" style="clip-path:inset('+(y-22)+'% '+(100-x-8)+'% '+(100-y+8)+'% '+(x-8)+'%)"></span><button class="table-pin" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+(served?', geholpen':'')+'" '+(served?'disabled':'')+'>'+foodArt(dish)+'</button>';}).join('')+'<span class="worker cafe-walker" aria-hidden="true" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"><span class="walker-art"></span><img class="carry-dish" alt="" draggable="false"></span></div><div class="tray full-menu" aria-label="Gerechten in de keuken">'+job.tray.map((item,i)=>imageButton('tray:'+i,item,foodArt(item),job.selected===i)).join('')+'</div>';
+  case 'orders':return '<p>Klant '+(job.n+1)+' van '+job.rounds.length+'</p><div class="visual-scene scene-orders shelf-scene player-'+job.player+'"><div class="food-shelf" aria-label="Producten in het rek achter de medewerker">'+products.map((name,i)=>counterProduct(name,i)).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(index=>products[index]).map(name=>'<span role="img" aria-label="'+name+'">'+foodArt(name)+'</span>').join('')+'</div><div class="counter-selection" aria-label="Gekozen producten op de toonbank">'+job.selected.map((i,position)=>imageButton('remove-order:'+position,'Haal '+products[i]+' weg',foodArt(products[i]))).join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
+  case 'serve':return '<p>Kies een gerecht en breng het naar de tafel.'+(job.servePriority!==null?' De omrande tafel wacht het langst.':'')+'</p><div class="visual-scene scene-serve cafe-scene seated-cafe">'+job.tables.map((dish,i)=>{const [x,y]=tablesXY[i];const pos='left:'+x+'%;top:'+y+'%';const served=job.done.has(i);return '<span class="guest-reaction '+(served?'is-smiling':'')+'" role="img" aria-label="'+(served?'Blije gast':'Gast aan tafel')+'" style="clip-path:inset('+(y-22)+'% '+(100-x-8)+'% '+(100-y+8)+'% '+(x-8)+'%)"></span><button class="table-pin'+(job.servePriority===i?' priority-table':'')+'" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+(served?', geholpen':'')+'" '+(served?'disabled':'')+'>'+foodArt(dish)+'</button>';}).join('')+'<span class="worker cafe-walker" aria-hidden="true" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"><span class="walker-art"></span><img class="carry-dish" alt="" draggable="false"></span></div><div class="tray full-menu" aria-label="Gerechten in de keuken">'+job.tray.map((item,i)=>imageButton('tray:'+i,item,foodArt(item),job.selected===i)).join('')+'</div>';
   case 'clean':return '<p>Beweeg de medewerker over de vloer en dweil alle vlekken.</p><strong id="dirt-count">'+job.dirt.size+' vlekken over</strong><div class="visual-scene scene-clean world-clean"><div class="clean-play"><div class="worker mop-actor" style="--worker-x:'+(10+((job.cleanTile??12)%5)*20)+'%;--worker-y:'+(10+Math.floor((job.cleanTile??12)/5)*20)+'%" aria-hidden="true"><img src="./mop-'+job.player+'.webp" alt="" draggable="false"></div><div class="board floor clean-board" style="--cols:5">'+Array.from({length:25},(_,i)=>job.cleanObstacles.has(i)?'<span class="tile furniture-tile"><img src="./clean-table.webp" alt="Tafel met stoelen" draggable="false"></span>':'<button data-clean="'+i+'" class="tile floor-tile" aria-label="'+(job.dirt.has(i)?'Vlek':'Schone tegel')+'">'+(job.dirt.has(i)?'<span class="stain '+(job.dirt.get(i)===1?'light':'')+'"></span>':'')+'</button>').join('')+'</div></div></div>';
   case 'shelves':return '<div class="store-heading">'+playerBadge(false,'store-player')+'<p>Sleep de producten naar het juiste schap.</p></div><div class="stock-box" aria-label="Doos met producten"><div class="stock-interior">'+job.items.map(([label],i)=>job.done.has(i)?'<span class="vacated-slot" aria-hidden="true"></span>':imageButton('product:'+i,label,foodArt(label,true))).join('')+'</div></div><div class="shop-shelf staged-shop staged-stock six-stock" aria-label="Winkelschappen">'+job.groups.map((group,i)=>{const count=[...job.done].filter(item=>job.items[item][1]===i).length;return '<div data-shelf="'+i+'" class="drop-zone" aria-label="'+group+' · '+count+' geplaatst" style="--shelf:'+(i%3)*50+'%;--shelf-row:'+Math.floor(i/3)*100+'%"><div class="shelf-goods">'+stockContents(i)+'</div><span class="stock-label">'+group+'</span></div>';}).join('')+'</div>';
   case 'clothes':{
    const row=job.rounds[job.n];
-   if(job.fitting)return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,job.fitting.choice,'happy')+(job.won?'':jobBtn('next-customer','Volgende klant','primary'));
+   if(job.fitting)return '<p>Klant '+(job.n+1)+' van '+job.rounds.length+'</p>'+fittingScene(row,job.fitting.choice,'happy')+(job.won?'':jobBtn('next-customer','Volgende klant','primary'));
    const customer=clothing.indexOf(row),extra=customer>=6;
-   return '<p>Klant '+(job.n+1)+' van 3</p>'+fittingScene(row,null,'neutral')+'<div class="choices clothes-rack '+(extra?'extra-options':'')+'" style="--choices:'+job.options.length+'">'+job.options.map(i=>jobBtn('advice:'+i,'<span class="garment-preview'+(!extra&&i===6?' added-garment':'')+'" aria-hidden="true" style="--garment:'+(i-3)*(extra||i===6?100/3:50)+'%;--customer:'+(extra?(customer-6)*100/3:customer*20)+'%"></span><span class="garment-label">'+row[i]+'</span>','product-card')).join('')+'</div>';
+   return '<p>Klant '+(job.n+1)+' van '+job.rounds.length+'</p>'+fittingScene(row,null,'neutral')+'<div class="choices clothes-rack '+(extra?'extra-options':'')+'" style="--choices:'+job.options.length+'">'+job.options.map(i=>jobBtn('advice:'+i,'<span class="garment-preview'+(!extra&&i===6?' added-garment':'')+'" aria-hidden="true" style="--garment:'+(i-3)*(extra||i===6?100/3:50)+'%;--customer:'+(extra?(customer-6)*100/3:customer*20)+'%"></span><span class="garment-label">'+row[i]+'</span>','product-card')).join('')+'</div>';
   }
  }
 }
@@ -1137,9 +1179,10 @@ function scrub(i){
  if(active.cleanMoving)return;
  function advance(){
   if(job!==active||active.ended||jobExpired())return;
-  const goal=active.cleanGoal,current=active.cleanTile??12;
+  const stage=active.stage,goal=active.cleanGoal,current=active.cleanTile??12;
   const next=cleanRoute(current,goal)[0]??current;
   mopTile(next);
+  if(active.stage!==stage||active.ended)return;
   active.cleanMoving=next!==goal;
   if(active.cleanMoving)setTimeout(advance,76);
  }
@@ -1177,7 +1220,7 @@ function spreadPizza(tile){
 }
 app.addEventListener('pointerdown',event=>{
  const tile=event.target.closest('[data-spread]');
- if(!tile||tile.disabled||job?.id!=='pizza'||pizzaGesture||job.ended||jobExpired())return;
+ if(!tile||tile.disabled||job?.id!=='pizza'||job.work.baking||pizzaGesture||job.ended||jobExpired())return;
  event.preventDefault();
  tile.closest('.pizza-dough').setPointerCapture(event.pointerId);
  pizzaGesture={pointer:event.pointerId,job,layer:job.work.sauce.size<4?'sauce':'cheese'};
@@ -1228,6 +1271,7 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])window.add
  if(!slot||job!==drag.job||job.ended||jobExpired())return;
  extraGames.action(job,drag.config[2],drag.index);
  const result=extraGames.action(job,drag.config[3],Number(slot.dataset.job.split(':').at(-1)));
+ if(result.done||result.lost)return finishJob(Boolean(result.done),result.note);
  job.feedback=result.note||'';
  job.work.selected=null;
  renderJobs();
@@ -1295,7 +1339,7 @@ app.addEventListener('click',event=>{
   return renderJobs();
  }
  if(type==='retry'&&job)return showJobIntro(job.id);
- if(!job||job.ended||job.walking||jobExpired())return;
+ if(!job||job.ended||job.walking||job.work?.baking||jobExpired())return;
  job.feedback='';
  if(type==='work'&&job.work){
   const [,command,value]=action.split(':');
@@ -1312,24 +1356,24 @@ app.addEventListener('click',event=>{
    if(Math.abs(dr)+Math.abs(dc)===1)return move(dr,dc);return;
   }
   case 'undo':Object.assign(job,job.history.pop());job.motion=null;break;
-  case 'order':if(!job.selected.includes(i))job.selected.push(i);break;
-  case 'remove-order':job.selected=job.selected.filter(index=>index!==i);break;
+  case 'order':if(job.selected.length<6)job.selected.push(i);break;
+  case 'remove-order':job.selected.splice(i,1);break;
   case 'confirm':
-   if(job.selected.length!==3||!job.selected.every(index=>job.rounds[job.n].includes(products[index])))return finishJob(false,'De bestelling klopt niet. De dienst is voorbij.');
+   if([...job.selected].sort().join()!==[...job.rounds[job.n]].sort().join())return finishJob(false,'De bestelling klopt niet. De dienst is voorbij.');
    job.deadline+=5000;
-   if(job.n===2)return finishJob(true,'Alle drie de bestellingen kloppen.');
+   if(job.n===job.rounds.length-1)return finishJob(true,'Alle bestellingen kloppen.');
    job.selected=[];job.n++;job.feedback='Bestelling klopt. +5 s';break;
   case 'tray':job.selected=i;break;
   case 'product':return;
   case 'table':
    if(job.selected===null){job.feedback='Kies eerst een gerecht.';break;}
-   if(!job.done.has(job.tables[i]))return animateServer(i,job.tray[job.selected]);
+   if(!job.done.has(i))return animateServer(i,job.tray[job.selected]);
    return;
   case 'advice':
    job.fitting={row:job.rounds[job.n],choice:i,mood:i===3?'happy':'angry'};
    if(i!==3)return finishJob(false,'Dit kledingstuk past niet bij de vraag van de klant.');
    job.deadline+=5000;
-   if(job.n===2)return finishJob(true,'Alle drie de klanten hebben passend advies.');job.feedback='Goed advies. +5 s';break;
+   if(job.n===job.rounds.length-1)return finishJob(true,'Alle klanten hebben passend advies.');job.feedback='Goed advies. +5 s';break;
   case 'next-customer':
    if(!job.fitting)return;
    job.n++;job.fitting=null;job.options=clothingOptions(job.rounds[job.n]);break;

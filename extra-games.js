@@ -32,7 +32,7 @@ const extraGames = (() => {
  const staffVariants={cash:'man',pizza:'man',flowers:'man',gifts:'vrouw'};
  const sceneArt = (id,player) => planningGames.has(id)?'./'+planningGames.games[id][2]:'./work-'+(id==='keys'?'bike':id)+
   (staffVariants[id]&&staffVariants[id]===player?'-'+player:id==='terrace'?'-floor':'')+'.webp';
- const printArt = job => './'+posterArt[job.variant%posterArt.length];
+ const printArt = job => './'+posterArt[(job.baseVariant+(job.stage||0))%posterArt.length];
  const floorSpots = [[18,32],[50,32],[82,32],[18,52],[50,52],[82,52],[18,72],[50,72],[82,72]];
  const storeSpot = [82,87];
 
@@ -47,12 +47,12 @@ const extraGames = (() => {
   if(planningGames.has(job.id))return planningGames.start(job);
   if(trials[job.id])return prototypes.start(job);
   switch(job.id){
-   case 'cash': job.work={sales:sales[job.variant],coins:[]}; break;
-   case 'coffee': job.work={orders:coffeeOrders[job.variant],cup:-1,espresso:0,milk:0}; break;
-   case 'bike': job.work={holes:new Map(punctures[job.variant].map((sector,i)=>[sector,(i+job.variant)%2?'large':'small'])),rotation:0}; break;
+   case 'cash': job.work={sales:[...sales[job.variant],...sales[(job.variant+3)%10]],coins:[]}; break;
+   case 'coffee': job.work={orders:[...coffeeOrders[job.variant],...coffeeOrders[(job.variant+5)%10],coffeeOrders[(job.variant+7)%10][0]],active:0,served:new Set(),cups:Array.from({length:5},()=>({cup:-1,espresso:0,milk:0}))}; break;
+   case 'bike': job.work={holes:new Map([...new Set([...punctures[job.variant],...punctures[(job.variant+2)%10].slice(0,job.stage?3:1)])].map((sector,i)=>[sector,(i+job.variant)%2?'large':'small'])),rotation:0,checked:new Set()}; break;
    case 'press': job.work={pieces:[...printOrders[job.variant%printOrders.length]],selected:null}; break;
    case 'terrace':{
-    const tiles=patios[job.variant];
+    const tiles=[...new Set([...patios[job.variant],...patios[(job.variant+3)%10].slice(0,job.stage?4:2)])];
     job.work={items:new Map(tiles.map((slot,i)=>[slot,i%2?'cushion':'parasol'])),awningRetracted:false,carried:null,position:[50,91],from:[50,91]};
     break;
    }
@@ -66,25 +66,30 @@ const extraGames = (() => {
    case 'cash':{
     const [total,paid]=w.sales[Math.min(job.n,w.sales.length-1)];
     const tray=w.coins.reduce((sum,c)=>sum+c,0);
-    const drawer=change.map(c=>iconButton('money:'+c,'<span class="currency '+(c>=500?'note':'coin')+' cash-'+c+'">'+(c>=100?c/100+' €':c+' ct')+'</span>','Leg '+price(c)+' neer','money-piece')).join('');
+    const used=f=>w.coins.filter(c=>c===f).length;
+    const drawer=change.map(c=>iconButton('money:'+c,'<span class="currency '+(c>=500?'note':'coin')+' cash-'+c+'">'+(c>=100?c/100+' €':c+' ct')+'</span>','Leg '+price(c)+' neer','money-piece',job.n>=3&&c===200&&used(c)>=1?'disabled':'')).join('');
     return '<p>Klant '+Math.min(job.n+1,w.sales.length)+' van '+w.sales.length+' · Leg het wisselgeld klaar.</p>'+
      scene('cash','<div class="work-ticket"><span>Te betalen <b>'+price(total)+'</b></span><span>Ontvangen <b>'+price(paid)+'</b></span></div>',job.player)+
-     '<div class="cash-drawer" aria-label="Kassalade">'+drawer+'</div><div class="work-bar"><strong>Op de toonbank '+price(tray)+'</strong>'+iconButton('cash-undo','↶','Laatste munt of biljet terug','work-secondary',w.coins.length?'':'disabled')+iconButton('cash-ok','Geef terug','Geef wisselgeld terug','primary')+'</div>';
+     '<div class="cash-drawer" aria-label="Kassalade">'+drawer+'</div><div class="work-bar"><strong>Op de toonbank '+price(tray)+' · Nog '+price(paid-total-tray)+'</strong>'+iconButton('cash-undo','↶','Laatste munt of biljet terug','work-secondary',w.coins.length?'':'disabled')+iconButton('cash-ok','Geef terug','Geef wisselgeld terug','primary')+'</div>';
    }
    case 'coffee':{
-    const r=recipes[w.orders[Math.min(job.n,w.orders.length-1)]],visible=w.cup>=0;
-    const max=visible?capacity[w.cup]:235;
-    const correctCup=w.cup===r.cup;
-    const complete=correctCup&&doseMatches(w.espresso,r.espresso)&&doseMatches(w.milk,r.milk);
-    return '<p>Bestelling '+Math.min(job.n+1,w.orders.length)+' van '+w.orders.length+' · '+r.name+'</p>'+
+    const cup=w.cups[w.active],r=recipes[w.orders[w.active]],visible=cup.cup>=0;
+    const max=visible?capacity[cup.cup]:235;
+    const correctCup=cup.cup===r.cup;
+    const complete=correctCup&&doseMatches(cup.espresso,r.espresso)&&doseMatches(cup.milk,r.milk);
+    const tickets=job.n>=2?'<div class="work-picks">'+w.orders.slice(2).map((recipe,i)=>iconButton(
+     'coffee-ticket:'+(i+2),recipes[recipe].name,recipes[recipe].name,'work-secondary',
+     'aria-pressed="'+(w.active===i+2)+'" '+(w.served.has(i+2)?'disabled':'')
+    )).join('')+'</div>':'';
+    return '<p>'+job.n+' van '+w.orders.length+' geserveerd · '+r.name+'</p>'+tickets+
      scene('coffee','<div class="work-ticket recipe"><span>Espresso <b>'+r.espresso+' ml</b></span><span>Melk <b>'+r.milk+' ml</b></span></div>'+
-     (visible?'<div class="coffee-vessel vessel-'+w.cup+'"><div class="coffee-liquid" style="--espresso:'+w.espresso/max*100+'%;--milk:'+w.milk/max*100+'%"></div></div>':''))+
+     (visible?'<div class="coffee-vessel vessel-'+cup.cup+'"><div class="coffee-liquid" style="--espresso:'+cup.espresso/max*100+'%;--milk:'+cup.milk/max*100+'%"></div></div>':''))+
      '<p class="coffee-cup-guide">Gebruik: <strong>'+cups[r.cup]+'</strong></p>'+
-     '<div class="work-picks" aria-label="Kopjes">'+cups.map((label,i)=>iconButton('cup:'+i,label,label,'work-secondary','aria-pressed="'+(w.cup===i)+'"')).join('')+'</div>'+
+     '<div class="work-picks" aria-label="Kopjes">'+cups.map((label,i)=>iconButton('cup:'+i,label,label,'work-secondary','aria-pressed="'+(cup.cup===i)+'"')).join('')+'</div>'+
      '<div class="work-bar coffee-controls">'+[['espresso','Espresso'],['milk','Melk']].map(([fluid,label])=>{
-      const filled=r[fluid]>0&&doseMatches(w[fluid],r[fluid]);
-      return iconButton('pour:'+fluid,'<i aria-hidden="true"></i><span>'+label+'<small>'+(r[fluid]?w[fluid]+' / '+r[fluid]+' ml'+(filled?' ✓':''):'Geen nodig')+'</small></span>',label+' doseren',
-       'coffee-dose work-secondary '+fluid,(!correctCup||r[fluid]===0||w[fluid]>r[fluid]+5)?'disabled':'');
+      const filled=r[fluid]>0&&doseMatches(cup[fluid],r[fluid]);
+      return iconButton('pour:'+fluid,'<i aria-hidden="true"></i><span>'+label+'<small>'+(r[fluid]?cup[fluid]+' / '+r[fluid]+' ml'+(filled?' ✓':''):'Geen nodig')+'</small></span>',label+' doseren',
+       'coffee-dose work-secondary '+fluid,(!correctCup||r[fluid]===0||cup[fluid]>r[fluid]+5)?'disabled':'');
      }).join('')+iconButton('coffee-ok','Serveer','Serveer koffie','primary',complete?'':'disabled')+'</div>'+
      '<small class="work-hint">Elke tik schenkt 15 ml. Je mag 5 ml afwijken. Kies je kopje opnieuw als je te veel hebt geschonken.</small>';
    }
@@ -93,7 +98,7 @@ const extraGames = (() => {
     return '<p>Draai de band door het water. Twee luchtbellen vragen om een kleine plakker, drie om een grote.</p>'+
      scene('bike','<div class="bike-wheel" style="--rotation:'+(-w.rotation*30)+'deg" aria-hidden="true"><div class="bike-spokes"></div></div><div class="bike-water" aria-hidden="true">'+(leak?'<span class="bike-bubbles '+leak+'">'+'<i></i>'.repeat(leak==='large'?3:2)+'</span>':'')+'</div>')+
      '<div class="work-bar bike-controls">'+iconButton('bike-turn:-1','↶','Draai links','work-secondary bike-turn')+
-     '<strong aria-live="polite">'+(leak?(leak==='large'?'Grote':'Kleine')+' luchtbellen':w.holes.size+' lek'+(w.holes.size===1?'':'ken')+' over')+'</strong>'+
+     '<strong aria-live="polite">'+(leak?(leak==='large'?'Grote':'Kleine')+' luchtbellen':!w.holes.size?'Controle: '+w.checked.size+'/12':w.holes.size+' lek'+(w.holes.size===1?'':'ken')+' over')+'</strong>'+
      iconButton('bike-turn:1','↷','Draai rechts','work-secondary bike-turn')+'</div><div class="work-bar bike-patches">'+iconButton('bike-patch:small','Kleine plakker','Kleine plakker','primary')+iconButton('bike-patch:large','Grote plakker','Grote plakker','primary')+'</div>';
    }
    case 'press':{
@@ -132,7 +137,7 @@ const extraGames = (() => {
   if(planningGames.has(job.id))return planningGames.action(job,type,i);
   if(trials[job.id])return prototypes.action(job,type,i);
   switch(type){
-   case 'money': if(change.includes(i)&&w.coins.length<40)w.coins.push(i);break;
+   case 'money': if(change.includes(i)&&w.coins.length<40&&!(job.n>=3&&i===200&&w.coins.includes(i)))w.coins.push(i);break;
    case 'cash-undo':w.coins.pop();break;
    case 'cash-ok':{
     const [total,paid]=w.sales[job.n],sum=w.coins.reduce((a,b)=>a+b,0);
@@ -141,24 +146,34 @@ const extraGames = (() => {
     if(job.n===w.sales.length)return done('Alle klanten hebben het juiste wisselgeld.');
     w.coins=[];break;
    }
+   case 'coffee-ticket':
+    if(job.n>=2&&i>=2&&i<w.orders.length&&!w.served.has(i))w.active=i;
+    break;
    case 'cup':
-    if(i>=0&&i<cups.length){w.cup=i;w.espresso=0;w.milk=0;}
+    if(i>=0&&i<cups.length)w.cups[w.active]={cup:i,espresso:0,milk:0};
     break;
    case 'pour':{
-    const r=recipes[w.orders[job.n]];
-    if(w.cup===r.cup&&(value==='espresso'||value==='milk')&&r[value]>0&&w[value]<=r[value]+5)w[value]+=15;
+    const cup=w.cups[w.active],r=recipes[w.orders[w.active]];
+    if(cup.cup===r.cup&&(value==='espresso'||value==='milk')&&r[value]>0&&cup[value]<=r[value]+5)cup[value]+=15;
     break;
    }
    case 'coffee-ok':{
-    const r=recipes[w.orders[job.n]];
-    if(w.cup!==r.cup)return retry('Kies het kopje dat bij '+r.name.toLowerCase()+' past.');
-    if(!doseMatches(w.espresso,r.espresso)||!doseMatches(w.milk,r.milk))return retry('De hoeveelheden kloppen nog niet.');
+    const cup=w.cups[w.active],r=recipes[w.orders[w.active]];
+    if(cup.cup!==r.cup)return retry('Kies het kopje dat bij '+r.name.toLowerCase()+' past.');
+    if(!doseMatches(cup.espresso,r.espresso)||!doseMatches(cup.milk,r.milk))return retry('De hoeveelheden kloppen nog niet.');
+    w.served.add(w.active);
     job.n++;
-    if(job.n===w.orders.length)return done('Beide koffies zijn geserveerd.');
-    Object.assign(w,{cup:-1,espresso:0,milk:0});
+    if(job.n===w.orders.length)return done('Alle koffies zijn geserveerd.');
+    w.active=w.orders.findIndex((_,index)=>!w.served.has(index));
     break;
    }
-   case 'bike-turn':w.rotation+=i;break;
+   case 'bike-turn':
+    w.rotation+=i;
+    if(!w.holes.size){
+     w.checked.add(bikeSector(w));
+     if(w.checked.size===12)return done('De band is rondom gecontroleerd en luchtdicht.');
+    }
+    break;
    case 'bike-patch':
     if(!w.holes.has(bikeSector(w)))return retry('Draai verder tot je luchtbellen ziet.');
     if(w.holes.get(bikeSector(w))!==value){
@@ -166,7 +181,7 @@ const extraGames = (() => {
      return retry('Die plakker past niet. 2 seconden kwijt.');
     }
     w.holes.delete(bikeSector(w));
-    if(!w.holes.size)return done('De fietsband is weer luchtdicht.');
+    if(!w.holes.size){w.checked.add(bikeSector(w));return retry('Draai de hele band door het water om de reparatie te testen.');}
     break;
    case 'piece':
     if(!Number.isInteger(i)||i<0||i>=w.pieces.length)return {};
@@ -182,6 +197,8 @@ const extraGames = (() => {
    case 'awning':walk(w,[50,19]);w.awningRetracted=true;break;
    case 'terrace':
     if(!w.items.has(i))return {};
+    if(!w.awningRetracted)return retry('Trek eerst de luifel in.');
+    if(w.carried!==null&&w.carried!==i)return retry('Leg het kussen eerst in de kist.');
     walk(w,floorSpots[i]);
     if(w.items.get(i)==='parasol')w.items.delete(i);
     else w.carried=i;
@@ -217,13 +234,13 @@ const extraGames = (() => {
   start(j){
    const v=j.variant;
    j.work=({
-    pizza:()=>({order:[v%4,(v+1+Math.floor(v/4))%4],picked:[],sauce:new Set(),cheese:new Set()}),
+    pizza:()=>({order:Array.from({length:j.stage===2?3:2},(_,i)=>(v+i*(v%2?3:1))%4),picked:[],sauce:new Set(),cheese:new Set()}),
     bread:()=>{
      const breads=Array.from({length:6},(_,i)=>(i+v)%3);
-     const order=breads.map((type,i)=>[type*1.95+(i>=3?.97:0),i]).sort(([a],[b])=>a-b);
+     const order=breads.map((type,i)=>[type*2+i*4.9,i]).sort(([a],[b])=>a-b);
      const ready=Array(6);
-     order.forEach(([delay,i])=>{ready[i]=2.1+delay+(v%3)*.14;});
-     return {startedAt:Date.now(),breads,ready,done:new Set()};
+     order.forEach(([delay,i])=>{ready[i]=6+delay+(v%3)*.4;});
+     return {startedAt:Date.now(),breads,ready,windows:breads.map(type=>[2.2,2.1,2.5][type]),done:new Set()};
     },
     flowers:()=>({order:[v%5,(v+2)%5,(v+2)%5,(v+3+Math.floor(v/5))%5],picked:[],previewDone:false}),
     gifts:()=>({item:[0,1,2,3,4,5,1,3,0,4][v],size:[0,0,1,1,2,2][[0,1,2,3,4,5,1,3,0,4][v]],box:-1,folds:[],order:Array.from({length:4},(_,i)=>(i*(v<5?1:3)+v)%4)}),
@@ -257,7 +274,8 @@ const extraGames = (() => {
       return points.map(([x,y],i)=>'<span class="pizza-bit ingredient-'+n+'" style="--x:'+(x+(k%2?7:-3))+'%;--y:'+(y+(k%2?6:-4))+'%;--angle:'+(i*58+k*21)+'deg"></span>').join('');
      }).join('');
      const order='<div class="pizza-order"><span class="pizza-customer" aria-hidden="true"></span><p>Ik wil graag '+w.order.map(n=>toppings[n].toLowerCase()).join(' en ')+' op mijn pizza.</p></div>';
-     return scene('pizza',order+'<div class="pizza-dough" aria-label="Pizza op de toonbank">'+detail(0)+quadrants+pieces+'</div>',j.player)+
+     const oven=w.baking&&!j.won?hint('Laatste pizza in de oven · 10 seconden baktijd'):j.ovenFinish>Date.now()&&!j.won?hint('De vorige pizza bakt. Maak de volgende alvast klaar.'):'';
+     return oven+scene('pizza',order+'<div class="pizza-dough" aria-label="Pizza op de toonbank">'+detail(0)+quadrants+pieces+'</div>',j.player)+
       hint(phase?(phase==='sauce'?'Verdeel de tomatensaus':'Verdeel de kaas')+' over het deeg. Veeg of tik over alle vier delen.':'Voeg de toppings van de bestelling toe.')+
       row(toppings.map((label,i)=>iconButton('topping:'+i,detail(pizzaSprites[i])+'<span>'+label+'</span>',label,'trial-option work-secondary',phase?'disabled':'')).join(''))+
       row(control('clear','Opnieuw beleggen')+control('bake','Bak pizza',Boolean(phase)));
@@ -265,7 +283,7 @@ const extraGames = (() => {
     case 'bread':return hint('Haal elk brood uit de oven zodra de wijzer in het gouden vak komt.')+
      scene('bread','<div class="trial-ovens">'+w.ready.map((seconds,i)=>{
       const elapsed=Math.max(0,(Date.now()-w.startedAt)/1000),bread=w.breads[i];
-      return iconButton('oven:'+i,'<strong>'+breadNames[bread]+'</strong><i class="oven-meter" style="--heat:'+seconds+'s;--elapsed:'+(-elapsed)+'s"></i>',
+      return iconButton('oven:'+i,'<strong>'+breadNames[bread]+'</strong><i class="oven-meter" style="--heat:'+seconds+'s;--bake:'+w.windows[i]+'s;--elapsed:'+(-elapsed)+'s"></i>',
        'Haal '+breadNames[bread].toLowerCase()+' uit de oven','work-secondary '+(w.done.has(i)?'baked':''),'style="--oven:'+bread*50+'%" '+(w.done.has(i)?'disabled':''));
      }).join('')+'</div>');
     case 'flowers':{
@@ -304,12 +322,14 @@ const extraGames = (() => {
     }
     case 'topping':if(w.cheese.size===4&&!w.picked.includes(i))w.picked.push(i);break;
     case 'clear':w.picked=[];break;
-    case 'bake':return w.sauce.size===4&&w.cheese.size===4&&equal(w.order,w.picked)?done('De pizza is klaar.'):retry('Controleer saus, kaas en toppings.');
+    case 'bake':
+     if(j.ovenFinish>Date.now())return retry('De vorige pizza staat nog in de oven. Wacht nog '+Math.ceil((j.ovenFinish-Date.now())/1000)+' s.');
+     return w.sauce.size===4&&w.cheese.size===4&&equal(w.order,w.picked)?done('De pizza is klaar.'):retry('Controleer saus, kaas en toppings.');
     case 'oven':{
      if(w.done.has(i))break;
      const elapsed=(Date.now()-w.startedAt)/1000;
      if(elapsed<w.ready[i])return retry('Nog te vroeg. Wacht tot het gouden vak.');
-     if(elapsed>w.ready[i]+1.7)return {lost:true,note:'Een plaat is aangebrand.'};
+     if(elapsed>w.ready[i]+w.windows[i])return {lost:true,note:'Een plaat is aangebrand.'};
      w.done.add(i);
      if(w.done.size===6)return done('Alle broden zijn goudbruin.');
      break;
