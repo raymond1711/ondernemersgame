@@ -655,7 +655,7 @@ const gameLevels={
 };
 let job=null, finishedFolderOpen=false;
 const career=campaign.create();
-let careerMode=true, careerPage='home', introOffer=null;
+let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 const finishedGames=new Set(['drive','deliver','warehouse','orders','serve','clean','shelves','clothes','cash','coffee','bike','press','terrace','pizza','bread','flowers','gifts','keys','reservations','salon','display','stockcheck','opening','buying','gym','roster','returns','closing']);
 const recordKey='ondernemersgame-best-times';
 const playerKey='ondernemersgame-player';
@@ -959,10 +959,19 @@ function renderJobs(){
  app.classList.toggle('job-active',Boolean(job));
  app.style.backgroundImage='url('+art.map+')';
  if(!job){
+  if(!career.state.name){
+   app.innerHTML='<section class="job-sheet lobby player-name-sheet"><form id="player-name-form"><h1>Hoe heet je?</h1><label for="player-name">Je naam</label><input id="player-name" name="playerName" maxlength="40" autocomplete="given-name" required><button class="primary" type="submit">Verder</button></form></section>';
+   return;
+  }
   if(!playerChoice||selectingPlayer){app.innerHTML=playerSelector();return;}
+  if(practiceLetter){
+   app.innerHTML='<header class="job-header"><strong class="pill">Vrij spelen</strong></header><section class="job-sheet campaign-sheet">'+
+    campaign.render(career,'letter-preview',jobBtn,games)+'</section>';
+   return;
+  }
   if(careerMode){
    app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby campaign-sheet">'+
-    '<div class="career-extras">'+jobBtn('practice','Vrij spelen')+jobBtn('campaign-letter-preview','Bekijk de erfenisbrief')+'</div>'+campaign.render(career,careerPage,jobBtn,games)+'</section>';
+    '<div class="career-extras">'+jobBtn('practice','Vrij spelen')+'</div>'+campaign.render(career,careerPage,jobBtn,games)+'</section>';
    const viewport=app.querySelector('.city-viewport');
    if(viewport){
     const sheet=viewport.closest('.campaign-sheet');
@@ -977,7 +986,7 @@ function renderJobs(){
   const cards=games.filter(([id])=>finishedGames.has(id)===finishedFolderOpen).map(([id,title])=>
    jobBtn('open:'+id,'<span class="job-thumb '+id+'" aria-hidden="true"></span><strong>'+title+'</strong>','job-card')).join('');
   const folder=finishedFolderOpen?jobBtn('finished-folder','← Alle mappen'):jobBtn('finished-folder','Technisch klaar · '+finishedGames.size+' spellen','primary');
-  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(finishedFolderOpen?'Technisch klaar':'Minigames in ontwikkeling')+'</h1>'+jobBtn('campaign-home','← Terug naar de stad')+folder+'<div class="job-list">'+cards+'</div></section>';
+  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(finishedFolderOpen?'Technisch klaar':'Minigames in ontwikkeling')+'</h1>'+jobBtn('campaign-home','← Terug naar de stad')+folder+jobBtn('open-letter-preview','Bekijk de erfenisbrief')+'<div class="job-list">'+cards+'</div></section>';
   return;
  }
  const info=games.find(game=>game[0]===job.id);
@@ -1223,6 +1232,20 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])window.add
  job.work.selected=null;
  renderJobs();
 });
+app.addEventListener('submit',event=>{
+ if(event.target.id!=='player-name-form')return;
+ event.preventDefault();
+ const field=event.target.elements.playerName;
+ if(!career.setName(field.value)){
+  field.setCustomValidity('Vul je naam in.');
+  field.reportValidity();
+  return;
+ }
+ renderJobs();
+});
+app.addEventListener('input',event=>{
+ if(event.target.id==='player-name')event.target.setCustomValidity('');
+});
 app.addEventListener('click',event=>{
  if(suppressWorkClick&&event.detail>0){suppressWorkClick=false;return;}
  const action=event.target.closest('[data-job]')?.dataset.job;
@@ -1246,6 +1269,9 @@ app.addEventListener('click',event=>{
  if(type==='finished-folder'&&!job){loadTicket++;finishedFolderOpen=!finishedFolderOpen;return renderJobs();}
  if(type==='menu')return leaveJob();
  if(type==='practice'&&!job){careerMode=false;return renderJobs();}
+ if(type==='open-letter-preview'&&!job&&!careerMode){practiceLetter=true;return renderJobs();}
+ if(type==='close-letter-preview'&&!job){practiceLetter=false;return renderJobs();}
+
  if(type.startsWith('campaign-')&&!job){
   careerMode=true;
   const action=type.slice(9);
@@ -1259,7 +1285,7 @@ app.addEventListener('click',event=>{
   }else if(action==='next'){career.nextDay();careerPage='home';}
   else if(action==='letter')career.dismissLetter();
   else if(action==='employee')career.employee();
-  else if(['home','catalog','districts','letter-preview'].includes(action))careerPage=action;
+  else if(['home','catalog','districts'].includes(action))careerPage=action;
   return renderJobs();
  }
  if(type==='switch-cash-player'&&job?.id==='cash'){

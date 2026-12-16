@@ -378,3 +378,11 @@
 .inheritance-paper .inheritance-signature{margin:10px 0 0;font-family:"Snell Roundhand","Segoe Print",cursive;font-size:23px;color:#2c5366}
 .inheritance-preview{display:block;color:#76583c}
 .inheritance-envelope>button{margin-top:8px}
+
+.inheritance-paper,.inheritance-paper h1,.inheritance-paper p,.inheritance-paper .inheritance-signature{
+ font-family:"Snell Roundhand","Apple Chancery","Segoe Script","Bradley Hand",cursive;
+}
+.inheritance-paper{font-size:clamp(18px,5vw,24px);line-height:1.55}
+.inheritance-paper h1{font-size:clamp(25px,7vw,34px);overflow-wrap:anywhere}
+.player-name-sheet form{display:grid;gap:8px}
+.player-name-sheet input{width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid #aa8558;border-radius:7px;background:#fff9e9}

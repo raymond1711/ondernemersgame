@@ -108,8 +108,16 @@ const campaign=(()=>{
   if(state.active)finish(false);
   if(!state.offers.length&&!state.business){refresh();persist();}
   const dismissLetter=()=>{state.letter=false;persist();};
-  return {state,offers,start,finish,nextDay,goal,buy,employee,dismissLetter};
+  function setName(value){
+   const name=String(value).trim().replace(/\s+/g,' ').slice(0,40);
+   if(!name)return false;
+   state.name=name;
+   persist();
+   return true;
+  }
+  return {state,offers,start,finish,nextDay,goal,buy,employee,dismissLetter,setName};
  }
+ const safeName=name=>String(name||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
  function render(run,page,button,titles){
   const s=run.state,b=businesses[s.business],goal=businesses[s.goal];
   const btn=(action,label,cls='')=>button('campaign-'+action,label,cls);
@@ -121,12 +129,12 @@ const campaign=(()=>{
    const preview=page==='letter-preview';
    return '<div class="inheritance-envelope"><article class="inheritance-paper">'+
     (preview?'<small class="inheritance-preview">Voorbeeld</small>':'')+
-    '<p class="inheritance-date">Stationswijk</p><h1>Lieve ondernemer,</h1>'+
+    '<p class="inheritance-date">Stationswijk</p><h1>Lieve '+safeName(s.name)+',</h1>'+
     '<p>Weet je nog hoe we vroeger samen langs de winkeltjes bij het station liepen? Jij wees altijd aan welke zaak je zelf zou willen hebben. Ik vond het mooi dat je daar toen al zo over nadacht.</p>'+
     '<p>Ik heb € 900 voor je apart gehouden. Gebruik het voor die eerste zaak waar je zo hard voor werkt. Misschien helpt het je om net wat eerder de sleutel in handen te krijgen.</p>'+
     '<p>Loop op je openingsdag nog even naar buiten. Kijk naar je eigen etalage en neem de tijd om ervan te genieten.</p>'+
     '<p class="inheritance-signature">Veel liefs,<br>Opa</p></article>'+
-    btn(preview?'home':'letter',preview?'Terug':'Vouw de brief dicht','primary')+'</div>';
+    (preview?button('close-letter-preview','Terug','primary'):btn('letter','Vouw de brief dicht','primary'))+'</div>';
   }
   if(page==='catalog'&&!b&&s.day>=3)return stats+'<h1>Bedrijfscatalogus</h1>'+Object.entries(businesses).map(([id,item])=>'<article class="campaign-card"><img src="./'+item.art+'" alt=""><div><h2>'+item.name+'</h2><strong>'+money(startup(item))+' startbedrag</strong><small>Aankoop '+money(item.purchase)+' · voorraad '+money(item.stock)+' · buffer '+money(item.buffer)+'</small></div><div class="campaign-actions">'+btn('goal:'+id,s.goal===id?'Gekozen spaardoel':'Kies als spaardoel')+(s.goal===id&&s.bank>=startup(item)?btn('confirm:'+id,'Bedrijf kopen','primary'):'')+'</div></article>').join('')+btn('home','Terug');
   if(page==='districts'&&b)return stats+'<h1>Wijken</h1><p>Je eerste vestiging staat in de startwijk. Dit zijn de opties voor een volgend filiaal.</p>'+districts.map(([name,detail])=>'<article class="campaign-district"><h2>'+name+'</h2><p>'+detail+'</p></article>').join('')+btn('home','Terug');
