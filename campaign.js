@@ -119,12 +119,12 @@ const campaign=(()=>{
     (b?'<dl class="campaign-ledger"><dt>Omzet</dt><dd>'+money(r.revenue)+'</dd><dt>Extra opbrengst personeel</dt><dd>'+money(r.boost)+'</dd><dt>Voorraad en standplaats</dt><dd>−'+money(r.cost)+'</dd><dt>Loon</dt><dd>−'+money(r.wages)+'</dd></dl>':'')+
     '<p><strong>'+money(r.net)+' vandaag</strong></p>'+(!b&&s.day>=3?(goal?'<p>'+goal.name+' · nog '+money(Math.max(0,startup(goal)-s.bank))+'</p>':'')+btn('catalog','Catalogus'):'')+btn('next','Nieuwe dag starten','primary');
   }
-  if(b)return stats+'<h1>'+b.name+'</h1><img class="campaign-business" src="./'+b.art+'" alt=""><p>Voorraad en standplaats '+money(b.cost)+' per dag'+(s.employee?' · loon € 40':'')+'</p>'+
+  if(b)return stats+'<h1>'+b.name+'</h1><p>Voorraad en standplaats '+money(b.cost)+' per dag'+(s.employee?' · loon € 40':'')+'</p>'+
    '<div class="campaign-actions">'+(!s.log.length?btn('employee',s.employee?'Medewerker uit dienst':'Medewerker aannemen · € 40/dag'):'')+btn('districts','Bekijk wijken')+'</div>'+
    map('<button class="city-pin" data-job="campaign-peek:0" aria-label="Mijn zaak: '+b.name+'" style="left:'+({kiosk:53,coffee:86,flowers:28}[s.business])+'%;top:'+({kiosk:50,coffee:57,flowers:49}[s.business])+'%"><span>Mijn zaak</span></button>');
   return stats+'<h1>Klussen in de wijk</h1>'+
    (goal?'<p><strong>'+goal.name+'</strong> · '+money(s.bank)+' / '+money(startup(goal))+'</p>':'')+
-   (s.day>=3?btn('catalog','Bedrijfscatalogus'): '<p class="campaign-note">Bedrijfscatalogus beschikbaar vanaf dag 3.</p>')+
+   (s.day>=3?'<div class="campaign-actions">'+btn('catalog','Bedrijfscatalogus')+'</div>':'')+
    map(run.offers().map((o,i)=>'<button class="city-pin" data-job="campaign-peek:'+i+'" aria-label="'+title(o.id)+' bij '+places[o.place][0]+'" style="left:'+places[o.place][2]+'%;top:'+places[o.place][3]+'%"><span>'+places[o.place][0]+'</span></button>').join(''));
  }
  return {create,render,businesses,startup,money,pay,difficulty};

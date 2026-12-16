@@ -961,7 +961,14 @@ function renderJobs(){
    app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby campaign-sheet">'+
     jobBtn('practice','Vrij spelen')+campaign.render(career,careerPage,jobBtn,games)+'</section>';
    const viewport=app.querySelector('.city-viewport');
-   if(viewport)cityMap.attach(viewport);
+   if(viewport){
+    const sheet=viewport.closest('.campaign-sheet');
+    sheet.classList.add('map-screen');
+    const practice=sheet.querySelector('[data-job="practice"]');
+    const toolbar=sheet.querySelector('.campaign-actions')||viewport.parentElement.querySelector('.city-controls');
+    toolbar.append(practice);
+    cityMap.attach(viewport);
+   }
    return;
   }
   const cards=games.filter(([id])=>finishedGames.has(id)===finishedFolderOpen).map(([id,title])=>
