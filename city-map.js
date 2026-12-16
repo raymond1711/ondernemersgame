@@ -15,6 +15,26 @@ const cityMap=(()=>{
    const base=Math.max(w,h*imageRatio);
    return {w,h,width:base*camera.zoom,height:base*camera.zoom/imageRatio,min:1};
   };
+  function placeLabels(width,height){
+   const occupied=[];
+   for(const label of world.querySelectorAll('.city-boundary,.city-pin')){
+    const x=label.offsetLeft,y=label.offsetTop;
+    const w=label.offsetWidth,h=label.offsetHeight;
+    if(!w||!h)continue;
+    const left=clamp(x-w/2,4,Math.max(4,width-w-4));
+    const top=clamp(y-h/2,4,Math.max(4,height-h-4));
+    const fits=(a,b)=>occupied.every(r=>a+w+5<=r.x||r.x+r.w+5<=a||b+h+5<=r.y||r.y+r.h+5<=b);
+    const candidates=[top];
+    for(let delta=h+5;delta<=height+h;delta+=h+5){
+     candidates.push(top-delta,top+delta);
+    }
+    const row=candidates.find(b=>b>=4&&b+h<=height-4&&fits(left,b));
+    if(row===undefined)continue;
+    occupied.push({x:left,y:row,w,h});
+    label.style.setProperty('--shift-x',(left-x+w/2)+'px');
+    label.style.setProperty('--shift-y',(row-y+h/2)+'px');
+   }
+  }
   function draw(){
    camera.zoom=Math.max(1,camera.zoom);
    const {w,h,width,height}=geometry();
@@ -23,7 +43,7 @@ const cityMap=(()=>{
    world.style.width=width+'px';
    world.style.height=height+'px';
    world.style.transform='translate3d('+(w/2-camera.x*width)+'px,'+(h/2-camera.y*height)+'px,0)';
-   view.classList.toggle('city-overview',camera.zoom<=1.05);
+   placeLabels(width,height);
   }
   function zoom(next,x,y){
    const from=geometry();

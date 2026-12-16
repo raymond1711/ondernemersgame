@@ -339,3 +339,11 @@
 .roster-picks img,[data-roster-person] img{pointer-events:none}
 .work-drag-ghost{display:grid;place-items:center}
 .work-drag-ghost img{width:80%;height:80%;object-fit:contain}
+
+/* Keep map labels compact and readable at every zoom level. */
+.city-world .city-pin,.city-world .city-boundary{
+ transform:translate(calc(-50% + var(--shift-x,0px)),calc(-50% + var(--shift-y,0px)));
+}
+.city-world .city-pin{min-width:44px;min-height:44px;padding:0 2px;align-content:center}
+.city-world .city-pin span{display:block;background:#255541;color:#fff4d8;font-size:11px;padding:4px 7px}
+.city-world .city-boundary{margin:0}
