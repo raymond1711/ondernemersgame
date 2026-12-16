@@ -13,16 +13,17 @@ const cityMap=(()=>{
   const geometry=()=>{
    const w=view.clientWidth,h=view.clientHeight;
    const base=Math.max(w,h*imageRatio);
-   return {w,h,width:base*camera.zoom,height:base*camera.zoom/imageRatio,min:w/base};
+   return {w,h,width:base*camera.zoom,height:base*camera.zoom/imageRatio,min:1};
   };
   function draw(){
+   camera.zoom=Math.max(1,camera.zoom);
    const {w,h,width,height}=geometry();
    camera.x=width>w?clamp(camera.x,w/(2*width),1-w/(2*width)):.5;
    camera.y=height>h?clamp(camera.y,h/(2*height),1-h/(2*height)):.5;
    world.style.width=width+'px';
    world.style.height=height+'px';
    world.style.transform='translate3d('+(w/2-camera.x*width)+'px,'+(h/2-camera.y*height)+'px,0)';
-   view.classList.toggle('city-overview',camera.zoom<.74);
+   view.classList.toggle('city-overview',camera.zoom<=1.05);
   }
   function zoom(next,x,y){
    const from=geometry();

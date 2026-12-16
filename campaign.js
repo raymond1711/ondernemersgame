@@ -121,13 +121,11 @@ const campaign=(()=>{
   }
   if(b)return stats+'<h1>'+b.name+'</h1><img class="campaign-business" src="./'+b.art+'" alt=""><p>Voorraad en standplaats '+money(b.cost)+' per dag'+(s.employee?' · loon € 40':'')+'</p>'+
    '<div class="campaign-actions">'+(!s.log.length?btn('employee',s.employee?'Medewerker uit dienst':'Medewerker aannemen · € 40/dag'):'')+btn('districts','Bekijk wijken')+'</div>'+
-   map('<button class="city-pin" data-job="campaign-peek:0" aria-label="Mijn zaak: '+b.name+'" style="left:'+({kiosk:53,coffee:86,flowers:28}[s.business])+'%;top:'+({kiosk:50,coffee:57,flowers:49}[s.business])+'%"><b>⌂</b><span>Mijn zaak</span></button>')+
-   '<h2>Volgende klus</h2>'+run.offers().map((o,i)=>btn('offer:'+i,title(o.id),'primary')).join('');
+   map('<button class="city-pin" data-job="campaign-peek:0" aria-label="Mijn zaak: '+b.name+'" style="left:'+({kiosk:53,coffee:86,flowers:28}[s.business])+'%;top:'+({kiosk:50,coffee:57,flowers:49}[s.business])+'%"><b>⌂</b><span>Mijn zaak</span></button>');
   return stats+'<h1>Klussen in de wijk</h1>'+
    (goal?'<p><strong>'+goal.name+'</strong> · '+money(s.bank)+' / '+money(startup(goal))+'</p>':'')+
    (s.day>=3?btn('catalog','Bedrijfscatalogus'): '<p class="campaign-note">Bedrijfscatalogus beschikbaar vanaf dag 3.</p>')+
-   map(run.offers().map((o,i)=>'<button class="city-pin" data-job="campaign-peek:'+i+'" aria-label="'+title(o.id)+' bij '+places[o.place][0]+'" style="left:'+places[o.place][2]+'%;top:'+places[o.place][3]+'%"><b>'+(i+1)+'</b><span>'+places[o.place][0]+'</span></button>').join(''))+ 
-   '<div class="campaign-offers">'+run.offers().map((o,i)=>btn('peek:'+i,'<strong>'+(i+1)+'. '+title(o.id)+'</strong><small>'+places[o.place][0]+' · '+difficulty[o.level]+' · '+money(pay[o.level][0])+'</small>')).join('')+'</div>';
+   map(run.offers().map((o,i)=>'<button class="city-pin" data-job="campaign-peek:'+i+'" aria-label="'+title(o.id)+' bij '+places[o.place][0]+'" style="left:'+places[o.place][2]+'%;top:'+places[o.place][3]+'%"><b>'+(i+1)+'</b><span>'+places[o.place][0]+'</span></button>').join(''));
  }
  return {create,render,businesses,startup,money,pay,difficulty};
 })();

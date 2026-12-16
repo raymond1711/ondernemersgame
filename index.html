@@ -258,9 +258,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .campaign-sheet h2{font-size:17px;margin:6px 0}
 .campaign-stats,.campaign-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .campaign-stats{padding:7px;background:#edd7a8;border:1px solid #b8935f;border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums}
-.campaign-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:8px}
-.campaign-offers button{min-width:0;display:grid;gap:2px;min-height:54px;font-size:13px;background:#f1ddba}
-.campaign-offers small,.campaign-card small,.campaign-note{display:block;font-size:11px;color:#574832}
+.campaign-card small,.campaign-note{display:block;font-size:11px;color:#574832}
 .campaign-letter,.campaign-card,.campaign-district{margin:7px 0;padding:8px;background:#f3e0bb;border:1px solid #bda06e;border-radius:8px}
 .campaign-card{display:grid;grid-template-columns:68px 1fr;gap:6px}
 .campaign-card img{width:62px;height:62px;object-fit:cover;border-radius:4px}
@@ -275,7 +273,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .city-controls{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:5px}
 .city-controls button{min-height:39px;padding:4px 7px;font-size:12px}
 .city-controls button[data-city-control="west"]{margin-right:auto}
-.city-viewport{position:relative;height:clamp(260px,83vw,440px);overflow:hidden;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;background:#684932;border:2px solid #83613e;border-radius:10px}
+.city-viewport{position:relative;height:auto;aspect-ratio:3/4;max-width:570px;margin-inline:auto;overflow:hidden;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;background:#684932;border:2px solid #83613e;border-radius:10px}
 .city-world{position:absolute;left:0;top:0;transform-origin:0 0}
 .city-world>img{display:block;width:100%;height:100%;pointer-events:none}
 .city-world .city-pin{position:absolute;transform:translate(-50%,-88%);display:grid;justify-items:center;gap:2px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;box-shadow:none}
@@ -961,7 +959,7 @@ function renderJobs(){
   if(!playerChoice||selectingPlayer){app.innerHTML=playerSelector();return;}
   if(careerMode){
    app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby campaign-sheet">'+
-    campaign.render(career,careerPage,jobBtn,games)+jobBtn('practice','Vrij spelen')+'</section>';
+    jobBtn('practice','Vrij spelen')+campaign.render(career,careerPage,jobBtn,games)+'</section>';
    const viewport=app.querySelector('.city-viewport');
    if(viewport)cityMap.attach(viewport);
    return;
