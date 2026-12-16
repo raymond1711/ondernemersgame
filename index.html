@@ -282,6 +282,8 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .city-overview .city-pin span{display:none}
 .city-boundary{position:absolute;left:4%;top:49%;pointer-events:none}
 .table-pin.priority-table{outline:2px solid #e4a13b;outline-offset:3px}
+ .wardrobe-portrait .new-customer{display:block;width:auto;max-width:100%;height:clamp(195px,min(76vw,38svh),345px);aspect-ratio:1;margin:auto;background:url("./wardrobe-guests.webp") var(--look) var(--person)/500% 200% no-repeat}
+.clothes-rack.extra-options .product-card .garment-preview.new-garment{background:url("./wardrobe-guests.webp") var(--look) var(--person)/500% 200% no-repeat;aspect-ratio:1}
 </style>
 <link rel="stylesheet" href="./extra-games.css">
 </head>
@@ -327,7 +329,7 @@ function bindDrive(){
     control.onpointerdown=e=>{e.preventDefault();control.setPointerCapture(e.pointerId);drive.held[action]=true;};
     control.onpointerup=control.onpointercancel=control.onlostpointercapture=()=>{if(drive)drive.held[action]=false;};
   });
-  const length=6200, strip=104;
+  const length=3100, strip=104;
   function fitActor(image,x,y,height,widthHint){
     const aspect=ready(image)?image.naturalWidth/image.naturalHeight:widthHint/height;
     const width=Math.min(widthHint,height*aspect);
@@ -374,7 +376,7 @@ function bindDrive(){
     ctx.setTransform(ratio,0,0,ratio,0,0);
     d.speed=Math.max(0,Math.min(101,d.speed+(d.held.gas?90:-83)*dt));
     d.x=Math.max(-.93,Math.min(.93,d.x+((d.held.right?1:0)-(d.held.left?1:0))*dt*(.45+d.speed/100)));
-    d.z+=d.speed*dt;
+    d.z+=d.speed*dt;d.elapsed+=dt;
     meter.value=d.z/length;info.textContent=['Winkelstraat','Doorgaande straat','Richting kiosk'][Math.min(2,Math.floor(d.z/(length/3)))]+' · Nog '+Math.max(0,Math.ceil(length-d.z))+' m';
     const horizon=h*.37, focus=w*.95, cameraX=d.x*29, eye=59;
     function project(x,height,z){const scale=focus/z;return [w/2+(x-cameraX)*scale,horizon+(eye-height)*scale,scale];}
@@ -433,12 +435,12 @@ function bindDrive(){
     const player=fitActor(van,vx,vy+6,Math.min(w*.29,h*.17),w*.23);
     const traffic=[];
     for(const obstacle of job.obstacles){
-      const depth=obstacle.z+Math.min(90,d.z*.014)*obstacle.speed-d.z;
-      if(depth< -51||depth>650)continue;
+      const depth=obstacle.z+Math.min(95,d.elapsed*obstacle.speed)-d.z;
+      if(depth< -25||depth>660)continue;
       const lane=obstacle.x+(obstacle.kind==='bike'?.09*Math.sin(d.z/42):0);
       const [x,y,scale]=project(lane*67,0,depth+75);
       const image=obstacle.kind==='bike'?bike:hatch;
-      const factor=scale/(focus/75);
+      const factor=Math.min(1.25,scale/(focus/75));
       const box=fitActor(image,x,y,Math.min(w*(obstacle.kind==='bike'?.26:.27),h*.17)*factor,w*(obstacle.kind==='bike'?.13:.22)*factor);
       traffic.push({depth,image,box,color:obstacle.kind==='bike'?'#ad773a':'#943d37'});
     }
@@ -446,7 +448,7 @@ function bindDrive(){
     for(const o of traffic.filter(x=>x.depth>=0))drawActor(o.image,o.box,o.color);
     drawActor(van,player,'#286a61');
     for(const o of traffic.filter(x=>x.depth<0))drawActor(o.image,o.box,o.color);
-    if(traffic.some(o=>overlap(player,o.box)))return finishJob(false,'Je bent gebotst. De rit is voorbij.');
+    if(traffic.some(o=>Math.abs(o.depth)<24&&overlap(player,o.box)))return finishJob(false,'Je bent gebotst. De rit is voorbij.');
     if(d.z>=length)return finishJob(true,'De voorraad is afgeleverd bij de kiosk.');
     frame=requestAnimationFrame(tick);
   }
@@ -504,7 +506,16 @@ function animateServer(tableIndex,dish){
    else {active.deadline-=3000;active.feedback='De tafel die het langst wachtte, wacht nog. −3 s';}
   }
   if(!correct)active.feedback='Deze tafel had '+active.tables[tableIndex]+' besteld.';
-  if(active.done.size===4)finishJob(true,'Alle tafels zijn bediend.');
+  if(correct)active.served++;
+  if(active.done.size===4&&active.extraTables.length){
+   for(const table of active.extraTables){
+    active.tables[table]=active.tray[(active.tray.indexOf(active.tables[table])+2)%active.tray.length];
+    active.done.delete(table);
+   }
+   active.extraTables=[];
+   active.feedback='Er zijn twee nieuwe gasten aangeschoven.';
+  }
+  if(active.done.size===4)finishJob(true,'Alle gasten zijn bediend.');
   else renderJobs();
  }
  step();
@@ -561,7 +572,7 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])window.add
 const directionLabels={up:'Omhoog',down:'Omlaag',left:'Links',right:'Rechts'};
 const colors={R:['Rood','#ab2836'],B:['Blauw','#225b9b'],G:['Groen','#25674d'],Y:['Geel','#7c5118'],P:['Paars','#724585']};
 const products=['Burger','Friet','Cola','Water','Wrap','Nuggets'];
-const dishes=['Soep','Pasta','Salade','Tosti','Pannenkoek','Appeltaart'];
+const dishes=['Soep','Pasta','Salade','Tosti','Pannenkoek','Appeltaart','Burger','Wrap','Croissant','Nuggets'];
 const clothing=[
  ['Man','Jeans en een wit T-shirt','Ik ga uit eten. Ik zoek iets nets over mijn T-shirt en wil het binnen kunnen aanhouden.','Colbert','Regenjas','Sportvest','Gevoerd werkvest'],
  ['Vrouw','Zomerjurk en sandalen','Ik moet door de regen fietsen. Ik wil droog blijven en het onderweg niet te warm krijgen.','Lichte regenjas','Wollen trui','Zonnebril','Spijkerjasje'],
@@ -572,9 +583,43 @@ const clothing=[
  ['Man','Groene trui en donkerblauwe broek','Ik wandel een uur in de regen. Een winddicht jasje is niet genoeg, ik wil droog blijven.','Waterdichte jas','Linnen overshirt','Tweed jasje','Sportwindjack'],
  ['Vrouw','Gestreept shirt en lichte jeans','Ik heb een formeel gesprek. Ik zoek een nette extra laag die ik binnen kan dragen.','Nette blazer','Regenjas','Sporthoodie','Gebreid vest'],
  ['Man','Zwart T-shirt en chino','Ik wacht buiten in de vrieskou. Ik wil een warme jas over mijn T-shirt kunnen dragen.','Dikke wollen jas','Dun T-shirt','Canvas gilet','Voetbalshirt'],
- ['Vrouw','Crèmekleurig shirt en donkere broek','Ik ga joggen. Ik zoek een lichte buitenlaag waarin ik genoeg bewegingsruimte heb.','Ademend sportjack','Lange nette jas','Dikke wollen trui','Regenponcho']
+ ['Vrouw','Crèmekleurig shirt en donkere broek','Ik ga joggen. Ik zoek een lichte buitenlaag waarin ik genoeg bewegingsruimte heb.','Ademend sportjack','Lange nette jas','Dikke wollen trui','Regenponcho'],
+ ['Vrouw','Wit T-shirt en lichte broek','Ik ga buiten wandelen. Het is zacht weer en het gaat regenen. Welke jas houdt me droog?','Lichte wandelregenjas','Spijkerjasje','Paarse gebreide trui','Linnen blazer'],
+ ['Man','Grijs T-shirt en donkere jeans','Ik moet zo op gesprek. Welke extra laag maakt mijn outfit netjes genoeg?','Donker colbert','Oranje sporthoodie','Gele regenjas','Grofgebreid vest']
 ];
 const deliveryMap=['#########','#R..#B.Y#','###.#.#.#','#...#...#','#.###.#.#','#S....#.#','#.#.#.#.#','#G..#P..#','#########'];
+const deliveryDistricts=new Map();
+const deliveryTiles=new Image();
+deliveryTiles.src='./delivery-blocks.webp';
+function deliveryDistrict(route){
+ if(deliveryDistricts.has(route.variant))return deliveryDistricts.get(route.variant);
+ if(!deliveryTiles.naturalWidth)return '';
+ const size=72, canvas=document.createElement('canvas');
+ canvas.width=canvas.height=route.width*size;
+ const ctx=canvas.getContext('2d');
+ const tile=deliveryTiles.naturalWidth/3;
+ for(let i=0;i<route.board.length;i++){
+  const x=i%route.width*size,y=Math.floor(i/route.width)*size;
+  const n=(i*17+Math.floor(i/route.width)*3+route.variant*5)%9;
+  ctx.drawImage(deliveryTiles,n%3*tile,Math.floor(n/3)*tile,tile,tile,x,y,size,size);
+ }
+ const roads=route.board.map((item,i)=>item==='#'?-1:i).filter(i=>i>=0);
+ const center=i=>[(i%route.width+.5)*size,(Math.floor(i/route.width)+.5)*size];
+ for(const [width,color] of [[69,'#604633'],[64,'#dfbf91'],[49,'#996451'],[45,'#ad755e']]){
+  ctx.beginPath();
+  for(const i of roads){
+   const [x,y]=center(i);ctx.moveTo(x,y);ctx.lineTo(x+.1,y);
+   for(const next of [i+1,i+route.width]){
+    if(route.board[next]===undefined||route.board[next]==='#'||(next===i+1&&next%route.width===0))continue;
+    ctx.moveTo(x,y);ctx.lineTo(...center(next));
+   }
+  }
+  ctx.lineWidth=width;ctx.lineCap='round';ctx.strokeStyle=color;ctx.stroke();
+ }
+ const url=canvas.toDataURL('image/webp',.89);
+ deliveryDistricts.set(route.variant,url);
+ return url;
+}
 const addressSides={R:[0,-1],B:[-1,0],Y:[-1,0],G:[0,-1],P:[1,0]};
 function deliveryAddresses(route){
  const addresses=new Map();
@@ -598,6 +643,7 @@ const warehouseMaps=[
  ['#######','#.....#','#.....#','#x....#','#.o.o.#','#...xS#','#######'],
  ['#######','#x...S#','#.o...#','#...o.#','#...x.#','#.....#','#######']
 ];
+const thirdCrates=[[11, 9], [11, 8], [15, 36], [9, 12], [16, 40], [10, 40], [15, 36], [11, 8], [9, 11], [9, 40]];
 const driveLevels=[
  {side:1,distances:[160,265,385,505,615,740]},
  {side:-1,distances:[160,265,385,505,615,740]},
@@ -658,10 +704,10 @@ const gameLevels={
  clothes:[[0,6,9],[7,1,8],[6,2,7],[9,3,8],[4,8,6],
           [7,9,5],[2,9,6],[8,0,7],[6,3,8],[9,7,4]]
 };
-let job=null, finishedFolderOpen=false;
+let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
-const finishedGames=new Set();
+const adjustedGames=new Set(games.slice(0,14).map(([id])=>id));
 const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
 const playerKey='ondernemersgame-player';
@@ -705,7 +751,7 @@ function resultMarkup(inRide=false){
  const time=ms=>timeFormat.format(ms/1000)+' s';
  return '<div class="clock-dock result-dock '+(r.improved?'record':'')+'" role="status"><span class="result-message"><strong>'+(r.improved?'Nieuw tijdrecord!':'Klus geklaard')+'</strong><small>Beste tijd '+time(r.best)+'</small></span><strong class="clock-number">'+time(r.elapsed)+'</strong>'+(inRide?'<span class="ride-retry"></span>':'')+'</div>';
 }
-const timeLimits={...extraGames.limits,drive:110,orders:50,serve:90,clean:95,shelves:105,clothes:45,cash:110,coffee:110,bike:105,press:110,terrace:95,pizza:115,bread:110,flowers:110,gifts:110,keys:115,reservations:110,salon:115,display:105,stockcheck:110,opening:100,buying:105,gym:105,roster:115,returns:110,closing:105};
+const timeLimits={...extraGames.limits,drive:65,orders:50,serve:90,clean:95,shelves:105,clothes:45,cash:110,coffee:110,bike:105,press:110,terrace:95,pizza:115,bread:110,flowers:110,gifts:110,keys:115,reservations:110,salon:115,display:105,stockcheck:110,opening:100,buying:105,gym:105,roster:115,returns:110,closing:105};
 const timeLeft=()=>Math.max(0,(job.deadline-Date.now())/1000);
 function clockMarkup(inRide=false){
  const fraction=timeLeft(),left=Math.ceil(fraction);
@@ -741,7 +787,9 @@ function fittingScene(row,choice,mood){
  const [person,outfit,request]=row;
  const words=mood==='neutral'?'“'+request+'”<small>'+person+' · '+outfit+'</small>':mood==='happy'?'Dit past precies!':'Dit is niet wat ik zocht.';
  const description=mood==='happy'?'Blije klant met '+row[choice]:mood==='angry'?'Ontevreden klant met '+row[choice]:'Klant met '+outfit;
- return '<div class="visual-scene scene-clothes wardrobe-portrait '+(mood==='neutral'?'':'fitting-result')+'"><div class="speech">'+words+'</div><img class="customer-portrait" src="./wardrobe-'+customer+'-'+look+'.webp" alt="'+description+'" draggable="false"></div>';
+ const portrait=customer>=10?'<span class="new-customer" role="img" aria-label="'+description+'" style="--look:'+look*25+'%;--person:'+(customer-10)*100+'%"></span>':
+  '<img class="customer-portrait" src="./wardrobe-'+customer+'-'+look+'.webp" alt="'+description+'" draggable="false">';
+ return '<div class="visual-scene scene-clothes wardrobe-portrait '+(mood==='neutral'?'':'fitting-result')+'"><div class="speech">'+words+'</div>'+portrait+'</div>';
 }
 
 const shuffle=items=>{const result=[...items];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;};
@@ -783,16 +831,16 @@ const jobInstructions={
  deliver:['Rijd met de pijlen naar de weg naast ieder huis met de kleur van een pakket.','Bezorg alle pakketten binnen het stappenbudget.','Je stappen zijn op terwijl er nog pakketten over zijn.'],
  warehouse:['Loop met de pijlen en duw de kratten. Gebruik Zet terug als je vastzit.','Zet alle kratten op de gemarkeerde plekken.','Als een krat vastzit, gebruik je Zet terug of herstart je. Er is geen tijdslimiet.'],
  orders:['Tik op de producten die de klant vraagt. Op de toonbank kun je een keuze verwijderen. Bevestig daarna.','Verwerk zeven juiste bestellingen. Let op de aantallen. Een juiste bestelling levert vijf seconden extra op.','Je bevestigt een foute bestelling of de tijd loopt af.'],
- serve:['Kies onderin een gerecht en tik op de tafel die het besteld heeft.','Serveer alle vier tafels op tijd.','De tijd loopt af. Een verkeerd gerecht kost looptijd en telt niet mee.'],
+ serve:['Kies onderin een gerecht en tik op de tafel die het besteld heeft.','Serveer alle gasten op tijd. Later schuiven twee nieuwe gasten aan.','De tijd loopt af. Een verkeerd gerecht kost looptijd en telt niet mee.'],
  clean:['Tik of sleep over de vloer. De medewerker loopt om tafels heen. Sommige vlekken vragen twee dweilbeurten.','Dweil alle vlekken weg binnen de tijd.','De tijd loopt af terwijl er nog vlekken zijn.'],
  shelves:['Sleep de producten uit de doos naar het juiste schap. Een fout geplaatst product gaat terug.','Zet de hele voorraad op de juiste plek binnen de tijd.','De tijd loopt af terwijl er nog producten in de doos zitten.'],
  clothes:['Lees de wens van de klant en tik op de passende kleding.','Help zeven klanten goed. Goed advies geeft vijf seconden extra.','Je kiest een verkeerde outfit of de tijd loopt af.'],
  cash:['Tik op munten en biljetten. Geef precies het verschil tussen het te betalen en ontvangen bedrag terug.','Geef zes klanten het juiste wisselgeld.','De tijd loopt af. Je kunt een verkeerd bedrag herstellen.'],
- coffee:['Kies het kopje uit het recept. Elke tik schenkt 15 ml. Je mag 5 ml afwijken.','Serveer vijf koffies met het juiste kopje en de juiste hoeveelheden.','De tijd loopt af. Kies het kopje opnieuw om het te legen.'],
+ coffee:['Kies het kopje uit het recept. Stop de doorloop in het gouden vak, doseer melk waar nodig en kies de afwerking uit het recept.','Serveer vijf koffies met het juiste kopje en de juiste hoeveelheden.','De tijd loopt af. Kies het kopje opnieuw om het te legen.'],
  bike:['Draai het wiel door het water. Kies een kleine plakker bij twee bellen en een grote bij drie.','Plak alle lekken en draai de band daarna helemaal door het water.','De tijd loopt af. Een verkeerde plakker bij een lek kost twee seconden.'],
  press:['Vergelijk de puzzel met het voorbeeld. Tik op twee stukken om ze om te wisselen.','Leg per poster alle negen stukken goed en druk de poster.','De tijd loopt af voordat je de juiste poster drukt.'],
- terrace:['Trek de luifel in, klap de parasols dicht en tik op een kussen en daarna op de kist.','Ruim alles op vóór de bui.','De tijd loopt af voordat het terras is opgeruimd.'],
- pizza:['Verdeel eerst saus en dan kaas over alle vier delen. Tik daarna op de gevraagde toppings.','Beleg de pizza volgens de bestelling en tik op Bak pizza.','De tijd loopt af. Je kunt de toppings opnieuw kiezen.'],
+ terrace:['Trek de luifel in, klap de parasols dicht en berg de kussens één voor één op. Je kiest zelf de volgorde.','Ruim alles op vóór de bui.','De tijd loopt af voordat het terras is opgeruimd.'],
+ pizza:['Verdeel eerst saus en dan kaas over alle vier delen. Tik daarna op de gevraagde toppings.','Bak de pizza volgens de bestelling. Tik op de oven zodra hij klaar is. Een verbrande pizza moet je opnieuw maken.','De tijd loopt af. Je kunt de toppings opnieuw kiezen.'],
  bread:['Houd zes ovens in de gaten. Tik zodra de wijzer van een oven in het gouden vak komt.','Haal per ronde alle zes broden op tijd uit de oven.','Je haalt aangebrand brood uit de oven of de rondeklok loopt af.'],
  flowers:['Onthoud het voorbeeldboeket. Het verdwijnt na vier seconden. Kies daarna de juiste bloemen.','Kies de juiste soorten en aantallen en tik op Bind boeket.','De tijd loopt af voordat je het juiste boeket bindt.'],
  gifts:['Kies een doos die bij het cadeau past. Onthoud de vouwvolgorde: die verdwijnt na de eerste goede vouw.','Vouw alle vier kanten in de juiste volgorde en plak de doos dicht.','De tijd loopt af voordat het cadeau is ingepakt.'],
@@ -837,6 +885,8 @@ function closeJobIntro(){
 }
 async function requestJob(id,button){
  const images=id==='orders'?[playerChoice==='man'?'./counter-man.webp':'./cohesive-counter.webp',...products.map(p=>foodPictures[p])]
+  :id==='deliver'?['./delivery-blocks.webp']
+  :id==='clothes'?['./wardrobe-guests.webp']
   :id==='clean'?['./world-clean.webp','./clean-table.webp','./mop-'+playerChoice+'.webp']
   :id==='cash'?[extraGames.sceneArt(id,'man'),extraGames.sceneArt(id,'vrouw')]
   :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice),...({
@@ -876,6 +926,8 @@ function setupStage(){
   },4000);
  }
  if(id==='deliver'){
+  const active=job;
+  if(!deliveryTiles.complete)deliveryTiles.addEventListener('load',()=>{if(job===active&&!job.ended)renderJobs();},{once:true});
   Object.assign(job,makeBoard(deliveryMap));
   job.start=level.start;
   if(level.open!==undefined){
@@ -889,6 +941,7 @@ function setupStage(){
  }
  if(id==='warehouse'){
   Object.assign(job,makeBoard(level));
+  if(stage){const [crate,goal]=thirdCrates[variant];job.board[crate]='o';job.board[goal]='x';}
   job.crates=new Set(job.board.map((item,index)=>item==='o'?index:-1).filter(i=>i>=0));
   job.pos=job.start;job.history=[];job.motion=null;job.walking=false;
  }
@@ -898,7 +951,10 @@ function setupStage(){
   job.selected=[];
  }
  if(id==='serve'){
-  job.tables=level.map((dish,i)=>dishes[stage&&i===1?level[0]:dish]);job.tray=dishes;
+  const menu=dishes.filter((_,i)=>i<4||((i-4+variant+stage)%6)<3);
+  job.tables=level.map((dish,i)=>menu[(dish+i*stage)%menu.length]);job.tray=menu;
+  job.extraTables=[variant%4,(variant+2)%4];
+  job.served=0;
   job.done=new Set();job.selected=null;job.workerXY=[50,34];job.walking=false;
   job.servePriority=stage?(variant%job.tables.length):null;
  }
@@ -917,31 +973,18 @@ function setupStage(){
   job.done=new Set();job.selected=null;
  }
  if(id==='clothes'){
-  job.rounds=[...new Set([...level,...levels[(variant+2)%10],...levels[(variant+5)%10],...clothing.keys()])].slice(0,7).map(customer=>clothing[customer]);job.options=clothingOptions(job.rounds[0]);job.fitting=null;
+  job.rounds=shuffle(clothing).slice(0,7);job.options=clothingOptions(job.rounds[0]);job.fitting=null;
  }
  if(id==='drive'){
-  job.obstacles=Array.from({length:7},(_,segment)=>shipObstacles.map((obstacle,i)=>({
-   ...obstacle,x:obstacle.x*level.side*(segment%2?-1:1),z:segment*835+level.distances[i],speed:i%3
-  })).flat());
-  view='ride';drive={z:0,x:0,speed:0,last:0,held:{}};show();
+  job.obstacles=Array.from({length:3},(_,segment)=>shipObstacles.map((obstacle,i)=>({
+   ...obstacle,x:(i===0?0:obstacle.x)*level.side*(segment%2?-1:1),
+   z:segment*980+level.distances[i],speed:obstacle.kind==='bike'?4:9
+  }))).flat();
+  view='ride';drive={z:0,x:0,speed:0,last:0,elapsed:0,held:{}};show();
  } else renderJobs();
 }
 function finishJob(won,note){
  if(job.ended)return;
- if(won&&job.id==='pizza'){
-  job.ovenFinish=Date.now()+10000;
-  if(job.stage+1===roundStages.pizza){
-   const active=job;
-   job.work.baking=true;
-   job.feedback='De laatste pizza staat in de oven.';
-   renderJobs();
-   setTimeout(()=>{
-    if(job!==active||active.ended)return;
-    if(!jobExpired())completeJob(true,'Alle pizza’s zijn gebakken.');
-   },10000);
-   return;
-  }
- }
  if(won&&job.stage+1<(roundStages[job.id]||1)){
   job.stage++;
   job.variant=(job.baseVariant+job.stage*3)%10;
@@ -1025,10 +1068,10 @@ function renderJobs(){
    }
    return;
   }
-  const cards=games.filter(([id])=>finishedGames.has(id)===finishedFolderOpen).map(([id,title])=>
+  const cards=games.filter(([id])=>adjustedGames.has(id)===adjustedFolderOpen).map(([id,title])=>
    jobBtn('open:'+id,'<span class="job-thumb '+id+'" aria-hidden="true"></span><strong>'+title+'</strong>','job-card')).join('');
-  const folder=finishedFolderOpen?jobBtn('finished-folder','← Alle mappen'):finishedGames.size?jobBtn('finished-folder','Technisch klaar · '+finishedGames.size+' spellen','primary'):'';
-  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(finishedFolderOpen?'Technisch klaar':'Testmodus')+'</h1>'+jobBtn('campaign-home','← Terug naar de stad')+folder+jobBtn('open-letter-preview','Bekijk de erfenisbrief')+'<div class="job-list">'+cards+'</div></section>';
+  const folder=adjustedFolderOpen?jobBtn('adjusted-folder','← Alle mappen'):adjustedGames.size?jobBtn('adjusted-folder','Aangepast · '+adjustedGames.size+' spellen','primary'):'';
+  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(adjustedFolderOpen?'Aangepast':'Testmodus')+'</h1>'+jobBtn('campaign-home','← Terug naar de stad')+folder+jobBtn('open-letter-preview','Bekijk de erfenisbrief')+'<div class="job-list">'+cards+'</div></section>';
   return;
  }
  const info=games.find(game=>game[0]===job.id);
@@ -1078,7 +1121,8 @@ function gridGame(){
  const hint=delivery?'<div class="job-meta"><strong>'+job.budget+' stappen</strong><span class="package-row" aria-label="Nog te bezorgen">'+pending.map(c=>'<span class="package-mark" style="--parcel:'+colors[c][1]+'" role="img" aria-label="Pakket '+colors[c][0]+'">'+sprite('crate')+'</span>').join('')+'</span></div>'
  :'<p>Schuif de kratten op de gemarkeerde plekken.</p>';
  const controls=['left','up','down','right'].map(key=>'<button class="arrow" data-job="move:'+key+'" aria-label="'+directionLabels[key]+'">'+icon(key)+'</button>').join('');
- const districtArt=delivery&&job.closedStreet!==undefined?';--district:url(./route-district-'+(job.variant+1)+'.webp)':'';
+ const painted=delivery?deliveryDistrict(job):'';
+ const districtArt=painted?';--district:url('+painted+')':delivery&&job.closedStreet!==undefined?';--district:url(./route-district-'+(job.variant+1)+'.webp)':'';
  return hint+'<div class="board '+'world-board '+(delivery?'city-board maze-board':'warehouse-board')+'" style="--cols:'+job.width+districtArt+'">'+squares+'</div><div class="'+'dpad'+'">'+controls+'</div>'+(!delivery?jobBtn('undo','Zet terug','',!job.history.length):'');
 }
 function choices(items,action,selected=[]){
@@ -1087,7 +1131,7 @@ function choices(items,action,selected=[]){
 const prepSlots=[[10,38,15,14,''],[28,51,43,15,'fry-slot'],[81,45,11,22,'drink-slot'],[93,45,11,22,'drink-slot'],[28,38,15,14,''],[45,38,15,14,'']];
 function counterProduct(name,i){
  const [x,y,w,h,kind]=prepSlots[i];
- return '<button data-job="order:'+i+'" class="product-card '+kind+'" style="--slot-x:'+x+'%;--slot-y:'+y+'%;--slot-w:'+w+'%;--slot-h:'+h+'%" aria-label="'+name+'" '+(job.selected.includes(i)?'disabled':'')+'>'+foodArt(name)+'</button>';
+ return '<button data-job="order:'+i+'" class="product-card '+kind+'" style="--slot-x:'+x+'%;--slot-y:'+y+'%;--slot-w:'+w+'%;--slot-h:'+h+'%" aria-label="'+name+'" '+(job.selected.length>=6?'disabled':'')+'>'+foodArt(name)+'</button>';
 }
 const stockGroups=[
  {name:'Dranken',products:['Sap','Cola','Water','IJsthee']},
@@ -1097,6 +1141,11 @@ const stockGroups=[
  {name:'Zuivel',products:['Melk','Yoghurt','Kaas','Boter']},
  {name:'Voorraadkast',products:['Tomatensaus','Pasta pak','Bonen','Bloem']}
 ];
+function garmentPreview(customer,choice){
+ if(customer>=10)return '<span class="garment-preview new-garment" aria-hidden="true" style="--look:'+(choice-2)*25+'%;--person:'+(customer-10)*100+'%"></span>';
+ const extra=customer>=6;
+ return '<span class="garment-preview'+(!extra&&choice===6?' added-garment':'')+'" aria-hidden="true" style="--garment:'+(choice-3)*(extra||choice===6?100/3:50)+'%;--customer:'+(extra?(customer-6)*100/3:customer*20)+'%"></span>';
+}
 function clothingOptions(customer){
  return shuffle(Array.from({length:customer.length-3},(_,i)=>i+3));
 }
@@ -1113,14 +1162,14 @@ function gameContent(){
  switch(job.id){
   case 'deliver':case 'warehouse':return gridGame();
   case 'orders':return '<p>Klant '+(job.n+1)+' van '+job.rounds.length+'</p><div class="visual-scene scene-orders shelf-scene player-'+job.player+'"><div class="food-shelf" aria-label="Producten in het rek achter de medewerker">'+products.map((name,i)=>counterProduct(name,i)).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(index=>products[index]).map(name=>'<span role="img" aria-label="'+name+'">'+foodArt(name)+'</span>').join('')+'</div><div class="counter-selection" aria-label="Gekozen producten op de toonbank">'+job.selected.map((i,position)=>imageButton('remove-order:'+position,'Haal '+products[i]+' weg',foodArt(products[i]))).join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
-  case 'serve':return '<p>Kies een gerecht en breng het naar de tafel.'+(job.servePriority!==null?' De omrande tafel wacht het langst.':'')+'</p><div class="visual-scene scene-serve cafe-scene seated-cafe">'+job.tables.map((dish,i)=>{const [x,y]=tablesXY[i];const pos='left:'+x+'%;top:'+y+'%';const served=job.done.has(i);return '<span class="guest-reaction '+(served?'is-smiling':'')+'" role="img" aria-label="'+(served?'Blije gast':'Gast aan tafel')+'" style="clip-path:inset('+(y-22)+'% '+(100-x-8)+'% '+(100-y+8)+'% '+(x-8)+'%)"></span><button class="table-pin'+(job.servePriority===i?' priority-table':'')+'" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+(served?', geholpen':'')+'" '+(served?'disabled':'')+'>'+foodArt(dish)+'</button>';}).join('')+'<span class="worker cafe-walker" aria-hidden="true" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"><span class="walker-art"></span><img class="carry-dish" alt="" draggable="false"></span></div><div class="tray full-menu" aria-label="Gerechten in de keuken">'+job.tray.map((item,i)=>imageButton('tray:'+i,item,foodArt(item),job.selected===i)).join('')+'</div>';
+  case 'serve':return '<p>Kies een gerecht en breng het naar de tafel. '+job.served+'/6 gasten geholpen.'+(job.servePriority!==null?' De omrande tafel wacht het langst.':'')+'</p><div class="visual-scene scene-serve cafe-scene seated-cafe">'+job.tables.map((dish,i)=>{const [x,y]=tablesXY[i];const pos='left:'+x+'%;top:'+y+'%';const served=job.done.has(i);return '<span class="guest-reaction '+(served?'is-smiling':'')+'" role="img" aria-label="'+(served?'Blije gast':'Gast aan tafel')+'" style="clip-path:inset('+(y-22)+'% '+(100-x-8)+'% '+(100-y+8)+'% '+(x-8)+'%)"></span><button class="table-pin'+(job.servePriority===i?' priority-table':'')+'" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+(served?', geholpen':'')+'" '+(served?'disabled':'')+'>'+foodArt(dish)+'</button>';}).join('')+'<span class="worker cafe-walker" aria-hidden="true" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"><span class="walker-art"></span><img class="carry-dish" alt="" draggable="false"></span></div><div class="tray full-menu" aria-label="Gerechten in de keuken">'+job.tray.map((item,i)=>imageButton('tray:'+i,item,foodArt(item),job.selected===i)).join('')+'</div>';
   case 'clean':return '<p>Beweeg de medewerker over de vloer en dweil alle vlekken.</p><strong id="dirt-count">'+job.dirt.size+' vlekken over</strong><div class="visual-scene scene-clean world-clean"><div class="clean-play"><div class="worker mop-actor" style="--worker-x:'+(10+((job.cleanTile??12)%5)*20)+'%;--worker-y:'+(10+Math.floor((job.cleanTile??12)/5)*20)+'%" aria-hidden="true"><img src="./mop-'+job.player+'.webp" alt="" draggable="false"></div><div class="board floor clean-board" style="--cols:5">'+Array.from({length:25},(_,i)=>job.cleanObstacles.has(i)?'<span class="tile furniture-tile"><img src="./clean-table.webp" alt="Tafel met stoelen" draggable="false"></span>':'<button data-clean="'+i+'" class="tile floor-tile" aria-label="'+(job.dirt.has(i)?'Vlek':'Schone tegel')+'">'+(job.dirt.has(i)?'<span class="stain '+(job.dirt.get(i)===1?'light':'')+'"></span>':'')+'</button>').join('')+'</div></div></div>';
   case 'shelves':return '<div class="store-heading">'+playerBadge(false,'store-player')+'<p>Sleep de producten naar het juiste schap.</p></div><div class="stock-box" aria-label="Doos met producten"><div class="stock-interior">'+job.items.map(([label],i)=>job.done.has(i)?'<span class="vacated-slot" aria-hidden="true"></span>':imageButton('product:'+i,label,foodArt(label,true))).join('')+'</div></div><div class="shop-shelf staged-shop staged-stock six-stock" aria-label="Winkelschappen">'+job.groups.map((group,i)=>{const count=[...job.done].filter(item=>job.items[item][1]===i).length;return '<div data-shelf="'+i+'" class="drop-zone" aria-label="'+group+' · '+count+' geplaatst" style="--shelf:'+(i%3)*50+'%;--shelf-row:'+Math.floor(i/3)*100+'%"><div class="shelf-goods">'+stockContents(i)+'</div><span class="stock-label">'+group+'</span></div>';}).join('')+'</div>';
   case 'clothes':{
    const row=job.rounds[job.n];
    if(job.fitting)return '<p>Klant '+(job.n+1)+' van '+job.rounds.length+'</p>'+fittingScene(row,job.fitting.choice,'happy')+(job.won?'':jobBtn('next-customer','Volgende klant','primary'));
    const customer=clothing.indexOf(row),extra=customer>=6;
-   return '<p>Klant '+(job.n+1)+' van '+job.rounds.length+'</p>'+fittingScene(row,null,'neutral')+'<div class="choices clothes-rack '+(extra?'extra-options':'')+'" style="--choices:'+job.options.length+'">'+job.options.map(i=>jobBtn('advice:'+i,'<span class="garment-preview'+(!extra&&i===6?' added-garment':'')+'" aria-hidden="true" style="--garment:'+(i-3)*(extra||i===6?100/3:50)+'%;--customer:'+(extra?(customer-6)*100/3:customer*20)+'%"></span><span class="garment-label">'+row[i]+'</span>','product-card')).join('')+'</div>';
+   return '<p>Klant '+(job.n+1)+' van '+job.rounds.length+'</p>'+fittingScene(row,null,'neutral')+'<div class="choices clothes-rack '+(extra?'extra-options':'')+'" style="--choices:'+job.options.length+'">'+job.options.map(i=>jobBtn('advice:'+i,garmentPreview(customer,i)+'<span class="garment-label">'+row[i]+'</span>','product-card')).join('')+'</div>';
   }
  }
 }
@@ -1220,7 +1269,7 @@ function spreadPizza(tile){
 }
 app.addEventListener('pointerdown',event=>{
  const tile=event.target.closest('[data-spread]');
- if(!tile||tile.disabled||job?.id!=='pizza'||job.work.baking||pizzaGesture||job.ended||jobExpired())return;
+ if(!tile||tile.disabled||job?.id!=='pizza'||job.work.bakeUntil||pizzaGesture||job.ended||jobExpired())return;
  event.preventDefault();
  tile.closest('.pizza-dough').setPointerCapture(event.pointerId);
  pizzaGesture={pointer:event.pointerId,job,layer:job.work.sauce.size<4?'sauce':'cheese'};
@@ -1310,9 +1359,9 @@ app.addEventListener('click',event=>{
   button.disabled=true;
   return requestJob(id,button);
  }
- if(type==='finished-folder'&&!job){loadTicket++;finishedFolderOpen=!finishedFolderOpen;return renderJobs();}
+ if(type==='adjusted-folder'&&!job){loadTicket++;adjustedFolderOpen=!adjustedFolderOpen;return renderJobs();}
  if(type==='menu')return leaveJob();
- if(type==='practice'&&!job){careerMode=false;return renderJobs();}
+ if(type==='practice'&&!job){careerMode=false;adjustedFolderOpen=false;return renderJobs();}
  if(type==='open-letter-preview'&&!job&&!careerMode){practiceLetter=true;return renderJobs();}
  if(type==='close-letter-preview'&&!job){practiceLetter=false;return renderJobs();}
 
@@ -1339,12 +1388,20 @@ app.addEventListener('click',event=>{
   return renderJobs();
  }
  if(type==='retry'&&job)return showJobIntro(job.id);
- if(!job||job.ended||job.walking||job.work?.baking||jobExpired())return;
+ if(!job||job.ended||job.walking||jobExpired())return;
  job.feedback='';
  if(type==='work'&&job.work){
   const [,command,value]=action.split(':');
   if(command==='spread'&&event.detail>0)return;
   const result=extraGames.action(job,command,value);
+  if(result.watchPizza){
+   const active=job,work=job.work,ready=work.bakeUntil;
+   setTimeout(()=>{
+    if(job!==active||active.ended||active.work!==work||work.bakeUntil!==ready||jobExpired())return;
+    active.feedback=extraGames.burnPizza(work).note;
+    renderJobs();
+   },ready+4500-Date.now());
+  }
   if(result.done||result.lost)return finishJob(Boolean(result.done),result.note);
   job.feedback=result.note||'';
   return renderJobs();
