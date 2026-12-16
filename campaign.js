@@ -10,9 +10,9 @@ const campaign=(()=>{
   ['Kapper',['salon'],43,46],['Sportschool',['gym'],65,34]
  ];
  const businesses={
-  kiosk:{name:'Kiosk',purchase:3050,stock:200,buffer:250,art:'world-kiosk.webp',jobs:['shelves','cash','closing'],cost:155,base:95,capacity:180},
-  coffee:{name:'Koffiestand',purchase:3150,stock:200,buffer:250,art:'work-coffee.webp',jobs:['opening','coffee','clean'],cost:165,base:100,capacity:188},
-  flowers:{name:'Bloemenkraam',purchase:3100,stock:225,buffer:250,art:'work-flowers.webp',jobs:['stockcheck','flowers','deliver'],cost:160,base:90,capacity:185}
+  kiosk:{name:'Kiosk',purchase:5050,stock:200,buffer:250,art:'world-kiosk.webp',jobs:['shelves','cash','closing'],cost:155,base:95,capacity:180},
+  coffee:{name:'Koffiestand',purchase:5250,stock:200,buffer:250,art:'work-coffee.webp',jobs:['opening','coffee','clean'],cost:165,base:100,capacity:188},
+  flowers:{name:'Bloemenkraam',purchase:5150,stock:225,buffer:250,art:'work-flowers.webp',jobs:['stockcheck','flowers','deliver'],cost:160,base:90,capacity:185}
  };
  const districts=[
   ['Stationswijk','Drukke ochtendspits en hogere standplaatskosten. Vooral interessant voor koffie.'],
