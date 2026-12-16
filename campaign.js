@@ -2,11 +2,11 @@ const campaign=(()=>{
  const key='ondernemersgame-campagne-v1';
  const pay=[[75,25],[120,35],[180,50]],difficulty=['Makkelijk','Normaal','Moeilijk'];
  const places=[
-  ['Bakkerij',['bread','pizza','buying','drive'],26,19],['Café',['coffee','terrace'],71,20],
-  ['Fietsenmaker',['bike','keys','warehouse'],17,42],['Winkel',['shelves','clothes','returns','display'],73,45],
-  ['Restaurant',['serve','orders','reservations','clean'],51,38],['Bloemist',['flowers','gifts','press'],21,67],
-  ['Kiosk',['cash','closing','deliver'],76,70],['Buurtwinkel',['opening','stockcheck','roster'],47,77],
-  ['Kapper',['salon'],43,17],['Sportschool',['gym'],51,64]
+  ['Bakkerij',['bread','pizza','buying','drive'],73,48],['Café',['coffee','terrace'],86,57],
+  ['Fietsenmaker',['bike','keys','warehouse'],94,43],['Winkel',['shelves','clothes','returns','display'],83,43],
+  ['Restaurant',['serve','orders','reservations','clean'],26,60],['Bloemist',['flowers','gifts','press'],28,49],
+  ['Kiosk',['cash','closing','deliver'],53,50],['Buurtwinkel',['opening','stockcheck','roster'],17,53],
+  ['Kapper',['salon'],43,46],['Sportschool',['gym'],65,34]
  ];
  const businesses={
   kiosk:{name:'Kiosk',purchase:3050,stock:200,buffer:250,art:'world-kiosk.webp',jobs:['shelves','cash','closing'],cost:155,base:95,capacity:180},
@@ -108,6 +108,8 @@ const campaign=(()=>{
   const btn=(action,label,cls='')=>button('campaign-'+action,label,cls);
   const title=id=>titles.find(g=>g[0]===id)?.[1]||id;
   const stats='<div class="campaign-stats"><strong>Dag '+s.day+'</strong><b>'+money(s.bank)+'</b><span>'+s.log.length+'/3 klussen</span></div>';
+  const map=markers=>'<div class="city-panel"><div class="city-controls"><button data-city-control="west">← Woonwijk in aanleg</button><button data-city-control="station">Stationsplein</button><button data-city-control="minus" aria-label="Uitzoomen">−</button><button data-city-control="plus" aria-label="Inzoomen">+</button></div>'+
+   '<div class="city-viewport" tabindex="0" aria-label="Wijkkaart. Verschuif of zoom om de wijk te bekijken."><div class="city-world"><img draggable="false" src="./stations-district.webp" alt="">'+markers+'<span class="city-boundary">Woonwijk in aanleg</span></div></div></div>';
   if(s.letter)return stats+'<article class="campaign-letter"><h1>Een brief over opa</h1><p>Je krijgt € 900 uit de erfenis van je opa. Het staat nu bij je spaargeld.</p>'+btn('letter','Ga verder','primary')+'</article>';
   if(page==='catalog'&&!b&&s.day>=3)return stats+'<h1>Bedrijfscatalogus</h1>'+Object.entries(businesses).map(([id,item])=>'<article class="campaign-card"><img src="./'+item.art+'" alt=""><div><h2>'+item.name+'</h2><strong>'+money(startup(item))+' startbedrag</strong><small>Aankoop '+money(item.purchase)+' · voorraad '+money(item.stock)+' · buffer '+money(item.buffer)+'</small></div><div class="campaign-actions">'+btn('goal:'+id,s.goal===id?'Gekozen spaardoel':'Kies als spaardoel')+(s.goal===id&&s.bank>=startup(item)?btn('confirm:'+id,'Bedrijf kopen','primary'):'')+'</div></article>').join('')+btn('home','Terug');
   if(page==='districts'&&b)return stats+'<h1>Wijken</h1><p>Je eerste vestiging staat in de startwijk. Dit zijn de opties voor een volgend filiaal.</p>'+districts.map(([name,detail])=>'<article class="campaign-district"><h2>'+name+'</h2><p>'+detail+'</p></article>').join('')+btn('home','Terug');
@@ -119,12 +121,13 @@ const campaign=(()=>{
   }
   if(b)return stats+'<h1>'+b.name+'</h1><img class="campaign-business" src="./'+b.art+'" alt=""><p>Voorraad en standplaats '+money(b.cost)+' per dag'+(s.employee?' · loon € 40':'')+'</p>'+
    '<div class="campaign-actions">'+(!s.log.length?btn('employee',s.employee?'Medewerker uit dienst':'Medewerker aannemen · € 40/dag'):'')+btn('districts','Bekijk wijken')+'</div>'+
+   map('<button class="city-pin" data-job="campaign-peek:0" aria-label="Mijn zaak: '+b.name+'" style="left:'+({kiosk:53,coffee:86,flowers:28}[s.business])+'%;top:'+({kiosk:50,coffee:57,flowers:49}[s.business])+'%"><b>⌂</b><span>Mijn zaak</span></button>')+
    '<h2>Volgende klus</h2>'+run.offers().map((o,i)=>btn('offer:'+i,title(o.id),'primary')).join('');
   return stats+'<h1>Klussen in de wijk</h1>'+
    (goal?'<p><strong>'+goal.name+'</strong> · '+money(s.bank)+' / '+money(startup(goal))+'</p>':'')+
    (s.day>=3?btn('catalog','Bedrijfscatalogus'): '<p class="campaign-note">Bedrijfscatalogus beschikbaar vanaf dag 3.</p>')+
-   '<div class="campaign-map" aria-label="Wijkkaart">'+run.offers().map((o,i)=>'<button data-job="campaign-offer:'+i+'" aria-label="'+title(o.id)+' bij '+places[o.place][0]+'" style="left:'+places[o.place][2]+'%;top:'+places[o.place][3]+'%">'+(i+1)+'</button>').join('')+'</div>'+
-   '<div class="campaign-offers">'+run.offers().map((o,i)=>btn('offer:'+i,'<strong>'+(i+1)+'. '+title(o.id)+'</strong><small>'+places[o.place][0]+' · '+difficulty[o.level]+' · '+money(pay[o.level][0])+'</small>')).join('')+'</div>';
+   map(run.offers().map((o,i)=>'<button class="city-pin" data-job="campaign-peek:'+i+'" aria-label="'+title(o.id)+' bij '+places[o.place][0]+'" style="left:'+places[o.place][2]+'%;top:'+places[o.place][3]+'%"><b>'+(i+1)+'</b><span>'+places[o.place][0]+'</span></button>').join(''))+ 
+   '<div class="campaign-offers">'+run.offers().map((o,i)=>btn('peek:'+i,'<strong>'+(i+1)+'. '+title(o.id)+'</strong><small>'+places[o.place][0]+' · '+difficulty[o.level]+' · '+money(pay[o.level][0])+'</small>')).join('')+'</div>';
  }
  return {create,render,businesses,startup,money,pay,difficulty};
 })();

@@ -258,8 +258,6 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .campaign-sheet h2{font-size:17px;margin:6px 0}
 .campaign-stats,.campaign-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .campaign-stats{padding:7px;background:#edd7a8;border:1px solid #b8935f;border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums}
-.campaign-map{position:relative;margin:7px 0;aspect-ratio:1.28;border:2px solid #8a6743;border-radius:9px;background:url("./world-neighborhood.webp") center/cover no-repeat}
-.campaign-map button{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;min-height:0;border-radius:50%;padding:0;background:#255541;color:#fff4d8;border:2px solid #ffe6af;box-shadow:0 2px 6px #30231699}
 .campaign-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:8px}
 .campaign-offers button{min-width:0;display:grid;gap:2px;min-height:54px;font-size:13px;background:#f1ddba}
 .campaign-offers small,.campaign-card small,.campaign-note{display:block;font-size:11px;color:#574832}
@@ -272,10 +270,24 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .campaign-log li{display:flex;justify-content:space-between;gap:5px;padding:5px;border-bottom:1px solid #d2b88a}
 .campaign-ledger{display:grid;grid-template-columns:1fr auto;gap:5px;padding:6px;background:#f1dfba}
 .campaign-ledger dd{margin:0;text-align:right}
+
+.city-panel{margin:8px 0}
+.city-controls{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:5px}
+.city-controls button{min-height:39px;padding:4px 7px;font-size:12px}
+.city-controls button[data-city-control="west"]{margin-right:auto}
+.city-viewport{position:relative;height:clamp(260px,83vw,440px);overflow:hidden;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;background:#684932;border:2px solid #83613e;border-radius:10px}
+.city-world{position:absolute;left:0;top:0;transform-origin:0 0}
+.city-world>img{display:block;width:100%;height:100%;pointer-events:none}
+.city-world .city-pin{position:absolute;transform:translate(-50%,-88%);display:grid;justify-items:center;gap:2px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;box-shadow:none}
+.city-pin b{display:grid;place-items:center;width:34px;height:34px;border-radius:50% 50% 50% 12%;background:#235643;color:#fff4d8;border:2px solid #ffe6af;box-shadow:0 2px 6px #302316ad}
+.city-pin span,.city-boundary{background:#fff0d6;color:#304135;padding:3px 7px;border-radius:5px;font-size:11px;white-space:nowrap;box-shadow:0 2px 4px #30231675}
+.city-overview .city-pin span{display:none}
+.city-boundary{position:absolute;left:4%;top:49%;pointer-events:none}
 </style>
 <link rel="stylesheet" href="./extra-games.css">
 </head>
 <body><main id="app"></main>
+<script src="./city-map.js"></script>
 <script src="./campaign.js"></script>
 <script src="./final-workdays.js"></script>
 <script src="./planning-games.js"></script>
@@ -802,7 +814,7 @@ function showJobIntro(id,offer=null){
  const [how,win,lose]=instructions;
  const record=Number.isFinite(bestTimes[id])?timeFormat.format(bestTimes[id]/1000)+' s':'Nog geen tijdrecord';
  app.insertAdjacentHTML('beforeend','<dialog class="job-intro" aria-labelledby="job-intro-title"><h2 id="job-intro-title">'+game[1]+'</h2>'+
-  (offer!==null&&!career.state.business?'<p>'+campaign.difficulty[career.offers()[offer].level]+' · '+campaign.money(campaign.pay[career.offers()[offer].level][0])+' bij succes</p>':'')+
+  (offer!==null&&!career.state.business?'<p>'+campaign.difficulty[career.offers()[offer].level]+' · '+campaign.money(campaign.pay[career.offers()[offer].level][0])+' bij succes · '+campaign.money(campaign.pay[career.offers()[offer].level][1])+' bij verlies</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
   '<p class="intro-record"><strong>Beste tijd</strong><span>'+record+'</span></p><div class="job-actions">'+jobBtn('cancel-intro','Terug')+jobBtn('start-intro:'+id,'Start','primary')+'</div></dialog>');
  const dialog=app.querySelector('.job-intro');
@@ -950,6 +962,8 @@ function renderJobs(){
   if(careerMode){
    app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby campaign-sheet">'+
     campaign.render(career,careerPage,jobBtn,games)+jobBtn('practice','Vrij spelen')+'</section>';
+   const viewport=app.querySelector('.city-viewport');
+   if(viewport)cityMap.attach(viewport);
    return;
   }
   const cards=games.filter(([id])=>finishedGames.has(id)===finishedFolderOpen).map(([id,title])=>
@@ -1227,7 +1241,7 @@ app.addEventListener('click',event=>{
  if(type.startsWith('campaign-')&&!job){
   careerMode=true;
   const action=type.slice(9);
-  if(action==='offer'){
+  if(action==='offer'||action==='peek'){
    const offer=career.offers()[i];
    if(offer)return showJobIntro(offer.id,i);
   }else if(action==='goal')career.goal(id);
