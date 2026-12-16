@@ -64,7 +64,7 @@ const deliveryRoutes=(()=>{
    cuts.sort((a,b)=>a-b);
    let from=point([x,y]);
    for(let j=1;j<cuts.length;j++){
-    const parts=Math.max(1,Math.ceil(Math.sqrt(d)*(cuts[j]-cuts[j-1])/7));
+    const parts=Math.max(1,Math.ceil(Math.sqrt(d)*(cuts[j]-cuts[j-1])/12));
     for(let n=1;n<=parts;n++){
      const t=n===parts?cuts[j]:cuts[j-1]+(cuts[j]-cuts[j-1])*n/parts;
      const to=point([x+t*vx,y+t*vy]);link(from,to);from=to;
@@ -72,6 +72,23 @@ const deliveryRoutes=(()=>{
    }
   }
   return [...nodes.values()];
+ }
+ // Merge straight road points where the player has no turn or delivery choice.
+ function consolidate(nodes,keep){
+  for(const node of nodes){
+   if(keep.has(node))continue;
+   const ends=Object.values(node.edges);
+   if(ends.length!==2)continue;
+   const [a,b]=ends;
+   const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy);
+   if(distance===0||distance>16)continue;
+   const deviation=Math.abs(dx*(node.y-a.y)-dy*(node.x-a.x))/distance;
+   if(deviation>.22)continue;
+   const forward=stepDirection(a,b),back=stepDirection(b,a);
+   if(a.edges[forward]!==node||b.edges[back]!==node)continue;
+   a.edges[forward]=b;
+   b.edges[back]=a;
+  }
  }
  function shortest(start,stops){
   let queue=[[start,0,0]],seen=new Set();
@@ -100,6 +117,7 @@ const deliveryRoutes=(()=>{
    return {code:['R','B','G','Y','P'][i],node,x:node.x+(horizontal?0:offset),y:node.y+(horizontal?offset:0)};
   });
   const start=nearest(layout[0],stops.map(s=>s.node));
+  consolidate(nodes,new Set([start,...stops.map(stop=>stop.node)]));
   const targets=stops.slice(0,4);
   return {name,map,routeIndex,stops,targets,pos:start,heading:routeIndex?180:90,done:new Set(),budget:shortest(start,targets)+[7,5,3][difficulty]};
  }
