@@ -1,6 +1,7 @@
 const campaign=(()=>{
  const key='ondernemersgame-campagne-v1';
  const pay=[[75,25],[120,35],[180,50]],difficulty=['Makkelijk','Normaal','Moeilijk'];
+ const bonusChances=[[50,20],[30,10],[10,5]];
  const places=[
   ['Bakkerij',['bread','pizza','buying','drive'],73,48],['Café',['coffee','terrace'],86,57],
   ['Fietsenmaker',['bike','keys','warehouse'],94,43],['Winkel',['shelves','clothes','returns','display'],83,43],
@@ -54,8 +55,14 @@ const campaign=(()=>{
   function finish(won,quality=0){
    if(!state.active)return false;
    const {id,level}=state.active;
-   const amount=state.business?0:pay[level][won?0:1];
-   state.log.push({id,won,level,amount,quality:won?Math.max(.7,Math.min(1,quality)):0});
+   let multiplier=1;
+   if(won&&!state.business){
+    const [double,triple]=bonusChances[level];
+    const roll=random()*100;
+    multiplier=roll<triple?3:roll<triple+double?2:1;
+   }
+   const amount=state.business?0:pay[level][won?0:1]*multiplier;
+   state.log.push({id,won,level,amount,multiplier,quality:won?Math.max(.7,Math.min(1,quality)):0});
    state.bank+=amount;
    state.active=null;
    if(state.log.length===3){
@@ -115,7 +122,7 @@ const campaign=(()=>{
   if(page==='districts'&&b)return stats+'<h1>Wijken</h1><p>Je eerste vestiging staat in de startwijk. Dit zijn de opties voor een volgend filiaal.</p>'+districts.map(([name,detail])=>'<article class="campaign-district"><h2>'+name+'</h2><p>'+detail+'</p></article>').join('')+btn('home','Terug');
   if(s.summary){
    const r=s.summary;
-   return stats+'<h1>Dagoverzicht</h1><ul class="campaign-log">'+s.log.map(x=>'<li>'+title(x.id)+' <strong>'+(x.won?'Gelukt':'Mislukt')+(b?'':' · '+money(x.amount))+'</strong></li>').join('')+'</ul>'+
+   return stats+'<h1>Dagoverzicht</h1><ul class="campaign-log">'+s.log.map(x=>'<li>'+title(x.id)+' <strong>'+(x.won?'Gelukt':'Mislukt')+(b?'':' · '+money(x.amount)+(x.multiplier>1?' ('+x.multiplier+'×)':''))+'</strong></li>').join('')+'</ul>'+
     (b?'<dl class="campaign-ledger"><dt>Omzet</dt><dd>'+money(r.revenue)+'</dd><dt>Extra opbrengst personeel</dt><dd>'+money(r.boost)+'</dd><dt>Voorraad en standplaats</dt><dd>−'+money(r.cost)+'</dd><dt>Loon</dt><dd>−'+money(r.wages)+'</dd></dl>':'')+
     '<p><strong>'+money(r.net)+' vandaag</strong></p>'+(!b&&s.day>=3?(goal?'<p>'+goal.name+' · nog '+money(Math.max(0,startup(goal)-s.bank))+'</p>':'')+btn('catalog','Catalogus'):'')+btn('next','Nieuwe dag starten','primary');
   }
@@ -127,5 +134,5 @@ const campaign=(()=>{
    (s.day>=3?'<div class="campaign-actions">'+btn('catalog','Bedrijfscatalogus')+'</div>':'')+
    map(run.offers().map((o,i)=>'<button class="city-pin" data-job="campaign-peek:'+i+'" aria-label="'+title(o.id)+' bij '+places[o.place][0]+'" style="left:'+places[o.place][2]+'%;top:'+places[o.place][3]+'%"><span>'+places[o.place][0]+'</span></button>').join(''));
  }
- return {create,render,businesses,startup,money,pay,difficulty};
+ return {create,render,businesses,startup,money,pay,difficulty,bonusChances};
 })();
