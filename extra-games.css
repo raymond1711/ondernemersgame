@@ -347,3 +347,7 @@
 .city-world .city-pin{min-width:44px;min-height:44px;padding:0 2px;align-content:center}
 .city-world .city-pin span{display:block;background:#255541;color:#fff4d8;font-size:11px;padding:4px 7px}
 .city-world .city-boundary{margin:0}
+
+.city-panel .city-viewport{overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;overscroll-behavior-x:contain}
+.city-panel .city-viewport::-webkit-scrollbar{display:none}
+.city-panel .city-world{position:relative}
