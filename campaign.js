@@ -2,16 +2,16 @@ const campaign=(()=>{
  const key='ondernemersgame-campagne-v1';
  const pay=[[75,25],[120,35],[180,50]],difficulty=['Makkelijk','Normaal','Moeilijk'];
  const places=[
-  ['Bakkerij',['bread','pizza','buying','drive'],26,19],['Café',['coffee','terrace'],71,20],
-  ['Fietsenmaker',['bike','keys','warehouse'],17,42],['Winkel',['shelves','clothes','returns','display'],73,45],
-  ['Restaurant',['serve','orders','reservations','clean'],51,38],['Bloemist',['flowers','gifts','press'],21,67],
-  ['Kiosk',['cash','closing','deliver'],76,70],['Buurtwinkel',['opening','stockcheck','roster'],47,77],
-  ['Kapper',['salon'],43,17],['Sportschool',['gym'],51,64]
+  ['Bakkerij',['bread','pizza','buying','drive'],45,46],['Café',['coffee','terrace'],35,57],
+  ['Fietsenmaker',['bike','keys','warehouse'],26,53],['Winkel',['shelves','clothes','returns','display'],87,55],
+  ['Restaurant',['serve','orders','reservations','clean'],17,43],['Bloemist',['flowers','gifts','press'],80,60],
+  ['Kiosk',['cash','closing','deliver'],56,53],['Buurtwinkel',['opening','stockcheck','roster'],94,49],
+  ['Kapper',['salon'],22,47],['Sportschool',['gym'],76,49]
  ];
  const businesses={
-  kiosk:{name:'Kiosk',purchase:3050,stock:200,buffer:250,art:'world-kiosk.webp',jobs:['shelves','cash','closing'],cost:155,base:95,capacity:180},
-  coffee:{name:'Koffiestand',purchase:3150,stock:200,buffer:250,art:'work-coffee.webp',jobs:['opening','coffee','clean'],cost:165,base:100,capacity:188},
-  flowers:{name:'Bloemenkraam',purchase:3100,stock:225,buffer:250,art:'work-flowers.webp',jobs:['stockcheck','flowers','deliver'],cost:160,base:90,capacity:185}
+  kiosk:{name:'Kiosk',place:6,purchase:3050,stock:200,buffer:250,art:'world-kiosk.webp',jobs:['shelves','cash','closing'],cost:155,base:95,capacity:180},
+  coffee:{name:'Koffiestand',place:1,purchase:3150,stock:200,buffer:250,art:'work-coffee.webp',jobs:['opening','coffee','clean'],cost:165,base:100,capacity:188},
+  flowers:{name:'Bloemenkraam',place:5,purchase:3100,stock:225,buffer:250,art:'work-flowers.webp',jobs:['stockcheck','flowers','deliver'],cost:160,base:90,capacity:185}
  };
  const districts=[
   ['Stationswijk','Drukke ochtendspits en hogere standplaatskosten. Vooral interessant voor koffie.'],
@@ -103,6 +103,20 @@ const campaign=(()=>{
   const dismissLetter=()=>{state.letter=false;persist();};
   return {state,offers,start,finish,nextDay,goal,buy,employee,dismissLetter};
  }
+ function map(offers,title,business){
+  return '<section class="district-map" aria-label="Stationswijk">'+
+   '<div class="district-viewport" aria-label="Kaart van de Stationswijk">'+
+   '<div class="district-world"><img src="./stationswijk.webp" alt="" draggable="false">'+
+   '<span class="district-station">Station</span>'+
+   offers.map((o,i)=>{
+    const [name,,x,y]=places[o.place ?? business?.place];
+    return '<button class="district-marker" data-job="campaign-offer:'+i+'" aria-label="'+title(o.id)+' bij '+name+'" style="left:'+x+'%;top:'+y+'%"><span>'+(business?'★':i+1)+'</span><small>'+(business?'Mijn zaak · '+business.name:name)+'</small></button>';
+   }).join('')+'</div>'+
+   '<button class="district-west" data-map="west" aria-label="Woonwijk, binnenkort">← Woonwijk <small>Binnenkort</small></button>'+
+   '<div class="district-zoom"><button data-map="out" aria-label="Uitzoomen">−</button><button data-map="in" aria-label="Inzoomen">+</button></div>'+
+   '</div><p class="campaign-note">Sleep om rond te kijken. Knijp of gebruik + en − om te zoomen.</p>'+
+   '<p class="district-notice" role="status" hidden></p></section>';
+ }
  function render(run,page,button,titles){
   const s=run.state,b=businesses[s.business],goal=businesses[s.goal];
   const btn=(action,label,cls='')=>button('campaign-'+action,label,cls);
@@ -117,13 +131,13 @@ const campaign=(()=>{
     (b?'<dl class="campaign-ledger"><dt>Omzet</dt><dd>'+money(r.revenue)+'</dd><dt>Extra opbrengst personeel</dt><dd>'+money(r.boost)+'</dd><dt>Voorraad en standplaats</dt><dd>−'+money(r.cost)+'</dd><dt>Loon</dt><dd>−'+money(r.wages)+'</dd></dl>':'')+
     '<p><strong>'+money(r.net)+' vandaag</strong></p>'+(!b&&s.day>=3?(goal?'<p>'+goal.name+' · nog '+money(Math.max(0,startup(goal)-s.bank))+'</p>':'')+btn('catalog','Catalogus'):'')+btn('next','Nieuwe dag starten','primary');
   }
-  if(b)return stats+'<h1>'+b.name+'</h1><img class="campaign-business" src="./'+b.art+'" alt=""><p>Voorraad en standplaats '+money(b.cost)+' per dag'+(s.employee?' · loon € 40':'')+'</p>'+
+  if(b)return stats+'<h1>'+b.name+'</h1>'+map(run.offers(),title,b)+'<img class="campaign-business" src="./'+b.art+'" alt=""><p>Voorraad en standplaats '+money(b.cost)+' per dag'+(s.employee?' · loon € 40':'')+'</p>'+
    '<div class="campaign-actions">'+(!s.log.length?btn('employee',s.employee?'Medewerker uit dienst':'Medewerker aannemen · € 40/dag'):'')+btn('districts','Bekijk wijken')+'</div>'+
    '<h2>Volgende klus</h2>'+run.offers().map((o,i)=>btn('offer:'+i,title(o.id),'primary')).join('');
   return stats+'<h1>Klussen in de wijk</h1>'+
    (goal?'<p><strong>'+goal.name+'</strong> · '+money(s.bank)+' / '+money(startup(goal))+'</p>':'')+
    (s.day>=3?btn('catalog','Bedrijfscatalogus'): '<p class="campaign-note">Bedrijfscatalogus beschikbaar vanaf dag 3.</p>')+
-   '<div class="campaign-map" aria-label="Wijkkaart">'+run.offers().map((o,i)=>'<button data-job="campaign-offer:'+i+'" aria-label="'+title(o.id)+' bij '+places[o.place][0]+'" style="left:'+places[o.place][2]+'%;top:'+places[o.place][3]+'%">'+(i+1)+'</button>').join('')+'</div>'+
+   map(run.offers(),title)+
    '<div class="campaign-offers">'+run.offers().map((o,i)=>btn('offer:'+i,'<strong>'+(i+1)+'. '+title(o.id)+'</strong><small>'+places[o.place][0]+' · '+difficulty[o.level]+' · '+money(pay[o.level][0])+'</small>')).join('')+'</div>';
  }
  return {create,render,businesses,startup,money,pay,difficulty};

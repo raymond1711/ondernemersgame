@@ -258,8 +258,16 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .campaign-sheet h2{font-size:17px;margin:6px 0}
 .campaign-stats,.campaign-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .campaign-stats{padding:7px;background:#edd7a8;border:1px solid #b8935f;border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums}
-.campaign-map{position:relative;margin:7px 0;aspect-ratio:1.28;border:2px solid #8a6743;border-radius:9px;background:url("./world-neighborhood.webp") center/cover no-repeat}
-.campaign-map button{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;min-height:0;border-radius:50%;padding:0;background:#255541;color:#fff4d8;border:2px solid #ffe6af;box-shadow:0 2px 6px #30231699}
+.district-viewport{position:relative;overflow:hidden;height:clamp(250px,45vh,420px);border:2px solid #8a6743;border-radius:10px;background:#293b31;touch-action:none;user-select:none;cursor:grab}
+.district-world{position:absolute;left:0;top:0;width:1536px;height:1024px;transform-origin:0 0}
+.district-world>img{display:block;width:100%;height:100%;pointer-events:none}
+.district-station{position:absolute;left:64%;top:24%;transform:translate(-50%,-50%) scale(var(--map-inverse,1));padding:3px 8px;border-radius:6px;background:#f8e6bf;color:#302316;font-weight:700;pointer-events:none}
+.district-viewport button{min-height:44px;background:#255541;color:#fff4d8;border:2px solid #ffe6af;box-shadow:0 2px 6px #30231699}
+.district-viewport .district-marker{position:absolute;width:44px;height:44px;border-radius:50%;padding:0;transform:translate(-50%,-100%) scale(var(--map-inverse,1));transform-origin:50% 100%}
+.district-marker small{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#f8e6bf;color:#302316;border-radius:5px;padding:2px 5px;pointer-events:none}
+.district-world.detailed small,.district-marker:focus-visible small{display:block}
+.district-west{position:absolute;left:8px;top:8px}.district-west small{display:block}
+.district-zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:4px}.district-zoom button{width:44px;padding:0;font-size:21px}
 .campaign-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:8px}
 .campaign-offers button{min-width:0;display:grid;gap:2px;min-height:54px;font-size:13px;background:#f1ddba}
 .campaign-offers small,.campaign-card small,.campaign-note{display:block;font-size:11px;color:#574832}
@@ -277,6 +285,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 </head>
 <body><main id="app"></main>
 <script src="./campaign.js"></script>
+<script src="./district-map.js"></script>
 <script src="./final-workdays.js"></script>
 <script src="./planning-games.js"></script>
 <script src="./extra-games.js"></script>
@@ -950,6 +959,7 @@ function renderJobs(){
   if(careerMode){
    app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby campaign-sheet">'+
     campaign.render(career,careerPage,jobBtn,games)+jobBtn('practice','Vrij spelen')+'</section>';
+   mountDistrictMap(app.querySelector('.district-viewport'));
    return;
   }
   const cards=games.filter(([id])=>finishedGames.has(id)===finishedFolderOpen).map(([id,title])=>
