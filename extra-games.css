@@ -353,7 +353,8 @@
 .city-panel .city-world{position:relative}
 
 /* The map takes the remaining height of the campaign screen. */
-.campaign-sheet.map-screen{display:flex;flex-direction:column;gap:5px;padding:8px;overflow:hidden}
+#app:has(.campaign-sheet.map-screen){min-height:0}
+.campaign-sheet.map-screen{top:76px;max-height:none;display:flex;flex-direction:column;gap:5px;padding:8px;overflow:hidden}
 .map-screen>*{flex-shrink:0}
 .map-screen h1{font-size:clamp(17px,5vw,23px);line-height:1.12;margin:3px 0}
 .map-screen>p{margin:0;font-size:12px}
@@ -363,3 +364,5 @@
 .map-screen .city-controls button[data-city-control="west"]{margin:0}
 .map-screen .city-panel{display:flex;flex:1 1 auto;flex-direction:column;gap:5px;min-height:0;margin:0}
 .map-screen .city-viewport{flex:1 1 auto;min-height:0;width:100%;height:auto;max-width:none;aspect-ratio:auto}
+
+.map-screen .city-controls{flex-shrink:0}
