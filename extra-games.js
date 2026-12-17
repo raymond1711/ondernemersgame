@@ -257,6 +257,11 @@ const extraGames = (() => {
  const detail=(i,classes='')=>'<span aria-hidden="true" class="trial-detail '+classes+'" style="--sprite-x:'+i%4*100/3+'%;--sprite-y:'+Math.floor(i/4)*100/3+'%"></span>';
  const sizes=['Klein','Middel','Groot'];
  const sides=['Boven','Rechts','Onder','Links'];
+ const pizzaDraft=(variant,stage)=>({
+  order:Array.from({length:stage===2?3:2},(_,i)=>(variant+i*(variant%2?3:1))%4),
+  picked:[],sauce:new Set(),cheese:new Set()
+ });
+ const pizzaPrep=job=>job.work.bakeUntil?job.work.next:job.work;
  function burnPizza(w){
   delete w.bakeUntil;
   w.sauce.clear();w.cheese.clear();w.picked=[];
@@ -266,7 +271,7 @@ const extraGames = (() => {
   start(j){
    const v=j.variant;
    j.work=({
-    pizza:()=>({order:Array.from({length:j.stage===2?3:2},(_,i)=>(v+i*(v%2?3:1))%4),picked:[],sauce:new Set(),cheese:new Set()}),
+    pizza:()=>{const draft=j.preparedPizza??pizzaDraft(v,j.stage);delete j.preparedPizza;return draft;},
     bread:()=>{
      const breads=Array.from({length:6},(_,i)=>(i+v)%3);
      const order=breads.map((type,i)=>[type*2+i*4.9,i]).sort(([a],[b])=>a-b);
@@ -297,22 +302,23 @@ const extraGames = (() => {
    };
    switch(j.id){
     case 'pizza':{
-     const phase=w.sauce.size<4?'sauce':w.cheese.size<4?'cheese':'';
+     const draft=pizzaPrep(j)??w, canPrep=Boolean(pizzaPrep(j));
+     const phase=draft.sauce.size<4?'sauce':draft.cheese.size<4?'cheese':'';
      const quadrants=Array.from({length:4},(_,i)=>'<span class="pizza-quarter quarter-'+i+'">'+
-      '<span class="pizza-layer sauce'+(w.sauce.has(i)?' spread':'')+'">'+detail(1)+'</span><span class="pizza-layer cheese'+(w.cheese.has(i)?' spread':'')+'">'+detail(2)+'</span>'+
-      '<button data-job="work:spread:'+i+'" data-spread="'+i+'" aria-label="Bestrijk deel '+(i+1)+'" '+(phase?'':'disabled')+'></button></span>').join('');
-     const pieces=w.picked.map((n,k)=>{
+      '<span class="pizza-layer sauce'+(draft.sauce.has(i)?' spread':'')+'">'+detail(1)+'</span><span class="pizza-layer cheese'+(draft.cheese.has(i)?' spread':'')+'">'+detail(2)+'</span>'+
+      '<button data-job="work:spread:'+i+'" data-spread="'+i+'" aria-label="Bestrijk deel '+(i+1)+'" '+(canPrep&&phase?'':'disabled')+'></button></span>').join('');
+     const pieces=draft.picked.map((n,k)=>{
       const points=[[24,30],[54,21],[70,48],[55,69],[25,62],[44,44]];
       return points.map(([x,y],i)=>'<span class="pizza-bit ingredient-'+n+'" style="--x:'+(x+(k%2?7:-3))+'%;--y:'+(y+(k%2?6:-4))+'%;--angle:'+(i*58+k*21)+'deg"></span>').join('');
      }).join('');
-     const order='<div class="pizza-order"><span class="pizza-customer" aria-hidden="true"></span><p>Ik wil graag '+w.order.map(n=>toppings[n].toLowerCase()).join(' en ')+' op mijn pizza.</p></div>';
-     const oven=iconButton('pizza-oven',w.bakeUntil?'<span class="pizza-oven-light"></span><span class="pizza-oven-gauge"></span>':'','Haal pizza uit de oven','pizza-oven '+(w.bakeUntil?'baking':''),
+     const order='<div class="pizza-order"><span class="pizza-customer" aria-hidden="true"></span><p>Ik wil graag '+draft.order.map(n=>toppings[n].toLowerCase()).join(' en ')+' op mijn pizza.</p></div>';
+     const oven=iconButton('pizza-oven','<span class="pizza-oven-floor"></span>'+(w.bakeUntil?'<span class="pizza-in-oven"></span><span class="pizza-oven-light"></span><span class="pizza-oven-gauge"></span>':''),'Haal pizza uit de oven','pizza-oven '+(w.bakeUntil?'baking':''),
       w.bakeUntil?'style="--oven-delay:'+(-Math.max(0,Date.now()-(w.bakeUntil-6500)))+'ms"':'disabled');
-     const ovenHint=w.bakeUntil?hint('Wacht op groen en tik op de oven.'):'';
+     const ovenHint=w.bakeUntil?hint(canPrep?'Beleg de volgende pizza. Tik op de oven zodra het lampje groen is.':'Wacht op groen en tik op de oven.'):'';
      return ovenHint+scene('pizza',order+oven+'<div class="pizza-dough" aria-label="Pizza op de toonbank">'+detail(0)+quadrants+pieces+'</div>',j.player)+
       hint(phase?(phase==='sauce'?'Verdeel de tomatensaus':'Verdeel de kaas')+' over het deeg. Veeg of tik over alle vier delen.':'Voeg de toppings van de bestelling toe.')+
-      row(toppings.map((label,i)=>iconButton('topping:'+i,detail(pizzaSprites[i])+'<span>'+label+'</span>',label,'trial-option work-secondary',phase?'disabled':'')).join(''))+
-      row(control('clear','Opnieuw beleggen',Boolean(w.bakeUntil))+control('bake','Bak pizza',Boolean(phase||w.bakeUntil)));
+      row(toppings.map((label,i)=>iconButton('topping:'+i,detail(pizzaSprites[i])+'<span>'+label+'</span>',label,'trial-option work-secondary',!canPrep||phase?'disabled':'')).join(''))+
+      row(control('clear','Opnieuw beleggen',!canPrep)+control('bake','Bak pizza',Boolean(phase||w.bakeUntil)));
     }
     case 'bread':return hint('Haal elk brood uit de oven zodra de wijzer in het gouden vak komt.')+
      scene('bread','<div class="trial-ovens">'+w.ready.map((seconds,i)=>{
@@ -350,15 +356,17 @@ const extraGames = (() => {
    const equal=(a,b)=>a.length===b.length&&[...a].sort().every((n,k)=>n===[...b].sort()[k]);
    switch(type){
     case 'spread':{
-     const layer=w.sauce.size<4?w.sauce:w.cheese;
+     const draft=pizzaPrep(j);if(!draft)break;
+     const layer=draft.sauce.size<4?draft.sauce:draft.cheese;
      if(i>=0&&i<4)layer.add(i);
      break;
     }
-    case 'topping':if(!w.bakeUntil&&w.cheese.size===4&&!w.picked.includes(i))w.picked.push(i);break;
-    case 'clear':if(!w.bakeUntil)w.picked=[];break;
+    case 'topping':{const draft=pizzaPrep(j);if(draft?.cheese.size===4&&!draft.picked.includes(i))draft.picked.push(i);break;}
+    case 'clear':{const draft=pizzaPrep(j);if(draft)draft.picked=[];break;}
     case 'bake':
      if(w.bakeUntil)return retry('De pizza zit al in de oven.');
      if(w.sauce.size!==4||w.cheese.size!==4||!equal(w.order,w.picked))return retry('Controleer saus, kaas en toppings.');
+     if(j.stage<2)w.next??=pizzaDraft((j.baseVariant+(j.stage+1)*3)%10,j.stage+1);
      w.bakeUntil=Date.now()+6500;
      return {note:'De pizza zit in de oven.',watchPizza:true};
     case 'pizza-oven':
@@ -366,6 +374,7 @@ const extraGames = (() => {
      if(Date.now()<w.bakeUntil)return retry('De pizza is nog niet gaar. Wacht tot het lampje groen is.');
      if(Date.now()>=w.bakeUntil+4500)return burnPizza(w);
      delete w.bakeUntil;
+     j.preparedPizza=w.next;
      return done('De pizza is uit de oven.');
     case 'oven':{
      if(w.done.has(i))break;
@@ -398,5 +407,5 @@ const extraGames = (() => {
   titles.push([id,title,hint]);
   limits[id]=limit;
  }
- return {titles,limits,sceneArt,start,render,action,burnPizza};
+ return {titles,limits,sceneArt,start,render,action,burnPizza,pizzaPrep};
 })();

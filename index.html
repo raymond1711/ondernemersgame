@@ -1180,15 +1180,17 @@ let pizzaGesture=null;
 function spreadPizza(tile){
  if(!tile||job!==pizzaGesture?.job||job.ended||jobExpired())return;
  const quarter=Number(tile.dataset.spread);
- job.work[pizzaGesture.layer].add(quarter);
+ if(extraGames.pizzaPrep(job)!==pizzaGesture.draft)return;
+ pizzaGesture.draft[pizzaGesture.layer].add(quarter);
  tile.parentElement.querySelector('.'+pizzaGesture.layer).classList.add('spread');
 }
 app.addEventListener('pointerdown',event=>{
  const tile=event.target.closest('[data-spread]');
- if(!tile||tile.disabled||job?.id!=='pizza'||job.work.bakeUntil||pizzaGesture||job.ended||jobExpired())return;
+ if(!tile||tile.disabled||job?.id!=='pizza'||!extraGames.pizzaPrep(job)||pizzaGesture||job.ended||jobExpired())return;
  event.preventDefault();
  tile.closest('.pizza-dough').setPointerCapture(event.pointerId);
- pizzaGesture={pointer:event.pointerId,job,layer:job.work.sauce.size<4?'sauce':'cheese'};
+ const draft=extraGames.pizzaPrep(job);
+ pizzaGesture={pointer:event.pointerId,job,draft,layer:draft.sauce.size<4?'sauce':'cheese'};
  spreadPizza(tile);
 });
 app.addEventListener('pointermove',event=>{
