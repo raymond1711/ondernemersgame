@@ -13,15 +13,24 @@ const planningGames = (() => {
   ['Zuivel',['Melk','Yoghurt','Kaas','Boter','Sap','Broodje','Peer','Bloem']],
   ['Groente',['Paprika','Broccoli','Wortels','Aubergine','Bonen','Tomatensaus','Appel','Banaan']]
  ];
- // Each hotspot sits over the matching object in that shop's artwork.
+ // Hotspots remain invisible; the illustrations and their state changes are the controls.
  const shops=[
-  ['Bakkerij','planning-opening.webp',[[0,51,17],[1,21,49],[2,31,66],[4,84,46],[3,66,79],[5,30,34]]],
-  ['Buurtwinkel','opening-grocery.webp',[[0,48,15],[1,21,45],[2,56,48],[11,35,69],[4,80,40],[3,80,74]]],
-  ['Koffiezaak','opening-coffee.webp',[[0,47,15],[1,19,45],[2,41,57],[9,43,33],[12,56,45],[4,80,40],[3,80,74]]],
-  ['Bloemenzaak','opening-flowers.webp',[[0,48,15],[1,19,45],[2,44,55],[13,44,72],[6,13,22],[4,80,40],[3,80,74]]],
-  ['Pizzeria','opening-pizza.webp',[[0,48,15],[1,19,46],[2,49,60],[8,43,42],[14,36,77],[4,81,39],[3,80,74]]],
-  ['Cadeauwinkel','opening-gifts.webp',[[0,48,15],[1,19,47],[2,45,57],[15,45,76],[16,52,43],[4,80,40],[3,80,74]]]
+  {id:'bakery',name:'Bakkerij',art:'planning-opening.webp',spots:[[0,51,17],[1,21,49],[2,31,66],[4,84,46],[3,66,79],[5,30,34]]},
+  {id:'grocery',name:'Buurtwinkel',art:'opening-grocery-v2.webp',spots:[[0,90,20,19,17],[1,91,50,16,15],[2,90,60,18,12],[11,55,56,19,13],[4,15,43,21,40],[3,38,76,23,26]]},
+  {id:'coffee',name:'Koffiezaak',art:'opening-coffee-v2.webp',spots:[[0,26,21,17,14],[1,7,50,13,15],[2,18,57,19,12],[9,22,31,32,13],[12,29,48,17,15],[4,54,42,22,40],[3,88,73,20,25]]},
+  {id:'flowers',name:'Bloemenzaak',art:'opening-flowers-v2.webp',spots:[[0,89,24,16,16],[1,89,46,16,16],[2,89,60,18,14],[13,54,53,24,19],[6,38,19,17,20],[4,16,38,24,38],[3,10,73,18,24]]},
+  {id:'pizza',name:'Pizzeria',art:'opening-pizza-v2.webp',spots:[[0,22,20,20,20],[1,63,46,16,14],[2,40,67,33,8],[8,22,44,28,21],[14,37,59,32,12],[4,83,42,23,39],[3,10,76,19,24]]},
+  {id:'gifts',name:'Cadeauwinkel',art:'opening-gifts-v2.webp',spots:[[0,88,22,17,17],[1,94,49,12,17],[2,20,55,26,12],[15,72,55,25,12],[16,19,42,23,17],[4,44,45,22,42],[3,9,73,18,24]]}
  ];
+ if(typeof Image!=='undefined')for(const {art} of shops){const preload=new Image();preload.src='./'+art;}
+ const stockStep={grocery:11,coffee:9,flowers:13,pizza:14,gifts:15};
+ const stockContents={
+  grocery:art=>['Appel','Peer','Paprika','Appel'].map(name=>art(name)).join(''),
+  coffee:()=>'<i class="opening-cup"></i>'.repeat(3),
+  flowers:()=>[0,1,2].map(n=>'<i class="opening-flower" style="--sprite-x:'+n*100/3+'%"></i>').join(''),
+  pizza:art=>['Bloem','Paprika','Tomatensaus','Kaas'].map(name=>art(name)).join(''),
+  gifts:()=>'<i class="opening-gift"></i>'.repeat(3)
+ };
  const tables=[2,4,6], times=['12:00','12:30','13:00','13:30','14:00','14:30'];
  const operations=['Licht aan','Kassa starten','Werkplek controleren','Stoepbord buiten zetten','Rolluik openen','Brood aanvullen','Plant water geven','Prijskaartje klaarzetten','Oven opwarmen','Kopjes klaarzetten','Koeling aanzetten','Schap aanvullen','Machine opwarmen','Vazen vullen','Ingrediënten klaarzetten','Cadeaus uitstallen','Inpakpapier klaarleggen'];
  const guestNames=['De Vries','Jansen','Bakker','Visser','Smit','Meijer','De Boer','Mulder','Bos','Van Dijk'];
@@ -62,8 +71,8 @@ const planningGames = (() => {
     break;
    }
    case 'opening':{
-    const [shop,art,spots]=shops[(job.baseVariant+stage*5)%shops.length];
-    job.work={shop,art,spots,order:spots.map(([i])=>i),completed:[]};break;
+    const shop=shops[(job.baseVariant+stage*5)%shops.length];
+    job.work={shop:shop.name,shopId:shop.id,art:shop.art,spots:shop.spots,order:shop.spots.map(([i])=>i),completed:[]};break;
    }
   }
  }
@@ -120,16 +129,24 @@ const planningGames = (() => {
    }
    case 'opening':{
     const complete=w.completed.length===w.order.length;
+    const isBakery=w.shopId==='bakery', opened=w.completed.includes(4);
+    const openingNow=opened&&w.lastStep===4&&Date.now()-w.lastStepAt<750;
+    const stocked=w.completed.includes(stockStep[w.shopId]);
+    const restockNow=stocked&&w.lastStep===stockStep[w.shopId]&&Date.now()-w.lastStepAt<750;
     return '<p><strong>'+w.shop+'</strong> · '+(complete?'Klaar voor de eerste klant!':w.completed.length+'/'+w.order.length+' klaar · Tik op de voorwerpen in de winkel.')+'</p>'+
-     '<div class="opening-new-scene interactive-shop" style="--shop-photo:url(./'+w.art+')">'+
+     '<div class="opening-new-scene interactive-shop shop-'+w.shopId+'" style="--shop-photo:url(./'+w.art+')">'+
+     (isBakery?(opened?'<i class="shop-door'+(openingNow?' rolling-open':'')+'" aria-hidden="true"></i>':'')+
+       (w.completed.includes(5)?'':'<i class="shop-empty-bread" aria-hidden="true"></i>'):
+       '<div class="shop-shutter-mask '+(opened?'shutter-open ':'')+(openingNow?'rolling-open':'')+'" aria-hidden="true"><i class="shop-shutter"></i><i class="shop-shutter-box"></i></div>'+
+       (stocked?'<div class="shop-restock'+(restockNow?' restock-now':'')+'" aria-hidden="true">'+stockContents[w.shopId](art)+'</div>':''))+
      (w.completed.includes(0)?'':'<i class="shop-dim" aria-hidden="true"></i>')+
-     (w.completed.includes(4)?'<i class="'+(w.shop==='Bakkerij'?'shop-door':'new-shop-door')+'" aria-hidden="true"></i>':'')+
-     w.spots.map(([i,x,y])=>{
-      const done=w.completed.includes(i),next=i===w.order[w.completed.length];
-      return button('opening-step:'+i,'<span>'+(done?(i===3?'OPEN':'✓'):next?operations[i]:'')+'</span>',operations[i],
-       'shop-object '+(done?'shop-object-done':next?'shop-object-next':''),'style="--spot-x:'+x+'%;--spot-y:'+y+'%" '+(done?'disabled':''));
+     w.spots.map(([i,x,y,width=22,height=18])=>{
+      const done=w.completed.includes(i);
+      return button('opening-step:'+i,'',operations[i],'shop-object',
+       'style="--spot-x:'+x+'%;--spot-y:'+y+'%;--spot-w:'+width+'%;--spot-h:'+height+'%" '+(done?'disabled':''));
      }).join('')+'</div><ol class="opening-list ordered-opening-steps" aria-label="Stappen in volgorde">'+w.order.map((i,n)=>
       '<li class="'+(n<w.completed.length?'opening-done':n===w.completed.length?'opening-current':'')+'"'+(n===w.completed.length?' aria-current="step"':'')+'>'+operations[i]+'</li>').join('')+'</ol>';
+
 
    }
   }
@@ -182,7 +199,7 @@ const planningGames = (() => {
    case 'opening-step':
     if(!w.order.includes(i)||w.completed.includes(i))return feedback('Deze handeling is nu niet nodig.');
     if(i!==w.order[w.completed.length])return feedback('Volgende stap: '+operations[w.order[w.completed.length]]+'.');
-    w.completed.push(i);
+    w.completed.push(i);w.lastStep=i;w.lastStepAt=Date.now();
     if(w.completed.length===w.order.length)return win('De winkel is open.');
     break;
   }
