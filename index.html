@@ -301,6 +301,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .job-outcome h2{font-size:clamp(28px,8vw,40px);margin:8px 0}
 .outcome-symbol{display:grid;place-items:center;width:54px;height:54px;margin:auto;border-radius:50%;font-size:38px;line-height:1;background:#9c4436;color:white}
 .is-win .outcome-symbol{background:#34734c}.job-outcome .job-actions{justify-content:center}
+.job-sheet:has(.shopping-shelves){touch-action:pan-y pinch-zoom}
 </style>
 <link rel="stylesheet" href="./extra-games.css">
 </head>
@@ -712,7 +713,7 @@ function showResult(){
  dialog.addEventListener('cancel',event=>{event.preventDefault();leaveJob();});
  dialog.showModal();
 }
-const timeLimits={...extraGames.limits,drive:65,orders:50,serve:90,clean:95,shelves:105,clothes:45,cash:110,coffee:110,bike:105,press:110,terrace:95,pizza:115,bread:65,flowers:110,gifts:110,keys:115,reservations:110,salon:115,display:105,stockcheck:110,opening:100,buying:105,gym:105,roster:115,returns:110,closing:105};
+const timeLimits={...extraGames.limits,drive:65,orders:50,serve:90,clean:95,shelves:105,clothes:45,cash:110,coffee:110,bike:105,press:110,terrace:95,pizza:115,bread:42,flowers:110,gifts:110,keys:115,reservations:110,salon:115,display:105,stockcheck:110,opening:100,buying:105,gym:105,roster:115,returns:110,closing:105};
 const timeLeft=()=>Math.max(0,(job.deadline-Date.now())/1000);
 function clockMarkup(inRide=false){
  const fraction=timeLeft(),left=Math.ceil(fraction);
@@ -792,7 +793,7 @@ const jobInstructions={
  salon:['Kies een behandeling en plan die bij Alex of Bo. Laat de kleur bij Noor 30 minuten inwerken vóór het uitspoelen.','Plan alle behandelingen zonder overlap.','De tijd loopt af voordat alle behandelingen zijn ingepland.'],
  display:['Onthoud de etalage vier seconden. Sleep daarna de producten naar de juiste vakken.','Zet alle zes producten goed terug en controleer de etalage.','De tijd loopt af voordat de etalage klopt.'],
  stockcheck:['Vergelijk de datums met de kalender. Haal verlopen artikelen weg en tik de rest van oud naar nieuw aan.','Verwijder de verlopen voorraad en zet de houdbare producten op volgorde.','De tijd loopt af voordat de voorraad goed staat.'],
- opening:['Begin met het licht. Werk daarna de checklist af. Het stoepbord kan pas naar buiten als het rolluik open is.','Voer alle benodigde stappen op tijd uit.','De tijd loopt af voordat de winkel klaar is.'],
+ opening:['Tik op de voorwerpen in de winkel. Begin met het licht. In de bakkerij open je het rolluik vóór je het stoepbord buiten zet.','Voer alle benodigde stappen op tijd uit.','De tijd loopt af voordat de winkel klaar is.'],
  buying:['Tik op producten in de schappen. Tik in de mand om er één terug te leggen.','Vul de mand met precies de producten en aantallen op het lijstje.','De tijd loopt af voordat je mand klopt.'],
  gym:['Lees de wens en het budget van de klant en tik op een abonnement.','Kies voor alle zeven klanten het passende abonnement.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
  roster:['Sleep een medewerker naar een dienst waarvoor die beschikbaar is. Je kunt ook eerst de medewerker en daarna de dienst aantikken.','Plan genoeg medewerkers in voor ochtend, middag en sluiting.','De tijd loopt af voordat beide diensten bezet zijn.'],

@@ -274,10 +274,12 @@ const extraGames = (() => {
     pizza:()=>{const draft=j.preparedPizza??pizzaDraft(v,j.stage);delete j.preparedPizza;return draft;},
     bread:()=>{
      const breads=Array.from({length:6},(_,i)=>(i+v)%3);
-     const order=breads.map((type,i)=>[type*.65+i*2.7,i]).sort(([a],[b])=>a-b);
+     const sequence=shuffle([0,1,2,3,4,5]);
      const ready=Array(6);
-     order.forEach(([delay,i])=>{ready[i]=2.2+delay+(v%3)*.2;});
-     return {startedAt:Date.now(),breads,ready,windows:breads.map(type=>[2.2,2.1,2.5][type]),done:new Set()};
+     sequence.forEach((oven,i)=>{ready[oven]=1.7+i*1.35;});
+     return {startedAt:Date.now(),breads,ready,windows:breads.map(type=>[2.2,2.1,2.5][type]),
+      done:new Set(),reload:new Map(sequence.slice(0,3).map((oven,index)=>[oven,10+index*1.35])),count:0};
+
     },
     flowers:()=>({order:[v%5,(v+2)%5,(v+2)%5,(v+3+Math.floor(v/5))%5],picked:[],previewDone:false}),
     gifts:()=>({item:[0,1,2,3,4,5,1,3,0,4][v],size:[0,0,1,1,2,2][[0,1,2,3,4,5,1,3,0,4][v]],box:-1,folds:[],order:Array.from({length:4},(_,i)=>(i*(v<5?1:3)+v)%4)}),
@@ -320,7 +322,7 @@ const extraGames = (() => {
       row(toppings.map((label,i)=>iconButton('topping:'+i,detail(pizzaSprites[i])+'<span>'+label+'</span>',label,'trial-option work-secondary',!canPrep||phase?'disabled':'')).join(''))+
       row(control('clear','Opnieuw beleggen',!canPrep)+control('bake','Bak pizza',Boolean(phase||w.bakeUntil)));
     }
-    case 'bread':return hint('Haal elk brood uit de oven zodra de wijzer in het gouden vak komt.')+
+    case 'bread':return hint('Broden klaar: '+w.count+'/9 · Haal het brood eruit in het gouden vak.')+
      scene('bread','<div class="trial-ovens">'+w.ready.map((seconds,i)=>{
       const elapsed=Math.max(0,(Date.now()-w.startedAt)/1000),bread=w.breads[i];
       return iconButton('oven:'+i,'<strong>'+breadNames[bread]+'</strong><i class="oven-meter" style="--heat:'+seconds+'s;--bake:'+w.windows[i]+'s;--elapsed:'+(-elapsed)+'s"></i>',
@@ -381,8 +383,13 @@ const extraGames = (() => {
      const elapsed=(Date.now()-w.startedAt)/1000;
      if(elapsed<w.ready[i])return retry('Nog te vroeg. Wacht tot het gouden vak.');
      if(elapsed>w.ready[i]+w.windows[i])return {lost:true,note:'Een plaat is aangebrand.'};
-     w.done.add(i);
-     if(w.done.size===6)return done('Alle broden zijn goudbruin.');
+     w.count++;
+     if(w.reload.has(i)){
+      w.ready[i]=w.reload.get(i);
+      w.breads[i]=(w.breads[i]+1)%3;
+      w.reload.delete(i);
+     }else w.done.add(i);
+     if(w.count===9)return done('Alle broden zijn goudbruin.');
      break;
     }
     case 'stem':if(w.previewDone&&w.picked.length<6)w.picked.push(i);break;

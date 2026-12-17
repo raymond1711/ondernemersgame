@@ -89,8 +89,13 @@ const finalWorkdays=(()=>{
   const scene='<div class="last-work-scene" style="--last-art:url(./'+image+')" aria-hidden="true"></div>';
   const badge=(glyph,label)=>'<span class="game-stat"><i aria-hidden="true">'+glyph+'</i>'+label+'</span>';
   const featureBadge=label=>{
-   const icons={'Per maand':'▦ 1','Jaarcontract':'▦ 12','Overdag':'Ma–vr','Weekend':'Za–zo','Alle uren':'Ma–zo','Avond':'☾','Groepsles':'♟'};
-   return badge(icons[label]||'✓',label);
+   const counts={'Per maand':1,'Jaarcontract':12};
+   if(counts[label])return '<span class="gym-calendar" role="img" aria-label="'+label+'"><b>'+counts[label]+'</b></span>';
+   const active={'Overdag':'1111100','Weekend':'0000011','Alle uren':'1111111','Avond':'1111111'}[label];
+   if(active)return '<span class="gym-days" role="img" aria-label="'+label+'">'+
+    [...'MDWDVZZ'].map((day,i)=>'<i class="'+(active[i]==='1'?'on':'')+'">'+day+'</i>').join('')+
+    (label==='Overdag'?'<b>☀</b>':label==='Avond'?'<b>☾</b>':'')+'</span>';
+   return '<span class="gym-lessons" role="img" aria-label="Groepsles">👥</span>';
   };
   const portrait=i=>'<img class="game-portrait" src="./wardrobe-'+i%10+'-0.webp" alt="">';
   const productName=name=>({Brood:'Baguette',Fruit:'Appel'})[name]||name;
@@ -106,18 +111,18 @@ const finalWorkdays=(()=>{
     const [budget,needs]=wishes[w.cases[Math.min(w.done,w.cases.length-1)]];
     const brief=['≤ € '+budget,...needs];
     const planOrder=plans.map((_,i)=>(i+j.variant+w.done)%plans.length);
-    return scene+'<div class="customer-brief">'+portrait(j.variant+w.done)+'<div>'+brief.map((label,i)=>i===0?badge('€',label):featureBadge(label)).join('')+'</div><small>'+Math.min(w.done+1,w.cases.length)+'/'+w.cases.length+'</small></div>'+
+    return '<div class="customer-brief gym-brief">'+portrait(j.variant+w.done)+'<div class="gym-symbols">'+brief.map((label,i)=>i===0?badge('€',label):featureBadge(label)).join('')+'</div><small>'+Math.min(w.done+1,w.cases.length)+'/'+w.cases.length+'</small></div>'+
      grid(planOrder.map(i=>{const [name,price]=plans[i];return btn('plan-gym:'+i,'<strong>'+name+'</strong>'+badge('€','€ '+price+'/mnd')+
-      '<span class="game-stats">'+features[i].map(featureBadge).join('')+'</span>',name);}).join(''),2);
+      '<span class="gym-symbols">'+features[i].map(featureBadge).join('')+'</span>',name);}).join(''),2);
    }
    case 'roster':
-    return '<p>Sleep twee medewerkers naar elke dienst, minstens één met een sleutel. '+(w.absence?'Een medewerker is uitgevallen. Pas het rooster aan.':'')+'</p><div class="roster-picks">'+w.team.map(({name,available,key},i)=>w.assigned.has(i)||!available.length?'':btn('worker:'+i,portrait(names.indexOf(name))+'<strong>'+name+'</strong>'+
+    return '<p>Sleep twee medewerkers naar elke dienst, minstens één met een sleutel. '+(w.absence?'Een medewerker is uitgevallen. Pas het rooster aan.':'')+'</p><div class="roster-layout"><div class="roster-picks">'+w.team.map(({name,available,key},i)=>w.assigned.has(i)||!available.length?'':btn('worker:'+i,portrait(names.indexOf(name))+'<strong>'+name+'</strong>'+
      '<small>'+(available.map(slot=>['Ochtend','Middag','Sluiting'][slot]).join(' · ')||'Afwezig')+(key?' · Sleutel':'')+'</small>',name,w.selected===i)).join('')+'</div>'+
-     grid(['Ochtend','Middag','Sluiting'].map((name,i)=>{
+     '<div class="roster-board">'+['Ochtend','Middag','Sluiting'].map((name,i)=>{
       const people=[...w.assigned].filter(([,slot])=>slot===i).map(([id])=>id);
       const slots=Array.from({length:Math.max(w.need[i],people.length)},(_,n)=>people[n]===undefined?'<i class="roster-slot"></i>':'<span data-roster-person="'+people[n]+'" title="'+w.team[people[n]].name+'">'+portrait(names.indexOf(w.team[people[n]].name))+'<small>'+w.team[people[n]].name+'</small></span>').join('');
       return '<div class="roster-shift shift-'+i+'">'+btn('shift:'+i,'<strong>'+name+' · '+people.length+'/'+w.need[i]+'</strong><span class="roster-staff">'+slots+'</span>',name)+'</div>';
-     }).join(''),3)+main('roster-check','Controleer rooster');
+     }).join('')+'</div></div>'+main('roster-check','Controleer rooster');
    case 'returns':{
     const [product,days,receipt,condition,wish,canRepair]=returnCases[w.cases[Math.min(w.done,w.cases.length-1)]];
     const icons=['€','↔','⚒','×'];

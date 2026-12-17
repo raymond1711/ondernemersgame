@@ -13,13 +13,17 @@ const planningGames = (() => {
   ['Zuivel',['Melk','Yoghurt','Kaas','Boter','Sap','Broodje','Peer','Bloem']],
   ['Groente',['Paprika','Broccoli','Wortels','Aubergine','Bonen','Tomatensaus','Appel','Banaan']]
  ];
+ // Each hotspot sits over the matching object in that shop's artwork.
  const shops=[
-  ['Bakkerij','planning-opening.webp',5],['Buurtwinkel','cohesive-grocery.webp',7],
-  ['Koffiezaak','work-coffee.webp',9],['Bloemenzaak','work-flowers.webp',6],
-  ['Pizzeria','work-pizza.webp',8],['Cadeauwinkel','work-gifts.webp',7]
+  ['Bakkerij','planning-opening.webp',[[0,51,17],[1,21,49],[2,31,66],[4,84,46],[3,66,79],[5,30,34]]],
+  ['Buurtwinkel','cohesive-grocery.webp',[[0,49,10],[2,50,91],[10,17,60],[7,83,49],[11,51,56]]],
+  ['Koffiezaak','work-coffee.webp',[[0,50,12],[2,52,77],[9,53,28],[12,51,52],[6,9,47]]],
+  ['Bloemenzaak','work-flowers.webp',[[0,70,12],[2,52,84],[6,19,49],[13,83,55],[7,91,36]]],
+  ['Pizzeria','work-pizza-empty.webp',[[0,71,12],[2,53,79],[8,75,46],[14,16,56],[7,89,31]]],
+  ['Cadeauwinkel','work-gifts.webp',[[0,70,12],[2,52,81],[15,17,51],[16,80,54],[7,88,35]]]
  ];
  const tables=[2,4,6], times=['12:00','12:30','13:00','13:30','14:00','14:30'];
- const operations=['Licht aan','Kassa starten','Werkplek controleren','Stoepbord buiten zetten','Rolluik openen','Brood aanvullen','Plant water geven','Prijskaartje klaarzetten','Oven opwarmen','Kopjes klaarzetten'];
+ const operations=['Licht aan','Kassa starten','Werkplek controleren','Stoepbord buiten zetten','Rolluik openen','Brood aanvullen','Plant water geven','Prijskaartje klaarzetten','Oven opwarmen','Kopjes klaarzetten','Koeling aanzetten','Schap aanvullen','Machine opwarmen','Vazen vullen','Ingrediënten klaarzetten','Cadeaus uitstallen','Inpakpapier klaarleggen'];
  const guestNames=['De Vries','Jansen','Bakker','Visser','Smit','Meijer','De Boer','Mulder','Bos','Van Dijk'];
  const win=note=>({done:true,note});
  const feedback=note=>({note});
@@ -28,13 +32,21 @@ const planningGames = (() => {
   if(finalWorkdays.shows(job.id))return finalWorkdays.start(job);
   const v=job.variant, stage=job.stage||0;
   switch(job.id){
-   case 'reservations':job.work={groups:[[2,v%2,2],[4,v%2,2],[6,(v>>1)%2,2],[2,3,2],[4,3,2],[6,4,2],[2,5,1]],names:Array.from({length:7},(_,i)=>guestNames[(v+i)%guestNames.length]),assigned:new Map(),selected:0};break;
-   case 'salon':
-    job.work={tasks:[
-     {label:'Noor · Kleur aanbrengen',duration:1},{label:'Noor · Uitspoelen en föhnen',duration:1+v%2},
-     {label:'Sam · Knippen',duration:2},{label:v%3?'Jules · Föhnen':'Jules · Knippen',duration:v%3?1:2},{label:'Robin · Knippen',duration:2},
-     {label:'Alex · Föhnen',duration:1,staff:stage?1:0}
-    ],assigned:new Map(),selected:0};break;
+   case 'reservations':job.work={groups:shuffle([[2,v%2,2],[4,v%2,2],[6,(v>>1)%2,2],[2,3,2],[4,3,2],[6,4,2],[2,5,1]]),names:Array.from({length:7},(_,i)=>guestNames[(v+i)%guestNames.length]),assigned:new Map(),selected:0};break;
+   case 'salon':{
+    const customer=i=>guestNames[(v+i*3)%guestNames.length];
+    const treatment=(i,service,duration,staff)=>({label:customer(i)+' · '+service,duration,staff});
+    const tasks=[{...treatment(0,'Kleur aanbrengen',1),kind:'colour'}];
+    const other=shuffle([
+     treatment(1,v%2?'Knippen':'Föhnen',v%2?2:1),
+     treatment(2,v%3?'Pony bijwerken':'Wassen en föhnen',v%3?1:2),
+     treatment(3,v%2?'Wassen en föhnen':'Knippen',2),
+     treatment(4,v%3?'Föhnen':'Baard trimmen',1,stage?1:0)
+    ]);
+    const rinse={...treatment(0,'Uitspoelen',1+v%2),kind:'rinse'};
+    other.splice(1+v%3,0,rinse);
+    job.work={tasks:[...tasks,...other],slots:6,assigned:new Map(),selected:0};break;
+   }
    case 'display':{
     const [category,products]=categories[v%categories.length];
     const main=products.slice(0,4),extra=products.slice(4);
@@ -50,8 +62,8 @@ const planningGames = (() => {
     break;
    }
    case 'opening':{
-    const [shop,art,special]=shops[(job.baseVariant+stage*5)%shops.length];
-    job.work={shop,art,order:[...new Set([0,1,2,4,3,special,v%2?6:7])],completed:[]};break;
+    const [shop,art,spots]=shops[(job.baseVariant+stage*5)%shops.length];
+    job.work={shop,art,spots,order:spots.map(([i])=>i),completed:[]};break;
    }
   }
  }
@@ -83,12 +95,12 @@ const planningGames = (() => {
     const task=w.tasks[w.selected];
     const tasks=task?'<strong>'+task.label+'</strong> · '+task.duration*15+' min'+(task.staff===undefined?'':' · '+(task.staff===0?'Alex':'Bo')):'Alle afspraken staan in het boek';
     const staff=['Alex','Bo'];
-    const schedule=['09:00','09:15','09:30','09:45','10:00'].map((label,t)=>'<strong>'+label+'</strong>'+staff.map((employee,s)=>{
+    const schedule=['09:00','09:15','09:30','09:45','10:00','10:15'].map((label,t)=>'<strong>'+label+'</strong>'+staff.map((employee,s)=>{
      const entry=[...w.assigned].find(([task,where])=>where.staff===s&&t>=where.time&&t<where.time+w.tasks[task].duration);
      const note=entry?(t===entry[1].time?ink(w.tasks[entry[0]].label,entry[0]===w.lastWritten):'<span class="book-continuation" aria-label="Bezet door vorige afspraak"></span>'):'—';
-     return '<div class="salon-column salon-'+s+'">'+btn('assign-salon:'+(s*5+t),note,employee+' om '+label,false,Boolean(entry))+'</div>';
+     return '<div class="salon-column salon-'+s+'">'+btn('assign-salon:'+(s*w.slots+t),note,employee+' om '+label,false,Boolean(entry))+'</div>';
     }).join('')).join('');
-    return '<p>Plan Noors uitspoelbeurt pas nadat de kleur 30 minuten heeft ingewerkt. In die tijd kunnen medewerkers anderen helpen.</p>'+book('Binnengekomen kappersafspraken',tasks,grid('<strong>Tijd</strong><strong>Alex</strong><strong>Bo</strong>'+schedule,3));
+    return '<p>Plan de uitspoelbeurt pas nadat de kleur 30 minuten heeft ingewerkt. In die tijd kunnen medewerkers anderen helpen.</p>'+book('Binnengekomen kappersafspraken',tasks,grid('<strong>Tijd</strong><strong>Alex</strong><strong>Bo</strong>'+schedule,3));
    }
    case 'display':{
     const values=w.previewDone?w.placed:w.pattern;
@@ -102,19 +114,20 @@ const planningGames = (() => {
     const items=w.dates.map((day,i)=>{
      if(w.phase==='sort'&&(w.discarded.has(i)||w.ordered.includes(i)))return '<span class="stock-gap"></span>';
      return btn('stock-item:'+i,art(products[i])+'<span>'+labelDate(w.today,day)+'</span>',products[i]+' · '+labelDate(w.today,day),w.discarded.has(i));
-    }).join('');
-    return calendar+'<p><strong>'+w.category+'</strong> · '+(w.phase==='check'?'Tik op alle producten met een datum vóór vandaag.':'Groepeer dezelfde producten, van oudste naar nieuwste datum per soort.')+'</p><div class="date-shelf">'+items+'</div>'+
+    });
+    return calendar+'<p><strong>'+w.category+'</strong> · '+(w.phase==='check'?'Tik op alle producten met een datum vóór vandaag.':'Groepeer dezelfde producten, van oudste naar nieuwste datum per soort.')+'</p><div class="date-shelf three-shelves">'+[0,1,2].map(n=>'<div class="physical-shelf">'+items.slice(n*3,n*3+3).join('')+'</div>').join('')+'</div>'+
      (w.phase==='check'?check('stock-sort','Controleer afvoer'):'<div class="stock-front" aria-label="Vooraan in het schap">'+w.ordered.map(i=>'<span>'+art(products[i])+'<small>'+labelDate(w.today,w.dates[i])+'</small></span>').join('')+'</div>'+check('stock-undo','Laatste terug')+check('stock-check','Controleer de volgorde'));
    }
    case 'opening':{
-    const effects=['','💶','✓','OPEN','🚪','🥖','🌿','🏷','🔥','☕'];
     const complete=w.completed.length===w.order.length;
-    return '<p><strong>'+w.shop+'</strong> · '+(complete?'Klaar voor de eerste klant!':'Maak de winkel klaar. Begin met het licht.')+'</p>'+
-     '<div class="opening-new-scene" style="--shop-photo:url(./'+w.art+')">'+
+    return '<p><strong>'+w.shop+'</strong> · '+(complete?'Klaar voor de eerste klant!':w.completed.length+'/'+w.order.length+' klaar · Tik op de voorwerpen in de winkel.')+'</p>'+
+     '<div class="opening-new-scene interactive-shop" style="--shop-photo:url(./'+w.art+')">'+
      (w.completed.includes(0)?'':'<i class="shop-dim" aria-hidden="true"></i>')+
-     (w.completed.includes(2)?'<i class="inspection-sheen" aria-hidden="true">✓</i>':'')+
-     '<div class="opening-status">'+w.completed.map(i=>effects[i]?'<span>'+effects[i]+'</span>':'').join('')+'</div></div>'+
-     '<div class="opening-actions">'+w.order.map(i=>button('opening-step:'+i,(w.completed.includes(i)?'✓ ': '')+operations[i],operations[i],'work-secondary',w.completed.includes(i)?'disabled':'')).join('')+'</div>';
+     w.spots.map(([i,x,y])=>{
+      const done=w.completed.includes(i);
+      return button('opening-step:'+i,'<span>'+(done?'✓':operations[i])+'</span>',operations[i],
+       'shop-object '+(done?'shop-object-done':''),'style="--spot-x:'+x+'%;--spot-y:'+y+'%" '+(done?'disabled':''));
+     }).join('')+'</div>';
    }
   }
  }
@@ -140,10 +153,10 @@ const planningGames = (() => {
    }
    case 'assign-salon':{
     const task=w.tasks[w.selected];if(!task)break;
-    const staff=Math.floor(i/5),time=i%5;
+    const staff=Math.floor(i/w.slots),time=i%w.slots;
     if(task.staff!==undefined&&task.staff!==staff)return feedback('Deze klant heeft een specifieke medewerker gevraagd.');
-    if(time+task.duration>5)return feedback('Die behandeling past hier niet meer.');
-    if(w.selected===1&&(!w.assigned.has(0)||time<w.assigned.get(0).time+3))return feedback('Plan eerst de kleuring en houd 30 minuten inwerktijd vrij.');
+    if(time+task.duration>w.slots)return feedback('Die behandeling past hier niet meer.');
+    if(task.kind==='rinse'&&(!w.assigned.has(0)||time<w.assigned.get(0).time+3))return feedback('Plan eerst de kleuring en houd 30 minuten inwerktijd vrij.');
     if([...w.assigned].some(([n,when])=>when.staff===staff&&overlaps(time,task.duration,when.time,w.tasks[n].duration)))return feedback('Deze medewerker is dan bezet.');
     w.lastWritten=w.selected;w.lastWriteAt=Date.now();
     w.assigned.set(w.selected,{staff,time});
