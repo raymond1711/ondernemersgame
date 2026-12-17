@@ -455,3 +455,8 @@
 .interactive-shop .shop-object{position:absolute;left:var(--spot-x);top:var(--spot-y);transform:translate(-50%,-50%);width:22%;height:18%;padding:0 2px;min-height:35px;background:transparent;border:0;box-shadow:none;display:grid;place-items:end center;touch-action:manipulation}
 .shop-object span{background:#fff1cfec;color:#372718;font-size:10px;line-height:1.15;padding:2px 4px;border-radius:4px}
 .interactive-shop .shop-object-done{opacity:1}.shop-object-done span{background:#2d684b;color:white;animation:inspect-workbench .45s ease-out both}
+.ordered-opening-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;margin:6px 0;padding:6px 6px 6px 25px;list-style:decimal;background:#fff0d6;border-radius:7px;font-size:12px}
+.ordered-opening-steps .opening-current{color:#235841;font-weight:800}.ordered-opening-steps .opening-done{text-decoration:line-through;color:#4b6c4a}
+.interactive-shop .shop-object span:empty{display:none}.interactive-shop .shop-door{position:absolute;pointer-events:none}
+.interactive-shop:has(.new-shop-door) .shop-object{z-index:2}
+.new-shop-door{position:absolute;left:71%;top:13%;width:21%;height:46%;pointer-events:none;border-radius:22% 22% 0 0;background:linear-gradient(180deg,#65442f 0 9%,#1d2224 10%,#352f2d 68%,#af7854 100%);box-shadow:inset 4px 0 #523529,inset -4px 0 #49302a}

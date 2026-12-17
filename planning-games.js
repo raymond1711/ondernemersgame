@@ -16,11 +16,11 @@ const planningGames = (() => {
  // Each hotspot sits over the matching object in that shop's artwork.
  const shops=[
   ['Bakkerij','planning-opening.webp',[[0,51,17],[1,21,49],[2,31,66],[4,84,46],[3,66,79],[5,30,34]]],
-  ['Buurtwinkel','cohesive-grocery.webp',[[0,49,10],[2,50,91],[10,17,60],[7,83,49],[11,51,56]]],
-  ['Koffiezaak','work-coffee.webp',[[0,50,12],[2,52,77],[9,53,28],[12,51,52],[6,9,47]]],
-  ['Bloemenzaak','work-flowers.webp',[[0,70,12],[2,52,84],[6,19,49],[13,83,55],[7,91,36]]],
-  ['Pizzeria','work-pizza-empty.webp',[[0,71,12],[2,53,79],[8,75,46],[14,16,56],[7,89,31]]],
-  ['Cadeauwinkel','work-gifts.webp',[[0,70,12],[2,52,81],[15,17,51],[16,80,54],[7,88,35]]]
+  ['Buurtwinkel','opening-grocery.webp',[[0,48,15],[1,21,45],[2,56,48],[11,35,69],[4,80,40],[3,80,74]]],
+  ['Koffiezaak','opening-coffee.webp',[[0,47,15],[1,19,45],[2,41,57],[9,43,33],[12,56,45],[4,80,40],[3,80,74]]],
+  ['Bloemenzaak','opening-flowers.webp',[[0,48,15],[1,19,45],[2,44,55],[13,44,72],[6,13,22],[4,80,40],[3,80,74]]],
+  ['Pizzeria','opening-pizza.webp',[[0,48,15],[1,19,46],[2,49,60],[8,43,42],[14,36,77],[4,81,39],[3,80,74]]],
+  ['Cadeauwinkel','opening-gifts.webp',[[0,48,15],[1,19,47],[2,45,57],[15,45,76],[16,52,43],[4,80,40],[3,80,74]]]
  ];
  const tables=[2,4,6], times=['12:00','12:30','13:00','13:30','14:00','14:30'];
  const operations=['Licht aan','Kassa starten','Werkplek controleren','Stoepbord buiten zetten','Rolluik openen','Brood aanvullen','Plant water geven','Prijskaartje klaarzetten','Oven opwarmen','Kopjes klaarzetten','Koeling aanzetten','Schap aanvullen','Machine opwarmen','Vazen vullen','Ingrediënten klaarzetten','Cadeaus uitstallen','Inpakpapier klaarleggen'];
@@ -123,11 +123,14 @@ const planningGames = (() => {
     return '<p><strong>'+w.shop+'</strong> · '+(complete?'Klaar voor de eerste klant!':w.completed.length+'/'+w.order.length+' klaar · Tik op de voorwerpen in de winkel.')+'</p>'+
      '<div class="opening-new-scene interactive-shop" style="--shop-photo:url(./'+w.art+')">'+
      (w.completed.includes(0)?'':'<i class="shop-dim" aria-hidden="true"></i>')+
+     (w.completed.includes(4)?'<i class="'+(w.shop==='Bakkerij'?'shop-door':'new-shop-door')+'" aria-hidden="true"></i>':'')+
      w.spots.map(([i,x,y])=>{
-      const done=w.completed.includes(i);
-      return button('opening-step:'+i,'<span>'+(done?'✓':operations[i])+'</span>',operations[i],
-       'shop-object '+(done?'shop-object-done':''),'style="--spot-x:'+x+'%;--spot-y:'+y+'%" '+(done?'disabled':''));
-     }).join('')+'</div>';
+      const done=w.completed.includes(i),next=i===w.order[w.completed.length];
+      return button('opening-step:'+i,'<span>'+(done?(i===3?'OPEN':'✓'):next?operations[i]:'')+'</span>',operations[i],
+       'shop-object '+(done?'shop-object-done':next?'shop-object-next':''),'style="--spot-x:'+x+'%;--spot-y:'+y+'%" '+(done?'disabled':''));
+     }).join('')+'</div><ol class="opening-list ordered-opening-steps" aria-label="Stappen in volgorde">'+w.order.map((i,n)=>
+      '<li class="'+(n<w.completed.length?'opening-done':n===w.completed.length?'opening-current':'')+'"'+(n===w.completed.length?' aria-current="step"':'')+'>'+operations[i]+'</li>').join('')+'</ol>';
+
    }
   }
  }
@@ -178,8 +181,7 @@ const planningGames = (() => {
     return w.ordered.length===w.dates.length-w.discarded.size&&w.ordered.every((n,k)=>{if(!k)return true;const prior=w.ordered[k-1];return w.products[n]===w.products[prior]?w.dates[n]>=w.dates[prior]:!w.ordered.slice(0,k).some(i=>w.products[i]===w.products[n]);})?win('De voorraad staat op datum.'):feedback('Houd dezelfde producten bij elkaar en sorteer per soort van oud naar nieuw.');
    case 'opening-step':
     if(!w.order.includes(i)||w.completed.includes(i))return feedback('Deze handeling is nu niet nodig.');
-    if(i!==0&&!w.completed.includes(0))return feedback('Doe eerst het licht aan.');
-    if(i===3&&!w.completed.includes(4))return feedback('Open eerst het rolluik.');
+    if(i!==w.order[w.completed.length])return feedback('Volgende stap: '+operations[w.order[w.completed.length]]+'.');
     w.completed.push(i);
     if(w.completed.length===w.order.length)return win('De winkel is open.');
     break;
