@@ -1,6 +1,6 @@
 const finalWorkdays=(()=>{
  const games={
-  buying:['Spoedinkoop','Vergelijk leveranciers en koop op tijd genoeg voorraad in.','menu-buying.webp',38],
+  buying:['Spoedinkoop','Vul je mand met de aantallen op het boodschappenlijstje.','menu-buying.webp',38],
   gym:['Abonnementen verkopen','Kies een passend sportschoolabonnement.','menu-gym.webp',35],
   roster:['Personeelsrooster maken','Vul de diensten met beschikbare medewerkers.','menu-roster.webp',40],
   returns:['Retouren afhandelen','Bekijk de bon en kies wat de winkel kan aanbieden.','menu-returns.webp',40],
@@ -50,19 +50,17 @@ const finalWorkdays=(()=>{
   if(condition==='ongeopend'&&days<=30)return wish==='Andere maat'?1:0;
   return 3;
  }
+ const groceries=['Melk','Baguette','Kaas','Paprika','Appel','Druiven','Croissant','Sap','Banaan','Yoghurt','Broccoli','Broodje'];
+ const dayLabel=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short',year:'numeric'});
+ const returnProducts=['Trui','Koffiezetter','Koptelefoon','Jas','Broek','Lamp'];
  const shows=id=>Object.hasOwn(games,id);
  function start(j){
   const v=j.variant;
   switch(j.id){
    case 'buying':{
-    const goal=[8+v%3,6+v%4];
-    const goods=['Brood','Melk','Fruit','Sap','Kaas'];
-    j.work={goal,names:[goods[v%5],goods[(v+1+Math.floor(v/5))%5]],budget:6000+v*80,picked:new Set(),
-     offers:goal.flatMap((n,i)=>[
-      {i,n:j.stage&&i===0?n-3:n,cost:j.stage&&i===0?1620:2800+i*100,days:1},
-      {i,n:j.stage&&i===0?3:n+2,cost:j.stage&&i===0?1280:3900,days:1},
-      {i,n:n+5,cost:2400,days:2}
-     ])};
+    const shelf=Array.from({length:12},(_,i)=>groceries[(v+i*(v%2?5:7))%12]);
+    const goal=new Map([0,2,5,9].map((i,n)=>[shelf[i],2+(v+n*3)%4]));
+    j.work={shelf,goal,basket:new Map()};
     break;
    }
    case 'gym':j.work={cases:Array.from({length:7},(_,i)=>(v+i*5)%wishes.length),done:0};break;
@@ -90,46 +88,49 @@ const finalWorkdays=(()=>{
   const main=(cmd,label)=>button(cmd,label,label,'primary');
   const scene='<div class="last-work-scene" style="--last-art:url(./'+image+')" aria-hidden="true"></div>';
   const badge=(glyph,label)=>'<span class="game-stat"><i aria-hidden="true">'+glyph+'</i>'+label+'</span>';
+  const featureBadge=label=>{
+   const icons={'Per maand':'▦ 1','Jaarcontract':'▦ 12','Overdag':'Ma–vr','Weekend':'Za–zo','Alle uren':'Ma–zo','Avond':'☾','Groepsles':'♟'};
+   return badge(icons[label]||'✓',label);
+  };
   const portrait=i=>'<img class="game-portrait" src="./wardrobe-'+i%10+'-0.webp" alt="">';
   const productName=name=>({Brood:'Baguette',Fruit:'Appel'})[name]||name;
   const moneyPicture=c=>'<span class="currency '+(c>=500?'note':'coin')+' cash-'+c+'">'+(c<100?c+' ct':c/100+' €')+'</span>';
   switch(j.id){
    case 'buying':{
-    const selected=[...w.picked].reduce((sum,i)=>sum+w.offers[i].cost,0);
-    const goals=w.names.map((name,i)=>{
-     const qty=[...w.picked].reduce((sum,k)=>sum+(w.offers[k].i===i&&w.offers[k].days===1?w.offers[k].n:0),0);
-     return '<span>'+art(productName(name))+'<strong>'+qty+' / '+w.goal[i]+'</strong></span>';
-    }).join('');
-    return scene+(j.stage?'<p>Een leverancier kan minder leveren. Vul de bestelling aan bij een tweede leverancier.</p>':'')+'<div class="supplier-board">'+goals+badge('€',euro(selected)+' / '+euro(w.budget))+'</div>'+
-     grid(w.offers.map(({i,n,cost,days},k)=>btn('supply:'+k,
-      '<span class="supplier-product">'+art(productName(w.names[i]))+' × '+n+'</span><span class="game-stats">'+badge('€',euro(cost))+badge('◷',days+' d')+'</span>',
-      w.names[i]+' · '+n+' stuks · '+euro(cost)+' · '+days+' dag(en)',w.picked.has(k))).join(''),2)+main('buy-now','Bestel voor morgen');
+    const list=[...w.goal].map(([name,n])=>'<span class="'+((w.basket.get(name)||0)===n?'list-ticked':'')+'">'+art(name)+'<strong>'+name+' '+(w.basket.get(name)||0)+'/'+n+'</strong></span>').join('');
+    const basket=[...w.basket].filter(([,n])=>n>0).map(([name,n])=>btn('basket-remove:'+w.shelf.indexOf(name),art(name)+'<b>'+n+'×</b>',name+' uit mand')).join('');
+    return '<div class="shopping-list" aria-label="Boodschappenlijst">'+list+'</div><div class="shopping-shelves">'+w.shelf.map((name,i)=>btn('supply:'+i,art(name)+'<small>'+name+'</small>',name+' in mand')).join('')+'</div>'+
+     '<div class="shopping-basket" aria-label="Boodschappenmand">'+(basket||'Mand is leeg')+'</div><small>Tik in de mand om één product terug te leggen.</small>'+main('buy-now','Controleer de mand');
    }
    case 'gym':{
     const [budget,needs]=wishes[w.cases[Math.min(w.done,w.cases.length-1)]];
     const brief=['≤ € '+budget,...needs];
     const planOrder=plans.map((_,i)=>(i+j.variant+w.done)%plans.length);
-    return scene+'<div class="customer-brief">'+portrait(j.variant+w.done)+'<div>'+brief.map((label,i)=>badge(i===0?'€':'✓',label)).join('')+'</div><small>'+Math.min(w.done+1,w.cases.length)+'/'+w.cases.length+'</small></div>'+
+    return scene+'<div class="customer-brief">'+portrait(j.variant+w.done)+'<div>'+brief.map((label,i)=>i===0?badge('€',label):featureBadge(label)).join('')+'</div><small>'+Math.min(w.done+1,w.cases.length)+'/'+w.cases.length+'</small></div>'+
      grid(planOrder.map(i=>{const [name,price]=plans[i];return btn('plan-gym:'+i,'<strong>'+name+'</strong>'+badge('€','€ '+price+'/mnd')+
-      '<span class="game-stats">'+features[i].map(label=>badge('•',label)).join('')+'</span>',name);}).join(''),2);
+      '<span class="game-stats">'+features[i].map(featureBadge).join('')+'</span>',name);}).join(''),2);
    }
    case 'roster':
-    return '<p>Sleep twee medewerkers naar elke dienst, minstens één met een sleutel. '+(w.absence?'Een medewerker is uitgevallen. Pas het rooster aan.':'')+'</p><div class="roster-picks">'+w.team.map(({name,available,key},i)=>btn('worker:'+i,portrait(names.indexOf(name))+'<strong>'+name+'</strong>'+
+    return '<p>Sleep twee medewerkers naar elke dienst, minstens één met een sleutel. '+(w.absence?'Een medewerker is uitgevallen. Pas het rooster aan.':'')+'</p><div class="roster-picks">'+w.team.map(({name,available,key},i)=>w.assigned.has(i)||!available.length?'':btn('worker:'+i,portrait(names.indexOf(name))+'<strong>'+name+'</strong>'+
      '<small>'+(available.map(slot=>['Ochtend','Middag','Sluiting'][slot]).join(' · ')||'Afwezig')+(key?' · Sleutel':'')+'</small>',name,w.selected===i)).join('')+'</div>'+
      grid(['Ochtend','Middag','Sluiting'].map((name,i)=>{
       const people=[...w.assigned].filter(([,slot])=>slot===i).map(([id])=>id);
-      const slots=Array.from({length:Math.max(w.need[i],people.length)},(_,n)=>people[n]===undefined?'<i class="roster-slot"></i>':'<span data-roster-person="'+people[n]+'" title="'+w.team[people[n]].name+'">'+portrait(names.indexOf(w.team[people[n]].name))+'</span>').join('');
-      return btn('shift:'+i,'<strong>'+name+' · '+people.length+'/'+w.need[i]+'</strong><span class="roster-staff">'+slots+'</span>',name);
-     }).join(''),2)+main('roster-check','Controleer rooster');
+      const slots=Array.from({length:Math.max(w.need[i],people.length)},(_,n)=>people[n]===undefined?'<i class="roster-slot"></i>':'<span data-roster-person="'+people[n]+'" title="'+w.team[people[n]].name+'">'+portrait(names.indexOf(w.team[people[n]].name))+'<small>'+w.team[people[n]].name+'</small></span>').join('');
+      return '<div class="roster-shift shift-'+i+'">'+btn('shift:'+i,'<strong>'+name+' · '+people.length+'/'+w.need[i]+'</strong><span class="roster-staff">'+slots+'</span>',name)+'</div>';
+     }).join(''),3)+main('roster-check','Controleer rooster');
    case 'returns':{
     const [product,days,receipt,condition,wish,canRepair]=returnCases[w.cases[Math.min(w.done,w.cases.length-1)]];
     const icons=['€','↔','⚒','×'];
-    return scene+'<div class="customer-brief">'+portrait(j.variant+w.done)+'<div class="return-receipt">'+
-     '<strong>'+product+'</strong>'+badge('▤',receipt?'Bon aanwezig':'Geen bon')+badge('◷',days+' dagen geleden')+badge('□',condition)+
-     badge('→',wish)+(condition==='defect'?badge('⚒',canRepair?'Reparatie mogelijk':'Reparatie onmogelijk'):'')+
-     '</div><small>'+Math.min(w.done+1,w.cases.length)+'/'+w.cases.length+'</small></div>'+
+    const bought=new Date();bought.setDate(bought.getDate()-days);
+    const productTile=returnProducts.indexOf(product);
+    const item='<span class="return-product '+(condition==='defect'?'is-defect':'')+'" role="img" aria-label="'+product+', '+condition+'" style="--product-x:'+(productTile%3*50)+'%;--product-y:'+(productTile>=3?100:0)+'%"></span>';
+    return '<div class="return-counter"><div class="return-customer">'+portrait(j.variant+w.done)+item+
+     '<p class="return-speech">Ik wil graag '+({'Geld terug':'mijn geld terug','Andere maat':'een andere maat','Reparatie':'een reparatie'}[wish])+'.</p></div>'+
+     '<div class="return-receipt"><strong>'+(receipt?'Kassabon':'Geen bon')+'</strong><div>'+item+' '+product+'</div>'+
+     (receipt?'<div>'+dayLabel.format(bought)+'<br>'+days+' dagen geleden</div>':'<div>Aankoop volgens klant: '+days+' dagen geleden</div>')+
+     '<div>'+condition+(condition==='defect'?(canRepair?' · reparatie mogelijk':' · reparatie onmogelijk'):'')+'</div></div></div>'+
      '<div class="return-rules"><span>Bon vereist. Ongeopend binnen 30 dagen: terugbetalen of ruilen volgens de klantwens.</span><span>Defect met bon: repareren als het kan, anders omruilen.</span></div>'+
-     grid(returnOptions.map((option,i)=>btn('return-answer:'+i,'<b class="return-symbol" aria-hidden="true">'+icons[i]+'</b>'+option,option)).join(''),2);
+     '<div class="return-choices">'+grid(returnOptions.map((option,i)=>btn('return-answer:'+i,'<b class="return-symbol" aria-hidden="true">'+icons[i]+'</b>'+option,option)).join(''),2)+'</div>';
    }
    case 'closing':{
     const total=[...w.sorted].reduce((sum,i)=>sum+w.pieces[i],0);
@@ -137,11 +138,12 @@ const finalWorkdays=(()=>{
     return '<div class="closing-cash-scene">'+scene+'<div class="closing-display"><span>Geteld <b>'+euro(total)+'</b></span><span>Volgens kassa <b>'+euro(w.expected)+'</b></span></div></div>'+
      (ready?'<p class="closing-balance">'+(total===w.expected?'Kassa klopt':total>w.expected?'Overschot '+euro(total-w.expected):'Tekort '+euro(w.expected-total))+'</p>'+main('seal','Sluit de kassa'):
       '<p>Sleep het geld van de toonbank naar het juiste vak.</p><div class="closing-counter">'+w.pieces.map((value,i)=>w.sorted.has(i)||w.misplaced===i?'<span></span>':btn('cash-piece:'+i,moneyPicture(value),euro(value),w.selected===i)).join('')+'</div>'+
+      (w.misplaced!==null?'<div class="cash-found">'+btn('cash-return','Terugleggen', 'Geld uit verkeerd vak terugleggen')+'</div>':'')+
       '<div class="cash-drawer closing-tray">'+units.map((value,i)=>{
        const count=[...w.sorted].filter(k=>w.pieces[k]===value).length;
        const wrong=w.misplaced!==null&&i===(units.indexOf(w.pieces[w.misplaced])+1)%units.length;
        return '<div>'+btn('cash-slot:'+i,moneyPicture(value)+(count?'<small>'+count+'×</small>':''),'Vak '+euro(value))+
-        (wrong?btn('cash-return',moneyPicture(w.pieces[w.misplaced]),'Haal '+euro(w.pieces[w.misplaced])+' uit het verkeerde vak'):'')+'</div>';
+        (wrong?'<span class="wrong-cash" aria-label="Geld in verkeerd vak">!</span>':'')+'</div>';
       }).join('')+'</div>');
    }
   }
@@ -149,14 +151,16 @@ const finalWorkdays=(()=>{
  function action(j,command,i){
   const w=j.work;
   switch(command){
-   case 'supply':if(w.picked.has(i))w.picked.delete(i);else w.picked.add(i);break;
-   case 'buy-now':{
-    const orders=[...w.picked].map(k=>w.offers[k]);
-    if(orders.some(o=>o.days>1))return hint('Een leverancier levert te laat.');
-    if(orders.reduce((sum,o)=>sum+o.cost,0)>w.budget)return hint('Dit is boven je budget.');
-    if(!w.goal.every((n,i)=>orders.filter(o=>o.i===i).reduce((sum,o)=>sum+o.n,0)>=n))return hint('Je hebt nog niet genoeg voorraad.');
-    return win('De juiste voorraad komt morgen binnen.');
+   case 'supply':{
+    const name=w.shelf[i];if(name)w.basket.set(name,(w.basket.get(name)||0)+1);break;
    }
+   case 'basket-remove':{
+    const name=w.shelf[i],count=w.basket.get(name)||0;
+    if(count>1)w.basket.set(name,count-1);else w.basket.delete(name);break;
+   }
+   case 'buy-now':
+    if(w.goal.size!==w.basket.size||[...w.goal].some(([name,n])=>w.basket.get(name)!==n))return hint('De mand klopt nog niet. Controleer het lijstje.');
+    return win('Je hebt precies de juiste boodschappen.');
    case 'plan-gym':
     if(!fitsPlan(...wishes[w.cases[w.done]].slice(0,2),i)){j.deadline-=3000;return hint('Vergelijk de tijden, voorwaarden en het budget. −3 s');}
     if(++w.done===w.cases.length)return win('Alle klanten hebben een passend abonnement.');

@@ -712,7 +712,7 @@ function showResult(){
  dialog.addEventListener('cancel',event=>{event.preventDefault();leaveJob();});
  dialog.showModal();
 }
-const timeLimits={...extraGames.limits,drive:65,orders:50,serve:90,clean:95,shelves:105,clothes:45,cash:110,coffee:110,bike:105,press:110,terrace:95,pizza:115,bread:110,flowers:110,gifts:110,keys:115,reservations:110,salon:115,display:105,stockcheck:110,opening:100,buying:105,gym:105,roster:115,returns:110,closing:105};
+const timeLimits={...extraGames.limits,drive:65,orders:50,serve:90,clean:95,shelves:105,clothes:45,cash:110,coffee:110,bike:105,press:110,terrace:95,pizza:115,bread:65,flowers:110,gifts:110,keys:115,reservations:110,salon:115,display:105,stockcheck:110,opening:100,buying:105,gym:105,roster:115,returns:110,closing:105};
 const timeLeft=()=>Math.max(0,(job.deadline-Date.now())/1000);
 function clockMarkup(inRide=false){
  const fraction=timeLeft(),left=Math.ceil(fraction);
@@ -724,7 +724,7 @@ function resetTimer(){
  job.deadline=job.limit?Date.now()+job.limit*1000:null;
 }
 function jobExpired(){
- if(!job||job.ended||!job.deadline||Date.now()<job.deadline)return false;
+ if(!job||job.ended||job.work?.openingPreview||!job.deadline||Date.now()<job.deadline)return false;
  finishJob(false,'De tijd is op.');
  return true;
 }
@@ -793,7 +793,7 @@ const jobInstructions={
  display:['Onthoud de etalage vier seconden. Sleep daarna de producten naar de juiste vakken.','Zet alle zes producten goed terug en controleer de etalage.','De tijd loopt af voordat de etalage klopt.'],
  stockcheck:['Vergelijk de datums met de kalender. Haal verlopen artikelen weg en tik de rest van oud naar nieuw aan.','Verwijder de verlopen voorraad en zet de houdbare producten op volgorde.','De tijd loopt af voordat de voorraad goed staat.'],
  opening:['Begin met het licht. Werk daarna de checklist af. Het stoepbord kan pas naar buiten als het rolluik open is.','Voer alle benodigde stappen op tijd uit.','De tijd loopt af voordat de winkel klaar is.'],
- buying:['Vergelijk aantallen, prijzen en levertijden. Selecteer de aanbiedingen die je wilt bestellen.','Koop genoeg van beide producten binnen je budget, met levering binnen één dag.','De tijd loopt af voordat je de bestelling plaatst.'],
+ buying:['Tik op producten in de schappen. Tik in de mand om er één terug te leggen.','Vul de mand met precies de producten en aantallen op het lijstje.','De tijd loopt af voordat je mand klopt.'],
  gym:['Lees de wens en het budget van de klant en tik op een abonnement.','Kies voor alle zeven klanten het passende abonnement.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
  roster:['Sleep een medewerker naar een dienst waarvoor die beschikbaar is. Je kunt ook eerst de medewerker en daarna de dienst aantikken.','Plan genoeg medewerkers in voor ochtend, middag en sluiting.','De tijd loopt af voordat beide diensten bezet zijn.'],
  returns:['Lees per klant de bongegevens en de retourregels. Tik op de passende oplossing.','Handel alle zeven retouren correct af.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
@@ -836,7 +836,7 @@ async function requestJob(id,button){
   :id==='clean'?['./world-clean.webp','./clean-table.webp','./mop-'+playerChoice+'.webp']
   :id==='cash'?[extraGames.sceneArt(id,'man'),extraGames.sceneArt(id,'vrouw')]
   :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice),...({
-   pizza:['./trial-details.webp','./pizza-slices.webp','./wrapped-bouquets.webp'],
+   pizza:['./work-pizza-empty'+(playerChoice==='man'?'-man':'')+'.webp','./trial-details.webp','./pizza-slices.webp','./wrapped-bouquets.webp'],
    flowers:['./trial-props.webp','./wrapped-bouquets.webp'],
    gifts:['./trial-props.webp','./trial-details.webp'],
    keys:['./modern-key-head.webp','./modern-key-blade.webp'],
@@ -917,6 +917,18 @@ function setupStage(){
 }
 function finishJob(won,note){
  if(job.ended)return;
+ if(won&&job.id==='opening'&&!job.work.openingPreview){
+  const active=job;
+  job.work.openingPreview=true;
+  job.feedback=note;
+  renderJobs();
+  setTimeout(()=>{
+   if(job!==active||active.ended)return;
+   if(active.deadline)active.deadline+=2400;
+   finishJob(true,note);
+  },2400);
+  return;
+ }
  if(won&&job.stage+1<(roundStages[job.id]||1)){
   job.stage++;
   job.variant=(job.baseVariant+job.stage*3)%10;
@@ -1306,7 +1318,7 @@ app.addEventListener('click',event=>{
   return renderJobs();
  }
  if(type==='retry'&&job)return showJobIntro(job.id);
- if(!job||job.ended||job.walking||jobExpired())return;
+ if(!job||job.ended||job.walking||job.work?.openingPreview||jobExpired())return;
  job.feedback='';
  if(type==='work'&&job.work){
   const [,command,value]=action.split(':');

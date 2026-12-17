@@ -40,7 +40,7 @@ const extraGames = (() => {
  const price = cents => money.format(cents/100);
  const iconButton = (action,visual,label,classes='',attrs='') =>
   '<button type="button" class="'+classes+'" data-job="work:'+action+'" aria-label="'+label+'" '+attrs+'>'+visual+'</button>';
- const scene = (id,content='',player) => '<div class="visual-scene work-scene work-'+id+(player?' player-'+player:'')+'" style="--work-picture:url('+sceneArt(id,player)+')">'+content+'</div>';
+ const scene = (id,content='',player,background=sceneArt(id,player)) => '<div class="visual-scene work-scene work-'+id+(player?' player-'+player:'')+'" style="--work-picture:url('+background+')">'+content+'</div>';
  const done = note => ({done:true,note});
  const retry = note => ({note});
  function start(job){
@@ -274,9 +274,9 @@ const extraGames = (() => {
     pizza:()=>{const draft=j.preparedPizza??pizzaDraft(v,j.stage);delete j.preparedPizza;return draft;},
     bread:()=>{
      const breads=Array.from({length:6},(_,i)=>(i+v)%3);
-     const order=breads.map((type,i)=>[type*2+i*4.9,i]).sort(([a],[b])=>a-b);
+     const order=breads.map((type,i)=>[type*.65+i*2.7,i]).sort(([a],[b])=>a-b);
      const ready=Array(6);
-     order.forEach(([delay,i])=>{ready[i]=6+delay+(v%3)*.4;});
+     order.forEach(([delay,i])=>{ready[i]=2.2+delay+(v%3)*.2;});
      return {startedAt:Date.now(),breads,ready,windows:breads.map(type=>[2.2,2.1,2.5][type]),done:new Set()};
     },
     flowers:()=>({order:[v%5,(v+2)%5,(v+2)%5,(v+3+Math.floor(v/5))%5],picked:[],previewDone:false}),
@@ -312,10 +312,10 @@ const extraGames = (() => {
       return points.map(([x,y],i)=>'<span class="pizza-bit ingredient-'+n+'" style="--x:'+(x+(k%2?7:-3))+'%;--y:'+(y+(k%2?6:-4))+'%;--angle:'+(i*58+k*21)+'deg"></span>').join('');
      }).join('');
      const order='<div class="pizza-order"><span class="pizza-customer" aria-hidden="true"></span><p>Ik wil graag '+draft.order.map(n=>toppings[n].toLowerCase()).join(' en ')+' op mijn pizza.</p></div>';
-     const oven=iconButton('pizza-oven','<span class="pizza-oven-floor"></span>'+(w.bakeUntil?'<span class="pizza-in-oven"></span><span class="pizza-oven-light"></span><span class="pizza-oven-gauge"></span>':''),'Haal pizza uit de oven','pizza-oven '+(w.bakeUntil?'baking':''),
+     const oven=iconButton('pizza-oven',w.bakeUntil?'<span class="pizza-oven-light"></span><span class="pizza-oven-gauge"></span>':'','Haal pizza uit de oven','pizza-oven '+(w.bakeUntil?'baking':''),
       w.bakeUntil?'style="--oven-delay:'+(-Math.max(0,Date.now()-(w.bakeUntil-6500)))+'ms"':'disabled');
      const ovenHint=w.bakeUntil?hint(canPrep?'Beleg de volgende pizza. Tik op de oven zodra het lampje groen is.':'Wacht op groen en tik op de oven.'):'';
-     return ovenHint+scene('pizza',order+oven+'<div class="pizza-dough" aria-label="Pizza op de toonbank">'+detail(0)+quadrants+pieces+'</div>',j.player)+
+     return ovenHint+scene('pizza',order+oven+'<div class="pizza-dough" aria-label="Pizza op de toonbank">'+detail(0)+quadrants+pieces+'</div>',j.player,w.bakeUntil?sceneArt('pizza',j.player):'./work-pizza-empty'+(j.player==='man'?'-man':'')+'.webp')+
       hint(phase?(phase==='sauce'?'Verdeel de tomatensaus':'Verdeel de kaas')+' over het deeg. Veeg of tik over alle vier delen.':'Voeg de toppings van de bestelling toe.')+
       row(toppings.map((label,i)=>iconButton('topping:'+i,detail(pizzaSprites[i])+'<span>'+label+'</span>',label,'trial-option work-secondary',!canPrep||phase?'disabled':'')).join(''))+
       row(control('clear','Opnieuw beleggen',!canPrep)+control('bake','Bak pizza',Boolean(phase||w.bakeUntil)));
@@ -343,7 +343,7 @@ const extraGames = (() => {
      return hint('Kies een passende doos voor: '+gifts[w.item].toLowerCase()+'.')+
       scene('gifts','<div class="trial-gifts">'+boxes+'<div class="trial-present size-'+w.size+(j.won?' wrapped':'')+'" role="img" aria-label="'+gifts[w.item]+'">'+(j.won?'':detail(8+w.item))+'</div></div>',j.player)+
       (w.folds.length?hint('Gevouwen: '+w.folds.length+' van 4'):hint('Onthoud de vouwvolgorde: '+w.order.map(n=>sides[n]).join(' → ')))+
-      row(buttons('fold',sides))+row(control('tape','Plak dicht'));
+      '<div class="fold-pad">'+buttons('fold',sides)+'</div>'+row(control('tape','Plak dicht'));
     }
     case 'keys':return hint('Kies een plek op de sleutel en vijl die tot hij aansluit op het voorbeeld.')+
      chart(w.target,'Voorbeeld')+chart(w.cuts,'Kopie',w.at)+
