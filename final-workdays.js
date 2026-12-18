@@ -1,7 +1,7 @@
 const finalWorkdays=(()=>{
  const games={
   buying:['Spoedinkoop','Vul je mand met de aantallen op het boodschappenlijstje.','menu-buying.webp',38],
-  gym:['Abonnementen verkopen','Kies een passend sportschoolabonnement.','menu-gym.webp',35],
+  gym:['Abonnementen verkopen','Stel een abonnement samen dat aansluit op de klantwensen.','menu-gym.webp',35],
   roster:['Personeelsrooster maken','Vul de diensten met beschikbare medewerkers.','menu-roster.webp',40],
   returns:['Retouren afhandelen','Bekijk de bon en kies wat de winkel kan aanbieden.','menu-returns.webp',40],
   closing:['Kassa afsluiten','Sorteer munten en biljetten in de kassalade.','menu-closing.webp',38]
@@ -10,25 +10,19 @@ const finalWorkdays=(()=>{
  const names=['Sam','Jules','Robin','Noor','Alex','Bo','Kim','Dani','Tess','Charlie'];
  const units=[50,100,200,500,1000,2000];
  const euro=cents=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(cents/100);
- const plans=[
-  ['Daluren',19,'Doordeweeks vóór 16.00 uur'],
-  ['Flex',27,'Alle uren, maandelijks opzegbaar'],
-  ['Jaar',23,'Alle uren, jaarcontract'],
-  ['Groepsles',32,'Alle uren en groepslessen, maandelijks opzegbaar']
+ const gymOptions=[
+  {label:'Sporttijden',choices:['Daluren (ma–vr tot 16.00)','Doordeweeks alle uren','Alle dagen alle uren']},
+  {label:'Looptijd',choices:['Maandelijks opzegbaar','Jaarcontract']},
+  {label:'Groepslessen',choices:['Geen groepslessen','Inclusief groepslessen']}
  ];
- // The budget is one constraint alongside opening hours, contract and lessons.
- const wishes=[
-  [19,['Overdag'],0],[22,['Overdag'],0],[23,['Weekend','Jaarcontract'],2],
-  [26,['Avond','Jaarcontract'],2],[27,['Weekend','Per maand'],1],
-  [29,['Avond','Per maand'],1],[31,['Weekend','Per maand'],1],
-  [32,['Groepsles','Per maand'],3],[38,['Avond','Groepsles'],3],
-  [40,['Weekend','Groepsles','Per maand'],3],[25,['Avond'],2],
-  [36,['Overdag','Jaarcontract'],2]
+ const gymWishes=[
+  ['Ik sport alleen op werkdagen vóór 16.00 uur.','Op werkdagen wil ik ook in de avond kunnen sporten. In het weekend hoeft het niet.','Ik wil op alle dagen kunnen sporten, ook in het weekend.'],
+  ['Ik wil elke maand kunnen opzeggen.','Ik vind een contract voor een heel jaar prima.'],
+  ['Ik train zelfstandig, zonder groepslessen.','Ik wil daarnaast groepslessen kunnen volgen.']
  ];
- const features=[['Overdag'],['Alle uren','Per maand'],['Alle uren','Jaarcontract'],['Alle uren','Groepsles','Per maand']];
- const fitsPlan=(budget,needs,i)=>plans[i][1]<=budget&&needs.every(need=>
-  features[i].includes(need)||(['Overdag','Avond','Weekend'].includes(need)&&features[i].includes('Alle uren'))
- );
+ const gymCase=n=>[n%3,Math.floor(n/3)%2,Math.floor(n/6)%2];
+ const shifts=['Ochtend','Middag','Sluiting'];
+ const staffDetails=person=>person.available.length?person.available.map(i=>shifts[i]).join(' · ')+' · '+(person.key?'Met sleutel':'Geen sleutel'):'Afwezig';
  const returnOptions=['Terugbetalen','Omruilen','Reparatie aanbieden','Retour weigeren'];
  const returnCases=[
   ['Trui',7,true,'ongeopend','Geld terug',false],
@@ -63,7 +57,7 @@ const finalWorkdays=(()=>{
     j.work={shelf,goal,basket:new Map()};
     break;
    }
-   case 'gym':j.work={cases:Array.from({length:7},(_,i)=>(v+i*5)%wishes.length),done:0};break;
+   case 'gym':j.work={cases:Array.from({length:7},(_,i)=>(v+i*5)%12),done:0,choices:[null,null,null]};break;
    case 'roster':{
     const availability=[[0],[0,2],[0,1],[1],[1,2],[2],[1,2]];
     j.work={need:[2,2,2],team:availability.map((available,i)=>({
@@ -88,15 +82,6 @@ const finalWorkdays=(()=>{
   const main=(cmd,label)=>button(cmd,label,label,'primary');
   const scene='<div class="last-work-scene" style="--last-art:url(./'+image+')" aria-hidden="true"></div>';
   const badge=(glyph,label)=>'<span class="game-stat"><i aria-hidden="true">'+glyph+'</i>'+label+'</span>';
-  const featureBadge=label=>{
-   const counts={'Per maand':1,'Jaarcontract':12};
-   if(counts[label])return '<span class="gym-calendar" role="img" aria-label="'+label+'"><b>'+counts[label]+'</b></span>';
-   const active={'Overdag':'1111100','Weekend':'0000011','Alle uren':'1111111','Avond':'1111111'}[label];
-   if(active)return '<span class="gym-days" role="img" aria-label="'+label+'">'+
-    [...'MDWDVZZ'].map((day,i)=>'<i class="'+(active[i]==='1'?'on':'')+'">'+day+'</i>').join('')+
-    (label==='Overdag'?'<b>☀</b>':label==='Avond'?'<b>☾</b>':'')+'</span>';
-   return '<span class="gym-lessons" role="img" aria-label="Groepsles">👥</span>';
-  };
   const portrait=i=>'<img class="game-portrait" src="./wardrobe-'+i%10+'-0.webp" alt="">';
   const productName=name=>({Brood:'Baguette',Fruit:'Appel'})[name]||name;
   const moneyPicture=c=>'<span class="currency '+(c>=500?'note':'coin')+' cash-'+c+'">'+(c<100?c+' ct':c/100+' €')+'</span>';
@@ -108,21 +93,25 @@ const finalWorkdays=(()=>{
      '<div class="shopping-basket" aria-label="Boodschappenmand">'+(basket||'Mand is leeg')+'</div><small>Tik in de mand om één product terug te leggen.</small>'+main('buy-now','Controleer de mand');
    }
    case 'gym':{
-    const [budget,needs]=wishes[w.cases[Math.min(w.done,w.cases.length-1)]];
-    const brief=['≤ € '+budget,...needs];
-    const planOrder=plans.map((_,i)=>(i+j.variant+w.done)%plans.length);
-    return '<div class="customer-brief gym-brief">'+portrait(j.variant+w.done)+'<div class="gym-symbols">'+brief.map((label,i)=>i===0?badge('€',label):featureBadge(label)).join('')+'</div><small>'+Math.min(w.done+1,w.cases.length)+'/'+w.cases.length+'</small></div>'+
-     grid(planOrder.map(i=>{const [name,price]=plans[i];return btn('plan-gym:'+i,'<strong>'+name+'</strong>'+badge('€','€ '+price+'/mnd')+
-      '<span class="gym-symbols">'+features[i].map(featureBadge).join('')+'</span>',name);}).join(''),2);
+    const complete=w.done===w.cases.length;
+    const goal=gymCase(w.cases[Math.min(w.done,w.cases.length-1)]);
+    const brief=gymWishes.map((texts,k)=>texts[goal[k]]).join(' ');
+    return '<div class="customer-brief gym-brief gym-request">'+portrait(j.variant+w.done)+'<div><strong>Klant '+Math.min(w.done+1,w.cases.length)+'/'+w.cases.length+'</strong><p>'+brief+'</p></div></div>'+
+     '<div class="gym-builder">'+gymOptions.map(({label,choices},group)=>'<fieldset><legend>'+label+'</legend><div class="gym-options">'+choices.map((choice,i)=>btn('gym-option:'+(group*10+i),'<span>'+choice+'</span>',choice,w.choices[group]===i)).join('')+'</div></fieldset>').join('')+'</div>'+
+     (complete?'':main('gym-confirm','Abonnement afsluiten'));
    }
-   case 'roster':
-    return '<p>Sleep twee medewerkers naar elke dienst, minstens één met een sleutel. '+(w.absence?'Een medewerker is uitgevallen. Pas het rooster aan.':'')+'</p><div class="roster-layout"><div class="roster-picks">'+w.team.map(({name,available,key},i)=>w.assigned.has(i)||!available.length?'':btn('worker:'+i,portrait(names.indexOf(name))+'<strong>'+name+'</strong>'+
-     '<small>'+(available.map(slot=>['Ochtend','Middag','Sluiting'][slot]).join(' · ')||'Afwezig')+(key?' · Sleutel':'')+'</small>',name,w.selected===i)).join('')+'</div>'+
-     '<div class="roster-board">'+['Ochtend','Middag','Sluiting'].map((name,i)=>{
-      const people=[...w.assigned].filter(([,slot])=>slot===i).map(([id])=>id);
-      const slots=Array.from({length:Math.max(w.need[i],people.length)},(_,n)=>people[n]===undefined?'<i class="roster-slot"></i>':'<span data-roster-person="'+people[n]+'" title="'+w.team[people[n]].name+'">'+portrait(names.indexOf(w.team[people[n]].name))+'<small>'+w.team[people[n]].name+'</small></span>').join('');
-      return '<div class="roster-shift shift-'+i+'">'+btn('shift:'+i,'<strong>'+name+' · '+people.length+'/'+w.need[i]+'</strong><span class="roster-staff">'+slots+'</span>',name)+'</div>';
-     }).join('')+'</div></div>'+main('roster-check','Controleer rooster');
+   case 'roster':{
+    const head=i=>'<span class="roster-head"><img class="roster-head-source" src="./wardrobe-'+names.indexOf(w.team[i].name)+'-0.webp" alt=""></span>';
+    const card=i=>head(i)+'<strong>'+w.team[i].name+'</strong><small>'+staffDetails(w.team[i])+'</small>';
+    const free=w.team.map((p,i)=>!w.assigned.has(i)&&p.available.length?btn('worker:'+i,card(i),p.name+', '+staffDetails(p),w.selected===i):'').join('');
+    return '<p>Plan twee medewerkers per dienst, minstens één met een sleutel. Tik op een ingeplande medewerker om die terug te zetten. '+(w.absence?'Een medewerker is uitgevallen. Pas het rooster aan.':'')+'</p>'+
+      '<div class="roster-layout"><div class="roster-picks" data-roster-return-zone><h3>Beschikbaar</h3>'+(free||'<small>Iedereen is ingepland.</small>')+'</div>'+
+      '<div class="roster-board">'+shifts.map((name,i)=>{
+       const people=[...w.assigned].filter(([,slot])=>slot===i).map(([id])=>id);
+       const slots=Array.from({length:w.need[i]},(_,n)=>people[n]===undefined?'<i class="roster-slot"></i>':button('worker-return:'+people[n],card(people[n]),w.team[people[n]].name+' terugzetten · '+staffDetails(w.team[people[n]]),'roster-person','data-roster-person="'+people[n]+'"')).join('');
+       return '<div class="roster-shift shift-'+i+'" data-job="work:shift:'+i+'">'+btn('shift:'+i,'<strong>'+name+' · '+people.length+'/'+w.need[i]+'</strong>',name)+'<div class="roster-staff">'+slots+'</div></div>';
+      }).join('')+'</div></div>'+main('roster-check','Controleer rooster');
+   }
    case 'returns':{
     const [product,days,receipt,condition,wish,canRepair]=returnCases[w.cases[Math.min(w.done,w.cases.length-1)]];
     const icons=['€','↔','⚒','×'];
@@ -166,14 +155,28 @@ const finalWorkdays=(()=>{
    case 'buy-now':
     if(w.goal.size!==w.basket.size||[...w.goal].some(([name,n])=>w.basket.get(name)!==n))return hint('De mand klopt nog niet. Controleer het lijstje.');
     return win('Je hebt precies de juiste boodschappen.');
-   case 'plan-gym':
-    if(!fitsPlan(...wishes[w.cases[w.done]].slice(0,2),i)){j.deadline-=3000;return hint('Vergelijk de tijden, voorwaarden en het budget. −3 s');}
-    if(++w.done===w.cases.length)return win('Alle klanten hebben een passend abonnement.');
+   case 'gym-option':{
+    const group=Math.floor(i/10),choice=i%10;
+    if(gymOptions[group]?.choices[choice]!==undefined&&w.done<w.cases.length)w.choices[group]=w.choices[group]===choice?null:choice;
     break;
-   case 'worker':w.selected=i;break;
+   }
+   case 'gym-confirm':{
+    if(w.done>=w.cases.length)return {};
+    if(w.choices.some(c=>c===null))return hint('Kies voor elk onderdeel een optie.');
+    if(!gymCase(w.cases[w.done]).every((c,k)=>w.choices[k]===c)){j.deadline-=3000;return hint('Het abonnement sluit nog niet aan op alle wensen. −3 s');}
+    if(++w.done===w.cases.length)return win('Alle klanten hebben een passend abonnement.');
+    w.choices=[null,null,null];break;
+   }
+   case 'worker':
+    if(w.team[i]?.available.length)w.selected=i;
+    break;
+   case 'worker-return':
+    if(w.assigned.has(i)){w.assigned.delete(i);w.selected=null;}
+    break;
    case 'shift':
     if(w.selected===null)return hint('Kies eerst een medewerker.');
     if(!w.team[w.selected].available.includes(i))return hint('Die medewerker is dan niet beschikbaar.');
+    if([...w.assigned].filter(([person,slot])=>slot===i&&person!==w.selected).length>=w.need[i])return hint('Deze dienst is vol. Zet eerst een medewerker terug.');
     w.assigned.set(w.selected,i);w.selected=null;break;
    case 'roster-check':
     if(!w.need.every((n,slot)=>{
@@ -182,9 +185,11 @@ const finalWorkdays=(()=>{
     }))return hint('Elke dienst heeft twee mensen nodig, met minstens één sleutel.');
     if(w.absence)return win('Alle diensten zijn bezet.');
     w.absence=true;
-    w.team[1].available=[];
-    w.assigned.delete(1);
-    return hint(w.team[1].name+' is uitgevallen. Pas het rooster aan.');
+    const absent=w.assigned.has(1)?1:0; // both alternatives leave a solvable roster
+    w.team[absent].available=[];
+    w.assigned.delete(absent);
+    w.selected=null;
+    return hint(w.team[absent].name+' is uitgevallen. Pas het rooster aan.');
    case 'return-answer':
     if(i!==returnAnswer(returnCases[w.cases[w.done]])){j.deadline-=3000;return hint('Kijk nog eens naar de bon, de staat en de retourregels. −3 s');}
     if(++w.done===w.cases.length)return win('Alle retouren zijn afgehandeld.');

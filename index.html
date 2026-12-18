@@ -662,7 +662,7 @@ const gameLevels={
 let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
-const adjustedGames=new Set(games.slice(0,14).map(([id])=>id));
+const adjustedGames=new Set([...games.slice(0,14).map(([id])=>id),'bread','flowers','gifts','keys','buying','returns','closing','display','stockcheck','opening']);
 const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
 const playerKey='ondernemersgame-player';
@@ -789,14 +789,14 @@ const jobInstructions={
  flowers:['Onthoud het voorbeeldboeket. Het verdwijnt na vier seconden. Kies daarna de juiste bloemen.','Kies de juiste soorten en aantallen en tik op Bind boeket.','De tijd loopt af voordat je het juiste boeket bindt.'],
  gifts:['Kies een doos die bij het cadeau past. Onthoud de vouwvolgorde: die verdwijnt na de eerste goede vouw.','Vouw alle vier kanten in de juiste volgorde en plak de doos dicht.','De tijd loopt af voordat het cadeau is ingepakt.'],
  keys:['Vergelijk de kopie met het voorbeeld. Kies een inkeping en vijl die op hoogte.','Maak een passend profiel en controleer de kopie.','De tijd loopt af. Met een blanco sleutel kun je te diepe inkepingen herstellen.'],
- reservations:['Kies een groep en tik op een tafel op de gevraagde begintijd. Let op grootte en bezetting.','Schrijf alle reserveringen in het boek.','De tijd loopt af voordat alle groepen een tafel hebben.'],
- salon:['Kies een behandeling en plan die bij Alex of Bo. Laat de kleur bij Noor 30 minuten inwerken vóór het uitspoelen.','Plan alle behandelingen zonder overlap.','De tijd loopt af voordat alle behandelingen zijn ingepland.'],
+ reservations:['Neem één telefoontje tegelijk aan. Tik op een geschikte tafel op de gevraagde begintijd of weiger als er geen passende tafel vrij is.','Handel alle telefoontjes correct af.','De tijd loopt af voordat alle gesprekken zijn afgehandeld.'],
+ salon:['Plan alle behandelingen van dezelfde klant in één aaneengesloten afspraak bij Alex of Bo, inclusief inwerktijd. Tik op de begintijd.','Plan alle klanten zonder overlap.','De tijd loopt af voordat alle afspraken zijn ingepland.'],
  display:['Onthoud de etalage vier seconden. Sleep daarna de producten naar de juiste vakken.','Zet alle zes producten goed terug en controleer de etalage.','De tijd loopt af voordat de etalage klopt.'],
  stockcheck:['Vergelijk de datums met de kalender. Haal verlopen artikelen weg en tik de rest van oud naar nieuw aan.','Verwijder de verlopen voorraad en zet de houdbare producten op volgorde.','De tijd loopt af voordat de voorraad goed staat.'],
  opening:['Tik op de voorwerpen in de winkel. Begin met het licht. In de bakkerij open je het rolluik vóór je het stoepbord buiten zet.','Voer alle benodigde stappen op tijd uit.','De tijd loopt af voordat de winkel klaar is.'],
  buying:['Tik op producten in de schappen. Tik in de mand om er één terug te leggen.','Vul de mand met precies de producten en aantallen op het lijstje.','De tijd loopt af voordat je mand klopt.'],
- gym:['Lees de wens en het budget van de klant en tik op een abonnement.','Kies voor alle zeven klanten het passende abonnement.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
- roster:['Sleep een medewerker naar een dienst waarvoor die beschikbaar is. Je kunt ook eerst de medewerker en daarna de dienst aantikken.','Plan genoeg medewerkers in voor ochtend, middag en sluiting.','De tijd loopt af voordat beide diensten bezet zijn.'],
+ gym:['Lees de wensen van de klant. Kies de sporttijden, looptijd en groepslessen en sluit het abonnement af.','Stel voor alle zeven klanten het passende abonnement samen.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
+ roster:['Sleep een medewerker naar een beschikbare dienst, of tik eerst op de medewerker en dan op de dienst. Tik op een ingeplande medewerker om die terug te zetten.','Plan twee medewerkers per dienst, met minstens één sleutel, en pas het rooster aan bij uitval.','De tijd loopt af voordat het rooster klopt.'],
  returns:['Lees per klant de bongegevens en de retourregels. Tik op de passende oplossing.','Handel alle zeven retouren correct af.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
  closing:['Sleep een munt of biljet naar het vak met dezelfde waarde. Aantikken kan ook. De kassa telt zelf op en toont het verschil.','Sorteer al het geld en tik op Sluit de kassa.','De tijd loopt af voordat je de kassa afsluit.']
 };
@@ -1217,7 +1217,7 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])window.add
 });
 const dragWork={
  display:['[data-display-product]','[data-display-drop]','display-pick','display-place','img'],
- roster:['[data-job^="work:worker:"],[data-roster-person]','[data-job^="work:shift:"]','worker','shift','img'],
+ roster:['[data-job^="work:worker:"],[data-roster-person]','[data-job^="work:shift:"],[data-roster-return-zone]','worker','shift','.roster-head'],
  closing:['[data-job^="work:cash-piece:"]','[data-job^="work:cash-slot:"]','cash-piece','cash-slot','.currency']
 };
 let workDrag=null, suppressWorkClick=false;
@@ -1249,8 +1249,9 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])window.add
  suppressWorkClick=event==='pointerup';
  const slot=event==='pointerup'?document.elementFromPoint(e.clientX,e.clientY)?.closest(drag.config[1]):null;
  if(!slot||job!==drag.job||job.ended||jobExpired())return;
- extraGames.action(job,drag.config[2],drag.index);
- const result=extraGames.action(job,drag.config[3],Number(slot.dataset.job.split(':').at(-1)));
+ let result;
+ if(job.id==='roster'&&slot.hasAttribute('data-roster-return-zone'))result=extraGames.action(job,'worker-return',drag.index);
+ else{extraGames.action(job,drag.config[2],drag.index);result=extraGames.action(job,drag.config[3],Number(slot.dataset.job.split(':').at(-1)));}
  if(result.done||result.lost)return finishJob(Boolean(result.done),result.note);
  job.feedback=result.note||'';
  job.work.selected=null;

@@ -1,8 +1,8 @@
 const planningGames = (() => {
  const games={
   ...finalWorkdays.games,
-  reservations:['Tafelreserveringen plannen','Geef elke groep een tafel die groot genoeg en vrij is.','cafe-seated.webp',45],
-  salon:['Kappersafspraken indelen','Plan de behandelingen en gebruik de inwerktijd slim.','work-gifts.webp',48],
+  reservations:['Tafelreserveringen plannen','Neem telefonische reserveringen aan of weiger als er geen tafel vrij is.','cafe-seated.webp',45],
+  salon:['Kappersafspraken indelen','Plan alle behandelingen van een klant als één aaneengesloten afspraak.','work-gifts.webp',48],
   display:['Etalage inrichten','Onthoud de etalage en plaats de artikelen terug.','planning-display.webp',32],
   stockcheck:['Verse voorraad controleren','Haal verlopen voorraad weg en leg de oudste vooraan.','planning-stock.webp',35],
   opening:['Winkel openen','Maak de winkel klaar om klanten te ontvangen.','planning-opening.webp',30]
@@ -34,6 +34,8 @@ const planningGames = (() => {
  const tables=[2,4,6], times=['12:00','12:30','13:00','13:30','14:00','14:30'];
  const operations=['Licht aan','Kassa starten','Werkplek controleren','Stoepbord buiten zetten','Rolluik openen','Brood aanvullen','Plant water geven','Prijskaartje klaarzetten','Oven opwarmen','Kopjes klaarzetten','Koeling aanzetten','Schap aanvullen','Machine opwarmen','Vazen vullen','Ingrediënten klaarzetten','Cadeaus uitstallen','Inpakpapier klaarleggen'];
  const guestNames=['De Vries','Jansen','Bakker','Visser','Smit','Meijer','De Boer','Mulder','Bos','Van Dijk'];
+ const firstNames=['Lotte','Milan','Sofie','Daan','Emma','Lucas','Nora','Finn','Yara','Jesse'];
+ const salonStaff=['Alex','Bo'];
  const win=note=>({done:true,note});
  const feedback=note=>({note});
  const has=id=>Object.hasOwn(games,id);
@@ -41,20 +43,25 @@ const planningGames = (() => {
   if(finalWorkdays.shows(job.id))return finalWorkdays.start(job);
   const v=job.variant, stage=job.stage||0;
   switch(job.id){
-   case 'reservations':job.work={groups:shuffle([[2,v%2,2],[4,v%2,2],[6,(v>>1)%2,2],[2,3,2],[4,3,2],[6,4,2],[2,5,1]]),names:Array.from({length:7},(_,i)=>guestNames[(v+i)%guestNames.length]),assigned:new Map(),selected:0};break;
+   case 'reservations':{
+    // At least two requests compete for the same six-seat table; calls must be handled in arrival order.
+    const start=v%2, late=3+(v%2);
+    const groups=[[6,start,2+(v%3===0?1:0)],[6,start+1,2],[4,start,2],[2,start,2],[2,start+1,1],[4,late,2],[6,late,2],[2,5,1]];
+    if(v%2)[groups[2],groups[3]]=[groups[3],groups[2]];
+    if(v%3===1)[groups[5],groups[6]]=[groups[6],groups[5]];
+    job.work={groups,names:groups.map((_,i)=>guestNames[(v+i)%guestNames.length]),assigned:new Map(),refused:new Set(),selected:0};break;
+   }
    case 'salon':{
-    const customer=i=>guestNames[(v+i*3)%guestNames.length];
-    const treatment=(i,service,duration,staff)=>({label:customer(i)+' · '+service,duration,staff});
-    const tasks=[{...treatment(0,'Kleur aanbrengen',1),kind:'colour'}];
-    const other=shuffle([
-     treatment(1,v%2?'Knippen':'Föhnen',v%2?2:1),
-     treatment(2,v%3?'Pony bijwerken':'Wassen en föhnen',v%3?1:2),
-     treatment(3,v%2?'Wassen en föhnen':'Knippen',2),
-     treatment(4,v%3?'Föhnen':'Baard trimmen',1,stage?1:0)
+    const customer=i=>firstNames[(v+i*3)%firstNames.length];
+    const treatment=(i,parts,staff)=>({name:customer(i),parts,duration:parts.reduce((n,[,d])=>n+d,0),staff});
+    const tasks=shuffle([
+     treatment(0,[['Kleur aanbrengen',1],['Inwerken',2],['Uitspoelen',1]]),
+     treatment(1,[['Wassen',1],['Knippen',1]]),
+     treatment(2,v%2?[['Knippen',1],['Föhnen',1]]:[['Föhnen',1]]),
+     treatment(3,v%3?[['Wassen',1],['Föhnen',1]]:[['Knippen',2]]),
+     treatment(4,[['Knippen',1],['Föhnen',1]],stage?1:0)
     ]);
-    const rinse={...treatment(0,'Uitspoelen',1+v%2),kind:'rinse'};
-    other.splice(1+v%3,0,rinse);
-    job.work={tasks:[...tasks,...other],slots:6,assigned:new Map(),selected:0};break;
+    job.work={tasks,slots:8,assigned:new Map(),selected:0};break;
    }
    case 'display':{
     const [category,products]=categories[v%categories.length];
@@ -76,6 +83,7 @@ const planningGames = (() => {
    }
   }
  }
+ const salonTime=t=>String(9+Math.floor(t/4)).padStart(2,'0')+':'+String(t%4*15).padStart(2,'0');
  const months=new Intl.DateTimeFormat('nl-NL',{month:'long'});
  const days=new Intl.DateTimeFormat('nl-NL',{weekday:'long'});
  const dateLabel=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short'});
@@ -86,30 +94,36 @@ const planningGames = (() => {
   const btn=(cmd,visual,label,pressed=false,disabled=false)=>button(cmd,visual,label,'work-secondary planning-button','aria-pressed="'+pressed+'" '+(disabled?'disabled':''));
   const ink=(text,isLatest)=>'<span class="book-ink '+(isLatest&&Date.now()-w.lastWriteAt<750?'writing':'')+'"><span>'+text+'</span><i aria-hidden="true"></i></span>';
   const check=(cmd,label)=>button(cmd,label,label,'primary');
-  const book=(caption,inbox,schedule)=>'<div class="appointment-book"><div class="book-inbox"><h2>'+caption+'</h2>'+inbox+'</div><div class="book-page"><h2>'+(j.id==='reservations'?'Reserveringsboek':'Afsprakenboek')+'</h2>'+schedule+(w.assigned.size&&!j.ended?check('plan-undo','Laatste terug'):'')+'</div></div>';
+  const book=(caption,inbox,schedule)=>'<div class="appointment-book"><div class="book-inbox"><h2>'+caption+'</h2>'+inbox+'</div><div class="book-page"><h2>'+(j.id==='reservations'?'Reserveringsboek':'Afsprakenboek')+'</h2>'+schedule+(j.id==='salon'&&w.assigned.size&&!j.ended?check('plan-undo','Laatste afspraak terug'):'')+'</div></div>';
   const grid=(content,cols)=>'<div class="planning-grid" style="--planning-cols:'+cols+'">'+content+'</div>';
   switch(j.id){
    case 'reservations':{
     const current=w.groups[w.selected];
-    const groups=current?'<strong>'+w.names[w.selected]+' · '+current[0]+' gasten</strong> · '+times[current[1]]+' · '+current[2]*30+' min':'Alle gasten staan in het boek';
+    const endTime=n=>times[n]||'15:00';
+    const groups=current?'<div class="reservation-call"><strong>☎ '+w.names[w.selected]+' belt</strong><p>Goedemiddag, kan ik voor '+current[0]+' personen reserveren van '+times[current[1]]+' tot '+endTime(current[1]+current[2])+'?</p><small>Gesprek '+(w.selected+1)+'/'+w.groups.length+' · '+w.assigned.size+' aangenomen · '+w.refused.size+' geweigerd</small></div>':'Alle telefoongesprekken afgehandeld';
     const schedule=times.map((label,slot)=>'<strong>'+label+'</strong>'+tables.map((size,table)=>{
      const entry=[...w.assigned].find(([party,where])=>where===table&&slot>=w.groups[party][1]&&slot<w.groups[party][1]+w.groups[party][2]);
      const atStart=entry&&slot===w.groups[entry[0]][1];
      const note=entry?(atStart?ink(w.names[entry[0]]+' · '+w.groups[entry[0]][0]+'p',entry[0]===w.lastWritten):'<span class="book-continuation" aria-label="Bezet door vorige afspraak"></span>'):'—';
-     return btn('assign-table:'+table,note,'Tafel voor '+size+' personen om '+label,false,(Boolean(entry)&&entry[0]!==w.selected)||slot!==w.groups[w.selected]?.[1]);
+     return btn('assign-table:'+table,note,'Tafel voor '+size+' personen om '+label,false,Boolean(entry)||slot!==current?.[1]);
     }).join('')).join('');
-    return book('Binnengekomen reserveringen',groups,grid('<strong>Tijd</strong>'+tables.map(size=>'<strong>Tafel · '+size+' p</strong>').join('')+schedule,4));
+    return book('Telefonische reserveringen',groups,grid('<strong>Tijd</strong>'+tables.map(size=>'<strong>Tafel · '+size+' p</strong>').join('')+schedule,4))+(current?'<div class="reservation-actions">'+check('refuse-table','Reservering weigeren')+'</div>':'');
    }
    case 'salon':{
     const task=w.tasks[w.selected];
-    const tasks=task?'<strong>'+task.label+'</strong> · '+task.duration*15+' min'+(task.staff===undefined?'':' · '+(task.staff===0?'Alex':'Bo')):'Alle afspraken staan in het boek';
-    const staff=['Alex','Bo'];
-    const schedule=['09:00','09:15','09:30','09:45','10:00','10:15'].map((label,t)=>'<strong>'+label+'</strong>'+staff.map((employee,s)=>{
-     const entry=[...w.assigned].find(([task,where])=>where.staff===s&&t>=where.time&&t<where.time+w.tasks[task].duration);
-     const note=entry?(t===entry[1].time?ink(w.tasks[entry[0]].label,entry[0]===w.lastWritten):'<span class="book-continuation" aria-label="Bezet door vorige afspraak"></span>'):'—';
-     return '<div class="salon-column salon-'+s+'">'+btn('assign-salon:'+(s*w.slots+t),note,employee+' om '+label,false,Boolean(entry))+'</div>';
+    const tasks=task?'<strong>'+task.name+'</strong><ul class="salon-treatments">'+task.parts.map(([label,d])=>'<li>'+label+' · '+d*15+' min</li>').join('')+'</ul><small>Totaal '+task.duration*15+' min'+(task.staff===undefined?'':' · Bij '+salonStaff[task.staff])+'</small>':'Alle afspraken staan in het boek';
+    const schedule=Array.from({length:w.slots},(_,t)=>'<strong>'+salonTime(t)+'</strong>'+salonStaff.map((employee,s)=>{
+     const entry=[...w.assigned].find(([n,where])=>where.staff===s&&t>=where.time&&t<where.time+w.tasks[n].duration);
+     let note='—';
+     if(entry){
+      const offset=t-entry[1].time,appt=w.tasks[entry[0]];
+      let cursor=0;
+      const part=appt.parts.find(([,d])=>{const match=offset>=cursor&&offset<cursor+d;cursor+=d;return match;});
+      note='<span class="salon-booked"><strong>'+appt.name+'</strong><small>'+part[0]+'</small></span>';
+     }
+     return '<div class="salon-column salon-'+s+'">'+btn('assign-salon:'+(s*w.slots+t),note,employee+' om '+salonTime(t),false,Boolean(entry))+'</div>';
     }).join('')).join('');
-    return '<p>Plan de uitspoelbeurt pas nadat de kleur 30 minuten heeft ingewerkt. In die tijd kunnen medewerkers anderen helpen.</p>'+book('Binnengekomen kappersafspraken',tasks,grid('<strong>Tijd</strong><strong>Alex</strong><strong>Bo</strong>'+schedule,3));
+    return '<p>Plan de hele afspraak in één keer bij dezelfde kapper. De behandelingen volgen elkaar op, inclusief eventuele inwerktijd.</p>'+book('Binnengekomen kappersafspraken',tasks,grid('<strong>Tijd</strong><strong>Alex</strong><strong>Bo</strong>'+schedule,3));
    }
    case 'display':{
     const values=w.previewDone?w.placed:w.pattern;
@@ -152,6 +166,12 @@ const planningGames = (() => {
   }
  }
  const overlaps=(a,len,b,other)=>a<b+other&&b<a+len;
+ const tableFits=(w,table)=>{
+  const group=w.groups[w.selected];if(!group||tables[table]===undefined)return false;
+  const [size,from,duration]=group;
+  return tables[table]>=size&&from+duration<=times.length&&![...w.assigned].some(([n,where])=>where===table&&overlaps(from,duration,w.groups[n][1],w.groups[n][2]));
+ };
+ const nextCall=w=>++w.selected===w.groups.length?win('Alle reserveringen correct afgehandeld. '+w.assigned.size+' aangenomen, '+w.refused.size+' geweigerd.'):null;
  const next=w=>{w.selected=[...Array(w.groups?.length??w.tasks.length).keys()].find(i=>!w.assigned.has(i));};
  function action(j,command,i){
   if(finalWorkdays.shows(j.id))return finalWorkdays.action(j,command,i);
@@ -162,21 +182,22 @@ const planningGames = (() => {
    }
    case 'plan-select':if(j.id==='reservations'||!w.assigned.has(i))w.selected=i;break;
    case 'assign-table':{
-    const group=w.groups[w.selected];if(!group)break;
-    const [size,from,duration]=group;
-    if(tables[i]<size)return feedback('Deze tafel heeft te weinig plaatsen.');
-    if([...w.assigned].some(([n,table])=>n!==w.selected&&table===i&&overlaps(from,duration,w.groups[n][1],w.groups[n][2])))return feedback('Deze tafel is dan al bezet.');
+    if(!w.groups[w.selected])break;
+    if(!tableFits(w,i))return feedback('Deze tafel is te klein of gedurende de reservering bezet.');
     w.lastWritten=w.selected;w.lastWriteAt=Date.now();
     w.assigned.set(w.selected,i);
-    if(w.assigned.size===w.groups.length)return win('Alle reserveringen zijn ingepland.');
-    next(w);break;
+    return nextCall(w)||feedback('Reservering genoteerd. Volgende klant belt.');
    }
+   case 'refuse-table':
+    if(!w.groups[w.selected])break;
+    if(tables.some((_,table)=>tableFits(w,table)))return feedback('Er is nog een passende tafel vrij. Kijk nog eens.');
+    w.refused.add(w.selected);
+    return nextCall(w)||feedback('Terecht geweigerd: er is geen passende tafel vrij.');
    case 'assign-salon':{
     const task=w.tasks[w.selected];if(!task)break;
     const staff=Math.floor(i/w.slots),time=i%w.slots;
     if(task.staff!==undefined&&task.staff!==staff)return feedback('Deze klant heeft een specifieke medewerker gevraagd.');
-    if(time+task.duration>w.slots)return feedback('Die behandeling past hier niet meer.');
-    if(task.kind==='rinse'&&(!w.assigned.has(0)||time<w.assigned.get(0).time+3))return feedback('Plan eerst de kleuring en houd 30 minuten inwerktijd vrij.');
+    if(!salonStaff[staff]||time<0||time+task.duration>w.slots)return feedback('Die behandeling past hier niet meer.');
     if([...w.assigned].some(([n,when])=>when.staff===staff&&overlaps(time,task.duration,when.time,w.tasks[n].duration)))return feedback('Deze medewerker is dan bezet.');
     w.lastWritten=w.selected;w.lastWriteAt=Date.now();
     w.assigned.set(w.selected,{staff,time});
