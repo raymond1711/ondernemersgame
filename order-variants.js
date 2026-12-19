@@ -13,13 +13,18 @@ const orderVariants=(()=>{
  };
  // Percentages are measured against the actual background art for each business and avatar.
  const station=(slots,ticketX,counterX,counterY,counterW,ratio=1.5)=>({ratio,slots,ticketX,counterX,counterY,counterW});
- const pizzaSlots=[[16.4,47.8,15.2,12.5,'pizza-board'],[36.9,47.8,15.2,12.5,'pizza-board'],[56,47.8,15.2,12.5,'pizza-board'],[24,58.4,18,14,'pizza-board'],[49.5,58.4,18,14,'pizza-board'],[88.7,57,12,16,'drink-tray']];
+ // The source sprites sit on the actual painted surfaces. Y values include
+ // the transparent margin underneath each sprite (plates, cups, pastry).
+ const coffeeSlots=[[9.5,57.8,11.4,18,'cup'],[21,58.6,11.4,18,'cup'],[32.5,55.6,11.4,20,'cup'],[44,58.6,11.4,18,'cup'],[79,54,11.5,12.8,'cloche'],[92,53.3,11.8,18,'pastry-plate']];
+ const cafeSlots=[[28.5,43.2,15,16,'glass-pastry'],[43.5,44.5,15,16.3,'glass-pastry'],[27,58,15,13.3,'glass-pastry'],[43.5,57.8,15,13.3,'glass-pastry'],[81,62.1,12,18,'cup'],[93,62.3,12,18,'cup']];
+ const restaurantSlots=[[35,47.6,11.2,18,'kitchen-pass'],[46.2,47.6,11.2,18,'kitchen-pass'],[57.4,47.6,11.2,18,'kitchen-pass'],[68.6,50.4,11.2,18,'kitchen-pass'],[79.8,50.4,11.2,18,'kitchen-pass'],[92,47.5,9.5,12.2,'dessert-stand']];
+ const pizzaSlots=[[16.4,47.8,16.6,10.1,'pizza-board'],[36.9,47.8,16.6,10.1,'pizza-board'],[56,47.8,16.6,10.1,'pizza-board'],[24,58.8,19.5,11.5,'pizza-board'],[49.5,58.8,19.5,11.5,'pizza-board'],[88.7,51.8,12,19,'drink-tray']];
  const layouts={
   fastfood:{slots:[[10,38,15,14,''],[28,51,43,15,'fry-slot'],[81,45,11,22,'drink-slot'],[93,45,11,22,'drink-slot'],[28,38,15,14,''],[45,38,15,14,'']]},
-  coffee:{vrouw:station([[8,60,10.5,17,'cup'],[18,60,10.5,17,'cup'],[28,59,10.5,18,'cup'],[38,60,10.5,17,'cup'],[79,56.5,12,13,'cloche'],[92,58.4,11,13,'pastry-plate']],50,4,79,92),man:station([[8,61,10.5,17,'cup'],[18,61,10.5,17,'cup'],[28,60,10.5,18,'cup'],[38,61,10.5,17,'cup'],[79,58.2,12,13,'cloche'],[92,60,11,13,'pastry-plate']],50,4,80,92)},
-  cafe:{vrouw:station([[27,44.5,17,14.4,'glass-pastry'],[42,44.5,17,14.4,'glass-pastry'],[26,58.2,16,14,'glass-pastry'],[42.5,58.2,16,14,'glass-pastry'],[80,61.5,11,15,'cup'],[92,61.5,11,15,'cup']],65,4,91,92),man:station([[27,44.5,17,14.4,'glass-pastry'],[42,44.5,17,14.4,'glass-pastry'],[26,58.2,16,14,'glass-pastry'],[42.5,58.2,16,14,'glass-pastry'],[80,61.5,11,15,'cup'],[92,61.5,11,15,'cup']],65,4,91,92)},
-  restaurant:{vrouw:station([[35,51.7,10.8,17,'kitchen-pass'],[46,51.7,10.8,17,'kitchen-pass'],[57,51.7,10.8,17,'kitchen-pass'],[68,51.7,10.8,17,'kitchen-pass'],[79,51.7,10.8,17,'kitchen-pass'],[92,47,10.4,16,'dessert-stand']],53,11,77,85),man:station([[35,51.7,10.8,17,'kitchen-pass'],[46,51.7,10.8,17,'kitchen-pass'],[57,51.7,10.8,17,'kitchen-pass'],[68,51.7,10.8,17,'kitchen-pass'],[79,51.7,10.8,17,'kitchen-pass'],[92,47,10.4,16,'dessert-stand']],53,11,77,85)},
-  pizza:{vrouw:station(pizzaSlots,50,5,74,78),man:station([[16.4,47.8,15.2,12.5,'pizza-board'],[36.9,47.8,15.2,12.5,'pizza-board'],[56,47.8,15.2,12.5,'pizza-board'],[24,58.4,18,14,'pizza-board'],[49.5,58.4,18,14,'pizza-board'],[88.7,57,12,16,'drink-tray']],50,5,74,78)}
+  coffee:{vrouw:station(coffeeSlots,50,4,79,92),man:station(coffeeSlots,50,4,79,92)},
+  cafe:{vrouw:station(cafeSlots,65,4,91,92),man:station(cafeSlots,65,4,91,92)},
+  restaurant:{vrouw:station(restaurantSlots,53,11,77,85),man:station(restaurantSlots,53,11,77,85)},
+  pizza:{vrouw:station(pizzaSlots,50,5,74,78),man:station(pizzaSlots,50,5,74,78)}
  };
  const choices=shops.map(({id,name})=>({id,name}));
  const get=id=>shops.find(s=>s.id===id)||shops[0];
