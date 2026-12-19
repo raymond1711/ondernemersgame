@@ -793,7 +793,7 @@ const jobInstructions={
  salon:['Plan alle behandelingen van dezelfde klant in één aaneengesloten afspraak bij Alex of Bo, inclusief inwerktijd. Tik op de begintijd.','Plan alle klanten zonder overlap.','De tijd loopt af voordat alle afspraken zijn ingepland.'],
  display:['Onthoud de etalage vier seconden. Sleep daarna de producten naar de juiste vakken.','Zet alle zes producten goed terug en controleer de etalage.','De tijd loopt af voordat de etalage klopt.'],
  stockcheck:['Vergelijk de datums met de kalender. Haal verlopen artikelen weg en tik de rest van oud naar nieuw aan.','Verwijder de verlopen voorraad en zet de houdbare producten op volgorde.','De tijd loopt af voordat de voorraad goed staat.'],
- opening:['Tik op de voorwerpen in de winkel. Begin met het licht. In de bakkerij open je het rolluik vóór je het stoepbord buiten zet.','Voer alle benodigde stappen op tijd uit.','De tijd loopt af voordat de winkel klaar is.'],
+ opening:['Tik op de voorwerpen in het bedrijf in de volgorde van de stappenlijst. Begin met het licht.','Voer alle benodigde stappen op tijd uit.','De tijd loopt af voordat het bedrijf klaar is.'],
  buying:['Tik op producten in de schappen. Tik in de mand om er één terug te leggen.','Vul de mand met precies de producten en aantallen op het lijstje.','De tijd loopt af voordat je mand klopt.'],
  gym:['Lees de wensen van de klant. Kies de sporttijden, looptijd en groepslessen en sluit het abonnement af.','Stel voor alle zeven klanten het passende abonnement samen.','De tijd loopt af. Een verkeerde keuze kun je herstellen.'],
  roster:['Sleep een medewerker naar een beschikbare dienst, of tik eerst op de medewerker en dan op de dienst. Tik op een ingeplande medewerker om die terug te zetten.','Plan twee medewerkers per dienst, met minstens één sleutel, en pas het rooster aan bij uitval.','De tijd loopt af voordat het rooster klopt.'],
@@ -817,6 +817,7 @@ function showJobIntro(id,offer=null){
   (chances?'<p>'+campaign.difficulty[level]+' · '+campaign.money(campaign.pay[level][0])+' basisloon · '+campaign.money(campaign.pay[level][1])+' bij verlies</p>'+
   '<p>Bij succes: '+chances[0]+'% kans op 2× loon en '+chances[1]+'% op 3× loon.</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+(stages>1?' Speel alle '+stages+' delen.':'')+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  (id==='opening'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="opening-choice"><option value="">Willekeurig</option>'+planningGames.openingChoices.map((s,i)=>'<option value="'+i+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   '<p class="intro-record"><strong>Beste tijd</strong><span>'+record+'</span></p><div class="job-actions">'+jobBtn('cancel-intro','Terug')+jobBtn('start-intro:'+id,'Start','primary')+'</div></dialog>');
  const dialog=app.querySelector('.job-intro');
  dialog.addEventListener('cancel',event=>{event.preventDefault();closeJobIntro();});
@@ -830,6 +831,8 @@ function closeJobIntro(){
 }
 async function requestJob(id,button){
  const deliveryVariant=id==='deliver'?Math.floor(Math.random()*10):null;
+ const openingSelection=id==='opening'?app.querySelector('#opening-choice')?.value:null;
+ const openingVariant=openingSelection?Number(openingSelection):null;
  const images=id==='orders'?[playerChoice==='man'?'./counter-man.webp':'./cohesive-counter.webp',...products.map(p=>foodPictures[p])]
   :id==='deliver'?[deliveryRoutes.image(deliveryVariant>>1),'./world-mini-van.webp']
   :id==='clothes'?['./wardrobe-guests.webp']
@@ -841,7 +844,7 @@ async function requestJob(id,button){
    flowers:['./trial-props.webp','./wrapped-bouquets.webp'],
    gifts:['./trial-props.webp','./trial-details.webp'],
    keys:['./modern-key-head.webp','./modern-key-blade.webp'],
-   opening:['./planning-opening-open.webp','./planning-opening-empty-bread.webp']
+   opening:['./planning-opening-open.webp','./planning-opening-empty-bread.webp',...planningGames.openingChoices.map(s=>'./'+s.art)]
   }[id]||[])]:[];
  const ticket=++loadTicket,offer=introOffer;
  if(images.length){
@@ -852,11 +855,16 @@ async function requestJob(id,button){
  const assignment=offer===null?null:career.start(offer);
  if(offer!==null&&!assignment){closeJobIntro();return renderJobs();}
  introOffer=null;
- beginJob(id,assignment,deliveryVariant);
+ beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null);
 }
-function beginJob(id,assignment=null,deliveryVariant=null){
- const variant=deliveryVariant??Math.floor(Math.random()*(gameLevels[id]?.length??10));
+function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false){
+ const variant=deliveryVariant??Math.floor(Math.random()*(id==='opening'?planningGames.openingCount:(gameLevels[id]?.length??10)));
  job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
+ if(id==='opening'){
+  const placeShops=['bakery','cafe','bike','clothing','restaurant','flowers','kiosk','grocery','salon','gym'];
+  const ownShops={kiosk:'kiosk',coffee:'coffee',flowers:'flowerstall'};
+  job.openingShop=assignment?(ownShops[career.state.business]||placeShops[assignment.place]):(openingFixed?planningGames.openingChoices[variant]?.id:null);
+ }
  resetTimer();
  if(job.deadline)animateClock(job);
  setupStage();
@@ -932,7 +940,7 @@ function finishJob(won,note){
  }
  if(won&&job.stage+1<(roundStages[job.id]||1)){
   job.stage++;
-  job.variant=(job.baseVariant+job.stage*3)%10;
+  job.variant=(job.baseVariant+job.stage*3)%(job.id==='opening'?planningGames.openingCount:10);
   job.n=0;
   job.walking=false;
   job.feedback='Volgend deel · '+note;

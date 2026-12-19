@@ -528,3 +528,5 @@
 .roster-picks[data-roster-return-zone]{min-height:72px}
 .roster-board .roster-person{grid-template-columns:26px minmax(0,1fr)}
 .roster-board .roster-head{width:26px;height:26px}
+
+.opening-choice{display:grid;gap:4px;margin:12px 0;font-weight:700;font-size:14px}.opening-choice select{width:100%;padding:9px;border:1px solid #aa8558;border-radius:7px;background:#fff9eb;color:#25382b;font:inherit}
