@@ -588,3 +588,10 @@
    the original upright item illustration for easy recognition. */
 .scene-orders.shelf-scene.order-cafe .food-shelf .product-card[aria-label="Appeltaart"] img,
 .scene-orders.shelf-scene.order-cafe .food-shelf .product-card[aria-label="Tosti"] img{transform:scaleY(.65);transform-origin:center bottom}
+
+/* Each warehouse has its own painted room, solid interior racks and matching movable stock. */
+.warehouse-board.world-board.warehouse-business{background-image:var(--warehouse-bg);background-size:100% 100%}
+.warehouse-board.world-board.warehouse-business .warehouse-obstacle{display:grid;place-items:center;overflow:hidden}
+.warehouse-board.world-board.warehouse-business .warehouse-obstacle img{width:98%;height:98%;object-fit:contain;filter:drop-shadow(0 2px 2px #302c234f);pointer-events:none}
+.warehouse-board.world-board.warehouse-business .warehouse-cargo{width:82%;height:82%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #302c2377)}
+.warehouse-board.world-board.warehouse-business .target::after{inset:14%;border:2px solid #f5cd69;background:#eab64d24;box-shadow:0 0 1px #684a27;pointer-events:none}

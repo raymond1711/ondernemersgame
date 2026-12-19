@@ -312,6 +312,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./planning-games.js"></script>
 <script src="./cash-variants.js"></script>
 <script src="./order-variants.js"></script>
+<script src="./warehouse-variants.js"></script>
 <script src="./extra-games.js"></script>
 <script src="./delivery-routes.js"></script>
 <script src="./shelf-variants.js"></script>
@@ -666,7 +667,7 @@ let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 // Completed games live in Aangepast; only games awaiting Ray's test remain outside.
-const testingGames=new Set(['orders']);
+const testingGames=new Set(['warehouse']);
 const adjustedGames=new Set(games.map(([id])=>id).filter(id=>!testingGames.has(id)));
 const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
@@ -822,6 +823,7 @@ function showJobIntro(id,offer=null){
   (chances?'<p>'+campaign.difficulty[level]+' · '+campaign.money(campaign.pay[level][0])+' basisloon · '+campaign.money(campaign.pay[level][1])+' bij verlies</p>'+
   '<p>Bij succes: '+chances[0]+'% kans op 2× loon en '+chances[1]+'% op 3× loon.</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+(stages>1?' Speel alle '+stages+' delen.':'')+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  (id==='warehouse'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="warehouse-choice"><option value="">Willekeurig</option>'+warehouseVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='orders'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="orders-choice"><option value="">Willekeurig</option>'+orderVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='cash'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="cash-choice"><option value="">Willekeurig</option>'+cashVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='shelves'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="shelf-choice"><option value="">Willekeurig</option>'+shelfVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
@@ -845,7 +847,9 @@ async function requestJob(id,button){
  const chosenOffer=introOffer===null?null:career.offers()[introOffer];
  const cashSelection=id==='cash'?(introOffer===null?(app.querySelector('#cash-choice')?.value||cashVariants.pick()):cashVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const ordersSelection=id==='orders'?(introOffer===null?(app.querySelector('#orders-choice')?.value||orderVariants.pick()):orderVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
- const images=id==='orders'?[orderVariants.art(ordersSelection,playerChoice),...orderVariants.get(ordersSelection).menu.map(p=>orderVariants.picture(p,foodPictures))]
+ const warehouseSelection=id==='warehouse'?(introOffer===null?(app.querySelector('#warehouse-choice')?.value||warehouseVariants.pick()):warehouseVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
+ const images=id==='warehouse'?[warehouseVariants.art(warehouseSelection),warehouseVariants.rack(warehouseSelection),warehouseVariants.crate(warehouseSelection),'./walkers.webp','./walkers-vrouw.webp','./push-poses.webp']
+  :id==='orders'?[orderVariants.art(ordersSelection,playerChoice),...orderVariants.get(ordersSelection).menu.map(p=>orderVariants.picture(p,foodPictures))]
   :id==='deliver'?[deliveryRoutes.image(deliveryVariant>>1),'./world-mini-van.webp']
   :id==='shelves'?['./stock-carton.webp','./world-level-shelves.webp',...shelfVariants.assets.map(a=>'./'+a)]
   :id==='clothes'?['./wardrobe-guests.webp']
@@ -868,11 +872,12 @@ async function requestJob(id,button){
  const assignment=offer===null?null:career.start(offer);
  if(offer!==null&&!assignment){closeJobIntro();return renderJobs();}
  introOffer=null;
- beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection);
+ beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection);
 }
-function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null){
+function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null){
  const variant=deliveryVariant??Math.floor(Math.random()*(id==='opening'?planningGames.openingCount:(gameLevels[id]?.length??10)));
  job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
+ if(id==='warehouse')job.warehouseShop=warehouseSelection||(assignment?warehouseVariants.forAssignment(career.state.business,assignment.place):warehouseVariants.pick());
  if(id==='orders')job.orderShop=ordersSelection||(assignment?orderVariants.forAssignment(career.state.business,assignment.place):orderVariants.pick());
  if(id==='cash')job.cashShop=cashSelection||(assignment?cashVariants.forAssignment(career.state.business,assignment.place):cashVariants.pick());
  if(id==='shelves'){
@@ -901,8 +906,7 @@ function setupStage(){
  }
  if(id==='deliver')job.delivery=deliveryRoutes.route(job.baseVariant,stage,job.career?.level??1);
  if(id==='warehouse'){
-  Object.assign(job,makeBoard(level));
-  if(stage){const [crate,goal]=thirdCrates[variant];job.board[crate]='o';job.board[goal]='x';}
+  Object.assign(job,makeBoard(warehouseVariants.board(job.warehouseShop,variant,stage)));
   job.crates=new Set(job.board.map((item,index)=>item==='o'?index:-1).filter(i=>i>=0));
   job.pos=job.start;job.history=[];job.motion=null;job.walking=false;
  }
@@ -1090,17 +1094,21 @@ function deliveryGame(){
   '<div class="delivery-map" style="--map:url('+deliveryRoutes.image(run.map)+')" aria-label="Bezorgkaart '+run.name+'">'+markers+bus+'</div>'+arrowPad();
 }
 function gridGame(){
+ const business=warehouseVariants.get(job.warehouseShop);
+ const cargo='<img class="tile-art warehouse-cargo" src="'+warehouseVariants.crate(business.id)+'" alt="" draggable="false">';
  const squares=job.board.map((cell,index)=>{
   if(cell==='#'){
    const col=index%job.width,row=Math.floor(index/job.width);
+   const inner=row>0&&row<job.board.length/job.width-1&&col>0&&col<job.width-1;
+   if(inner)return '<span class="wall warehouse-obstacle" role="img" aria-label="'+business.obstacle+'"><img src="'+warehouseVariants.rack(business.id)+'" alt="" draggable="false"></span>';
    const className=row===job.width-1?'bottom-wall':col===0||col===job.width-1?'side-wall':'';
    return '<span class="wall '+className+'"></span>';
   }
   const crate=job.crates.has(index),target=cell==='x',character=index===job.pos;
-  const symbol=character?warehouseActor(job.motion):crate?(job.motion?.crate===index?'<span class="warehouse-motion gliding" style="--dx:'+job.motion.dc+';--dy:'+job.motion.dr+'">'+sprite('crate-straight','tile-art crate-straight')+'</span>':sprite('crate-straight','tile-art crate-straight')):'';
-  return '<button class="tile '+(target?'target':'path')+'" data-job="tile:'+index+'" aria-label="'+(character?'Jouw positie':crate?'Krat':target?'Doelvak':'Vrij vak')+'">'+symbol+'</button>';
+  const symbol=character?warehouseActor(job.motion):crate?(job.motion?.crate===index?'<span class="warehouse-motion gliding" style="--dx:'+job.motion.dc+';--dy:'+job.motion.dr+'">'+cargo+'</span>':cargo):'';
+  return '<button class="tile '+(target?'target':'path')+'" data-job="tile:'+index+'" aria-label="'+(character?'Jouw positie':crate?business.cargo:target?'Doelvak':'Vrij vak')+'">'+symbol+'</button>';
  }).join('');
- return '<p>Schuif de kratten op de gemarkeerde plekken.</p><div class="board world-board warehouse-board" style="--cols:'+job.width+'">'+squares+'</div>'+arrowPad()+jobBtn('undo','Zet terug','',!job.history.length);
+ return '<p><strong>'+business.name+'</strong> · Schuif alle kratten op hun plek.</p><div class="board world-board warehouse-board warehouse-business" aria-label="Magazijn '+business.name+'" style="--cols:'+job.width+';--warehouse-bg:url('+warehouseVariants.art(business.id)+')">'+squares+'</div>'+arrowPad()+jobBtn('undo','Zet terug','',!job.history.length);
 }
 function choices(items,action,selected=[]){
  return '<div class="choices">'+items.map(([label,i])=>jobBtn(action+':'+i,label,selected.includes(i)?'picked':'')).join('')+'</div>';
