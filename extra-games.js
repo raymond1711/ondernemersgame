@@ -8,13 +8,6 @@ const extraGames = (() => {
  ];
  const limits = {cash:35,coffee:42,bike:30,press:48,terrace:18};
  const change = [5,10,20,50,100,200,500,1000,2000];
- const sales = [
-  [[365,500],[740,1000],[1435,2000]], [[455,500],[685,1000],[1270,2000]],
-  [[370,500],[925,1000],[1665,2000]], [[915,1000],[1285,2000],[205,500]],
-  [[815,1000],[1460,2000],[220,500]], [[1355,2000],[395,500],[760,1000]],
-  [[325,500],[730,1000],[1535,2000]], [[345,500],[610,1000],[1565,2000]],
-  [[845,1000],[1320,2000],[305,500]], [[195,500],[725,1000],[1835,2000]]
- ];
  const recipes = [
   {name:'Espresso', cup:0, espresso:30, milk:0},
   {name:'Dubbele espresso', cup:1, espresso:60, milk:0},
@@ -47,7 +40,7 @@ const extraGames = (() => {
   if(planningGames.has(job.id))return planningGames.start(job);
   if(trials[job.id])return prototypes.start(job);
   switch(job.id){
-   case 'cash': job.work={sales:[...sales[job.variant],...sales[(job.variant+3)%10]],coins:[]}; break;
+   case 'cash': job.work=cashVariants.prepare(job.cashShop||'kiosk',job.variant); break;
    case 'coffee': job.work={orders:[...coffeeOrders[job.variant],...coffeeOrders[(job.variant+5)%10],coffeeOrders[(job.variant+7)%10][0]],active:0,served:new Set(),cups:Array.from({length:5},()=>({cup:-1,espresso:0,milk:0}))}; break;
    case 'bike': job.work={holes:new Map([...new Set([...punctures[job.variant],...punctures[(job.variant+2)%10].slice(0,job.stage?3:1)])].map((sector,i)=>[sector,(i+job.variant)%2?'large':'small'])),rotation:0,checked:new Set()}; break;
    case 'press': job.work={pieces:[...printOrders[job.variant%printOrders.length]],selected:null}; break;
@@ -64,12 +57,12 @@ const extraGames = (() => {
   const w=job.work;
   switch(job.id){
    case 'cash':{
-    const [total,paid]=w.sales[Math.min(job.n,w.sales.length-1)];
+    const [total,paid,label]=w.sales[Math.min(job.n,w.sales.length-1)];
     const tray=w.coins.reduce((sum,c)=>sum+c,0);
     const used=f=>w.coins.filter(c=>c===f).length;
     const drawer=change.map(c=>iconButton('money:'+c,'<span class="currency '+(c>=500?'note':'coin')+' cash-'+c+'">'+(c>=100?c/100+' €':c+' ct')+'</span>'+(used(c)?'<small class="cash-count">'+used(c)+'×</small>':''),'Leg '+price(c)+' neer','money-piece')).join('');
-    return '<p>Klant '+Math.min(job.n+1,w.sales.length)+' van '+w.sales.length+' · Leg het wisselgeld klaar.</p>'+
-     scene('cash','<div class="work-ticket"><span>Te betalen <b>'+price(total)+'</b></span><span>Ontvangen <b>'+price(paid)+'</b></span></div>',job.player)+
+    return '<p><strong>'+w.name+'</strong> · Klant '+Math.min(job.n+1,w.sales.length)+' van '+w.sales.length+' · '+label+'</p>'+
+     scene('cash','<div class="work-ticket"><span>Te betalen <b>'+price(total)+'</b></span><span>Ontvangen <b>'+price(paid)+'</b></span></div>',job.player,cashVariants.art(w.shop,job.player))+
      '<div class="cash-drawer" aria-label="Kassalade">'+drawer+'</div><div class="work-bar"><strong>Op de toonbank '+price(tray)+' · Nog '+price(paid-total-tray)+'</strong>'+iconButton('cash-undo','↶','Laatste munt of biljet terug','work-secondary',w.coins.length?'':'disabled')+iconButton('cash-ok','Geef terug','Geef wisselgeld terug','primary')+'</div>';
    }
    case 'coffee':{

@@ -310,6 +310,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./campaign.js"></script>
 <script src="./final-workdays.js"></script>
 <script src="./planning-games.js"></script>
+<script src="./cash-variants.js"></script>
 <script src="./extra-games.js"></script>
 <script src="./delivery-routes.js"></script>
 <script src="./shelf-variants.js"></script>
@@ -664,7 +665,7 @@ let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 // Completed games live in Aangepast; only games awaiting Ray's test remain outside.
-const testingGames=new Set(['shelves','opening']);
+const testingGames=new Set(['cash']);
 const adjustedGames=new Set(games.map(([id])=>id).filter(id=>!testingGames.has(id)));
 const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
@@ -820,6 +821,7 @@ function showJobIntro(id,offer=null){
   (chances?'<p>'+campaign.difficulty[level]+' · '+campaign.money(campaign.pay[level][0])+' basisloon · '+campaign.money(campaign.pay[level][1])+' bij verlies</p>'+
   '<p>Bij succes: '+chances[0]+'% kans op 2× loon en '+chances[1]+'% op 3× loon.</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+(stages>1?' Speel alle '+stages+' delen.':'')+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  (id==='cash'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="cash-choice"><option value="">Willekeurig</option>'+cashVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='shelves'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="shelf-choice"><option value="">Willekeurig</option>'+shelfVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='opening'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="opening-choice"><option value="">Willekeurig</option>'+planningGames.openingChoices.map((s,i)=>'<option value="'+i+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   '<p class="intro-record"><strong>Beste tijd</strong><span>'+record+'</span></p><div class="job-actions">'+jobBtn('cancel-intro','Terug')+jobBtn('start-intro:'+id,'Start','primary')+'</div></dialog>');
@@ -838,13 +840,15 @@ async function requestJob(id,button){
  const openingSelection=id==='opening'?app.querySelector('#opening-choice')?.value:null;
  const openingVariant=openingSelection?Number(openingSelection):null;
  const shelfSelection=id==='shelves'?app.querySelector('#shelf-choice')?.value||null:null;
+ const chosenOffer=introOffer===null?null:career.offers()[introOffer];
+ const cashSelection=id==='cash'?(introOffer===null?(app.querySelector('#cash-choice')?.value||cashVariants.pick()):cashVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const images=id==='orders'?[playerChoice==='man'?'./counter-man.webp':'./cohesive-counter.webp',...products.map(p=>foodPictures[p])]
   :id==='deliver'?[deliveryRoutes.image(deliveryVariant>>1),'./world-mini-van.webp']
   :id==='shelves'?['./stock-carton.webp','./world-level-shelves.webp',...shelfVariants.assets.map(a=>'./'+a)]
   :id==='clothes'?['./wardrobe-guests.webp']
   :id==='serve'?['./cafe-six-tables.webp']
   :id==='clean'?['./world-clean.webp','./clean-table.webp','./mop-'+playerChoice+'.webp']
-  :id==='cash'?[extraGames.sceneArt(id,'man'),extraGames.sceneArt(id,'vrouw')]
+  :id==='cash'?['man','vrouw'].map(player=>cashVariants.art(cashSelection,player))
   :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice),...({
    pizza:['./work-pizza-empty'+(playerChoice==='man'?'-man':'')+'.webp','./trial-details.webp','./pizza-slices.webp','./wrapped-bouquets.webp'],
    flowers:['./trial-props.webp','./wrapped-bouquets.webp'],
@@ -861,11 +865,12 @@ async function requestJob(id,button){
  const assignment=offer===null?null:career.start(offer);
  if(offer!==null&&!assignment){closeJobIntro();return renderJobs();}
  introOffer=null;
- beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection);
+ beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection);
 }
-function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null){
+function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null){
  const variant=deliveryVariant??Math.floor(Math.random()*(id==='opening'?planningGames.openingCount:(gameLevels[id]?.length??10)));
  job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
+ if(id==='cash')job.cashShop=cashSelection||(assignment?cashVariants.forAssignment(career.state.business,assignment.place):cashVariants.pick());
  if(id==='shelves'){
   const placeShops={0:'bakery',3:'clothing',6:'kiosk',7:'grocery'};
   job.shelfShop=(assignment?(career.state.business==='kiosk'?'kiosk':placeShops[assignment.place]):shelfSelection)||shelfVariants.choices[Math.floor(Math.random()*shelfVariants.choices.length)].id;

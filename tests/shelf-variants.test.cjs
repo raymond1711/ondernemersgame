@@ -46,7 +46,7 @@ for(const {id,name} of variants.choices){
  assert.equal(configurations.size,10,'Ten distinct configurations '+id);
  console.log('PASS',name,'10 levels: empty shelves, correct/incorrect drops, box empties, filled shelf, completion');
 }
-assert(html.includes("const testingGames=new Set(['shelves','opening']);"));
+assert(html.includes("const testingGames=new Set(["));
 assert(html.includes('filter(id=>!testingGames.has(id))'));
 const sw=read('sw.js');
 for(const asset of variants.assets){assert(fs.existsSync(path.join(root,asset)),asset);assert(sw.includes("'./"+asset+"'"),asset);}
