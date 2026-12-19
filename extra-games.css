@@ -5,6 +5,7 @@
 .job-thumb.terrace{background-image:url("./work-terrace-floor.webp")}
 
 .work-scene{height:clamp(170px,53vw,248px);min-height:0;background-image:var(--work-picture);background-position:50% 48%;isolation:isolate}
+.work-scene.work-cash{height:clamp(210px,66vw,340px);background-position:50% 25%}
 .work-scene button,.work-bar button,.work-picks button,.cash-drawer button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .work-ticket{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;position:absolute;inset:auto 7px 7px;background:#fff2d6;color:#203e34;border:1px solid #eee1bc;box-shadow:0 3px 9px #24150c66;padding:6px;border-radius:9px;font-size:12px}
 .work-ticket span{display:grid;justify-items:center;gap:2px}
