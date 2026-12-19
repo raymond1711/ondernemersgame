@@ -52,9 +52,7 @@ const finalWorkdays=(()=>{
   const v=j.variant;
   switch(j.id){
    case 'buying':{
-    const shelf=Array.from({length:12},(_,i)=>groceries[(v+i*(v%2?5:7))%12]);
-    const goal=new Map([0,2,5,9].map((i,n)=>[shelf[i],2+(v+n*3)%4]));
-    j.work={shelf,goal,basket:new Map()};
+    j.work=buyingVariants.prepare(j.buyingShop||'bakery',v,j.stage);
     break;
    }
    case 'gym':j.work={cases:Array.from({length:7},(_,i)=>(v+i*5)%12),done:0,choices:[null,null,null]};break;
@@ -87,9 +85,14 @@ const finalWorkdays=(()=>{
   const moneyPicture=c=>'<span class="currency '+(c>=500?'note':'coin')+' cash-'+c+'">'+(c<100?c+' ct':c/100+' €')+'</span>';
   switch(j.id){
    case 'buying':{
-    const list=[...w.goal].map(([name,n])=>'<span class="'+((w.basket.get(name)||0)===n?'list-ticked':'')+'">'+art(name)+'<strong>'+name+' '+(w.basket.get(name)||0)+'/'+n+'</strong></span>').join('');
-    const basket=[...w.basket].filter(([,n])=>n>0).map(([name,n])=>btn('basket-remove:'+w.shelf.indexOf(name),art(name)+'<b>'+n+'×</b>',name+' uit mand')).join('');
-    return '<div class="shopping-list" aria-label="Boodschappenlijst">'+list+'</div><div class="shopping-shelves">'+w.shelf.map((name,i)=>btn('supply:'+i,art(name)+'<small>'+name+'</small>',name+' in mand')).join('')+'</div>'+
+    const item=name=>buyingVariants.item(name,art);
+    const list=[...w.goal].map(([name,n])=>'<span class="'+((w.basket.get(name)||0)===n?'list-ticked':'')+'">'+item(name)+'<strong>'+name+' '+(w.basket.get(name)||0)+'/'+n+'</strong></span>').join('');
+    const basket=[...w.basket].filter(([,n])=>n>0).map(([name,n])=>btn('basket-remove:'+w.shelf.indexOf(name),item(name)+'<b>'+n+'×</b>',name+' uit mand')).join('');
+    const shelves=w.shelf.map((name,i)=>{
+     const [x,y,width,height]=buyingVariants.layout(w.shop)[i];
+     return button('supply:'+i,item(name),name+' in mand','buying-product','style="--buy-x:'+x+'%;--buy-y:'+y+'%;--buy-w:'+width+'%;--buy-h:'+height+'%"');
+    }).join('');
+    return '<p><strong>'+w.name+'</strong> · Verzamel de benodigde voorraad.</p><div class="shopping-list" aria-label="Boodschappenlijst">'+list+'</div><div class="buying-room" aria-label="Voorraad '+w.name+'" style="--buy-room:url('+buyingVariants.art(w.shop)+')">'+shelves+'</div>'+
      '<div class="shopping-basket" aria-label="Boodschappenmand">'+(basket||'Mand is leeg')+'</div><small>Tik in de mand om één product terug te leggen.</small>'+main('buy-now','Controleer de mand');
    }
    case 'gym':{
