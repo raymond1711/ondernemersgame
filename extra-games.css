@@ -599,7 +599,7 @@
 /* Wholesale display surfaces: selectable products sit directly on the painted shelves. */
 .buying-room{position:relative;width:min(100%,410px);aspect-ratio:1;margin:7px auto;background:var(--buy-room) center/100% 100% no-repeat;border-radius:10px;overflow:hidden;box-shadow:0 3px 8px #51371440;touch-action:manipulation}
 .buying-room .buying-product{position:absolute;top:var(--buy-y);left:var(--buy-x);width:var(--buy-w);height:var(--buy-h);transform:translate(-50%,-50%);min-height:0;min-width:0;padding:0;border:0;background:transparent;box-shadow:none;border-radius:4px;display:grid;place-items:end center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.buying-room .buying-product img{width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 1px 2px #30241b6b)}
+.buying-room .buying-product img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:block;width:65%;height:65%;max-width:65%;max-height:65%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 1px 2px #30241b6b)}
 .buying-room .buying-product:active{filter:brightness(1.13)}
 .buying-room .buying-product:focus-visible{outline:2px solid #ffdc72}
 .shopping-basket img,.shopping-list img{flex-shrink:0}
