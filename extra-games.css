@@ -582,3 +582,9 @@
 /* Slightly flatter plates follow the horizontal kitchen pass's perspective. */
 .scene-orders.shelf-scene.order-restaurant .food-shelf .kitchen-pass img{transform:scaleY(.78);transform-origin:center bottom}
 .scene-orders.shelf-scene.order-restaurant .food-shelf .kitchen-pass:first-child img{transform:scaleY(.9)}
+
+/* These plated café items rest horizontally on the display's glass shelves.
+   Keep the bottom edge fixed; the order ticket and serving animation retain
+   the original upright item illustration for easy recognition. */
+.scene-orders.shelf-scene.order-cafe .food-shelf .product-card[aria-label="Appeltaart"] img,
+.scene-orders.shelf-scene.order-cafe .food-shelf .product-card[aria-label="Tosti"] img{transform:scaleY(.65);transform-origin:center bottom}
