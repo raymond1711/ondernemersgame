@@ -1053,6 +1053,19 @@ function renderJobs(){
   : won?'<div class="final-play" inert>'+gameContent()+'</div>':gameContent();
  app.innerHTML='<header class="job-header">'+jobBtn('menu',job.career?(job.ended?'Verder':'Stop klus'):'Alle spellen')+badge+(job.career?'':jobBtn('retry','Herstart'))+'</header><section data-round="'+job.startedAt+'" class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+' <small class="level-chip">Level '+(job.baseVariant+1)+((roundStages[job.id]||1)>1?' · Deel '+(job.stage+1)+'/'+roundStages[job.id]:'')+'</small></h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
  if(won||(!lost&&planningGames.has(job.id))){const sheet=app.querySelector('.job-sheet');if(sheet)sheet.scrollTop=scroll;}
+ // Move the chosen dish visibly from its real source to the service counter.
+ if(job.id==='orders'&&job.orderMotion){
+  const motion=job.orderMotion;job.orderMotion=null;
+  if(!job.ended&&job.orderShop!=='fastfood'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const source=app.querySelector('.food-shelf [data-job="order:'+motion.index+'"]');
+   const target=app.querySelector('.counter-selection [data-job="remove-order:'+motion.position+'"]');
+   if(source&&target&&target.animate){
+    const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
+    const x=from.left+from.width/2-to.left-to.width/2,y=from.top+from.height/2-to.top-to.height/2;
+    target.animate([{transform:'translate('+x+'px,'+y+'px) scale(.92)',opacity:.85},{transform:'translate(0,0) scale(1)',opacity:1}],{duration:280,easing:'ease-out'});
+   }
+  }
+ }
 }
 function warehouseActor(motion){
  const style=motion?' style="--dx:'+motion.dc+';--dy:'+motion.dr+';--push-x:'+(motion.dr<0?0:motion.dc>0?100/3:motion.dr>0?200/3:100)+'%"':'';
@@ -1100,7 +1113,8 @@ function orderScene(){
  const original=job.orderShop==='fastfood',layout=orderVariants.layout(job.orderShop,job.player);
  const style=original?'':' style="--order-bg:url('+orderVariants.art(job.orderShop,job.player)+');--order-ratio:'+layout.ratio+';--order-ticket-x:'+layout.ticketX+'%;--order-counter-x:'+layout.counterX+'%;--order-counter-y:'+layout.counterY+'%;--order-counter-w:'+layout.counterW+'%"';
  const item=name=>orderVariants.item(name,foodPictures);
- return '<p><strong>'+job.orderName+'</strong> · Klant '+(job.n+1)+' van '+job.rounds.length+'</p><div class="visual-scene scene-orders shelf-scene player-'+job.player+(original?'':' order-specific')+'"'+style+'><div class="food-shelf" aria-label="Producten in het rek achter de medewerker">'+job.orderMenu.map(counterProduct).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(index=>job.orderMenu[index]).map(name=>'<span role="img" aria-label="'+name+'">'+item(name)+'</span>').join('')+'</div><div class="counter-selection" aria-label="Gekozen producten op de toonbank">'+job.selected.map((i,position)=>imageButton('remove-order:'+position,'Haal '+job.orderMenu[i]+' weg',item(job.orderMenu[i]))).join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
+ const zone=({coffee:'Espressobar en gebak',cafe:'Gebaksvitrine en koffiebar',restaurant:'Gerechten aan de keukenuitgifte',pizza:'Pizzabereiding en dranken'})[job.orderShop]||'Producten in het rek achter de medewerker';
+ return '<p><strong>'+job.orderName+'</strong> · Klant '+(job.n+1)+' van '+job.rounds.length+'</p><div class="visual-scene scene-orders shelf-scene player-'+job.player+(original?'':' order-specific order-'+job.orderShop)+'"'+style+'><div class="food-shelf" aria-label="'+zone+'">'+job.orderMenu.map(counterProduct).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(index=>job.orderMenu[index]).map(name=>'<span role="img" aria-label="'+name+'">'+item(name)+'</span>').join('')+'</div><div class="counter-selection" aria-label="Gekozen producten op de toonbank">'+job.selected.map((i,position)=>imageButton('remove-order:'+position,'Haal '+job.orderMenu[i]+' weg',item(job.orderMenu[i]))).join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
 }
 function garmentPreview(customer,choice){
  if(customer>=10)return '<span class="garment-preview new-garment" aria-hidden="true" style="--look:'+(choice-2)*25+'%;--person:'+(customer-10)*100+'%"></span>';
@@ -1380,8 +1394,8 @@ app.addEventListener('click',event=>{
    if(Math.abs(dr)+Math.abs(dc)===1)return move(dr,dc);return;
   }
   case 'undo':Object.assign(job,job.history.pop());job.motion=null;break;
-  case 'order':if(job.selected.length<6&&Number.isInteger(i)&&i>=0&&i<job.orderMenu.length)job.selected.push(i);break;
-  case 'remove-order':job.selected.splice(i,1);break;
+  case 'order':if(job.selected.length<6&&Number.isInteger(i)&&i>=0&&i<job.orderMenu.length){job.orderMotion={index:i,position:job.selected.length};job.selected.push(i);}break;
+  case 'remove-order':job.orderMotion=null;job.selected.splice(i,1);break;
   case 'confirm':
    if(!orderVariants.matches(job.rounds[job.n],job.selected))return finishJob(false,'De bestelling klopt niet. De dienst is voorbij.');
    job.deadline+=5000;

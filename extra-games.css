@@ -569,3 +569,12 @@
 .scene-orders.shelf-scene.order-specific .food-shelf .product-card img{height:96%;width:96%;object-fit:contain;transform:none}
 .scene-orders.shelf-scene.order-specific .counter-selection{left:var(--order-counter-x);right:auto;width:var(--order-counter-w);top:var(--order-counter-y);height:15%;transform:translateY(-50%);gap:2px;justify-content:center;align-items:center}
 .scene-orders.shelf-scene.order-specific .counter-selection .product-card{width:min(17%,55px);height:100%;flex-shrink:0}
+
+/* Selected dish travels from the real service station to the front counter. */
+.scene-orders.shelf-scene.order-specific .counter-selection{z-index:2;pointer-events:none}
+.scene-orders.shelf-scene.order-specific .counter-selection .product-card{pointer-events:auto}
+
+.scene-orders.shelf-scene.order-pizza .food-shelf .pizza-board img{object-fit:fill;width:94%;height:94%}
+
+/* A faint reflection runs over the food placed inside the café's real glass display. */
+.scene-orders.shelf-scene.order-cafe .food-shelf::after{content:"";position:absolute;left:10%;top:34%;width:46%;height:43%;clip-path:polygon(20% 0,100% 0,100% 100%,0 100%);background:linear-gradient(120deg,transparent 14%,#fff5ce20 18%,#fff5ce0e 24%,transparent 30%,transparent 70%,#fff5ce19 73%,transparent 78%);pointer-events:none;z-index:1}
