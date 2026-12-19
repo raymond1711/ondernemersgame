@@ -3,10 +3,10 @@ const campaign=(()=>{
  const pay=[[75,25],[120,35],[180,50]],difficulty=['Makkelijk','Normaal','Moeilijk'];
  const bonusChances=[[50,20],[30,10],[10,5]];
  const places=[
-  ['Bakkerij',['bread','pizza','buying','drive'],73,48],['Café',['coffee','terrace'],86,57],
+  ['Bakkerij',['bread','pizza','buying','drive','shelves'],73,48],['Café',['coffee','terrace'],86,57],
   ['Fietsenmaker',['bike','keys','warehouse'],94,43],['Winkel',['shelves','clothes','returns','display'],83,43],
   ['Restaurant',['serve','orders','reservations','clean'],26,60],['Bloemist',['flowers','gifts','press'],28,49],
-  ['Kiosk',['cash','closing','deliver'],53,50],['Buurtwinkel',['opening','stockcheck','roster'],17,53],
+  ['Kiosk',['cash','closing','deliver','shelves'],53,50],['Buurtwinkel',['opening','stockcheck','roster','shelves'],17,53],
   ['Kapper',['salon'],43,46],['Sportschool',['gym'],65,34]
  ];
  const businesses={

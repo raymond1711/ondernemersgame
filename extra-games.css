@@ -530,3 +530,23 @@
 .roster-board .roster-head{width:26px;height:26px}
 
 .opening-choice{display:grid;gap:4px;margin:12px 0;font-weight:700;font-size:14px}.opening-choice select{width:100%;padding:9px;border:1px solid #aa8558;border-radius:7px;background:#fff9eb;color:#25382b;font:inherit}
+
+/* Stocking variants keep the original drag targets while changing store fixtures. */
+.stock-atlas-item{display:block;flex:none;width:100%;height:auto;aspect-ratio:1;background-image:var(--sprite);background-size:400% 400%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;pointer-events:none}
+.stock-interior .product-card .stock-atlas-item{height:100%;width:100%;max-width:100%;max-height:100%}
+.stock-drag .stock-atlas-item{width:100%;height:100%}
+.shop-shelf.staged-shop.business-stock{aspect-ratio:1.75;gap:4px;padding:4px;background:#584638;border-color:#594835;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.shop-shelf.staged-shop.business-stock.four-stock{grid-template-columns:repeat(2,minmax(0,1fr));aspect-ratio:1.6}
+.six-stock.staged-stock.business-stock .drop-zone{aspect-ratio:auto!important;height:100%;border-radius:3px;background-image:url("./shelf-cubbies.webp")!important;background-size:400% 200%!important;background-position:var(--cubby-x) var(--cubby-y)!important;background-repeat:no-repeat!important}
+.business-stock .drop-zone::after,.business-stock .drop-zone .shelf-goods::after{display:none!important}
+.business-stock .drop-zone .shelf-goods{clip-path:none}
+.business-stock .drop-zone .shelf-goods .stock-item{top:90%;width:29%;height:64%;display:flex;align-items:end;justify-content:center;transform:translate(-50%,-100%)}
+.business-stock .drop-zone .shelf-goods .stock-item .stock-product-art{width:100%;height:100%;max-height:none;object-fit:contain;object-position:center bottom}
+.business-stock .drop-zone .shelf-goods .stock-item .stock-atlas-item{width:100%;height:auto;aspect-ratio:1}
+.business-stock .stock-label{max-width:98%;font-size:clamp(9px,2.4vw,12px);white-space:normal;text-align:center;line-height:1.12}
+.business-stock[data-business="kiosk"]{background:#436457;border-color:#345145}
+.business-stock[data-business="bakery"]{background:#91663a;border-color:#754a25}
+.business-stock[data-business="clothing"]{background:#c2b198;border-color:#b3a68f}
+.business-stock[data-business="toys"]{background:#7ca5b9;border-color:#49748f}
+.business-stock[data-business="hardware"]{background:#4f5658;border-color:#343b3c}
+.business-stock[data-business="electronics"]{background:#383e48;border-color:#272c35}
