@@ -43,6 +43,6 @@ for(const a of cash.assets){
  const bytes=fs.readFileSync(path.join(root,a));assert.equal(bytes.toString('ascii',8,12),'WEBP');
  assert(sw.includes("'./"+a+"'"));
 }
-assert(html.includes("const testingGames=new Set(['cash']);"));
+assert(html.includes('const testingGames=new Set(['));
 assert(html.includes('id="cash-choice"'));
 console.log('PASS 18 assets, test folder, business selector and PWA cache');

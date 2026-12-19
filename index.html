@@ -311,6 +311,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./final-workdays.js"></script>
 <script src="./planning-games.js"></script>
 <script src="./cash-variants.js"></script>
+<script src="./order-variants.js"></script>
 <script src="./extra-games.js"></script>
 <script src="./delivery-routes.js"></script>
 <script src="./shelf-variants.js"></script>
@@ -665,7 +666,7 @@ let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 // Completed games live in Aangepast; only games awaiting Ray's test remain outside.
-const testingGames=new Set(['cash']);
+const testingGames=new Set(['orders']);
 const adjustedGames=new Set(games.map(([id])=>id).filter(id=>!testingGames.has(id)));
 const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
@@ -821,6 +822,7 @@ function showJobIntro(id,offer=null){
   (chances?'<p>'+campaign.difficulty[level]+' · '+campaign.money(campaign.pay[level][0])+' basisloon · '+campaign.money(campaign.pay[level][1])+' bij verlies</p>'+
   '<p>Bij succes: '+chances[0]+'% kans op 2× loon en '+chances[1]+'% op 3× loon.</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+(stages>1?' Speel alle '+stages+' delen.':'')+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  (id==='orders'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="orders-choice"><option value="">Willekeurig</option>'+orderVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='cash'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="cash-choice"><option value="">Willekeurig</option>'+cashVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='shelves'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="shelf-choice"><option value="">Willekeurig</option>'+shelfVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='opening'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="opening-choice"><option value="">Willekeurig</option>'+planningGames.openingChoices.map((s,i)=>'<option value="'+i+'">'+s.name+'</option>').join('')+'</select></label>':'')+
@@ -842,7 +844,8 @@ async function requestJob(id,button){
  const shelfSelection=id==='shelves'?app.querySelector('#shelf-choice')?.value||null:null;
  const chosenOffer=introOffer===null?null:career.offers()[introOffer];
  const cashSelection=id==='cash'?(introOffer===null?(app.querySelector('#cash-choice')?.value||cashVariants.pick()):cashVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
- const images=id==='orders'?[playerChoice==='man'?'./counter-man.webp':'./cohesive-counter.webp',...products.map(p=>foodPictures[p])]
+ const ordersSelection=id==='orders'?(introOffer===null?(app.querySelector('#orders-choice')?.value||orderVariants.pick()):orderVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
+ const images=id==='orders'?[orderVariants.art(ordersSelection,playerChoice),...orderVariants.get(ordersSelection).menu.map(p=>orderVariants.picture(p,foodPictures))]
   :id==='deliver'?[deliveryRoutes.image(deliveryVariant>>1),'./world-mini-van.webp']
   :id==='shelves'?['./stock-carton.webp','./world-level-shelves.webp',...shelfVariants.assets.map(a=>'./'+a)]
   :id==='clothes'?['./wardrobe-guests.webp']
@@ -865,11 +868,12 @@ async function requestJob(id,button){
  const assignment=offer===null?null:career.start(offer);
  if(offer!==null&&!assignment){closeJobIntro();return renderJobs();}
  introOffer=null;
- beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection);
+ beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection);
 }
-function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null){
+function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null){
  const variant=deliveryVariant??Math.floor(Math.random()*(id==='opening'?planningGames.openingCount:(gameLevels[id]?.length??10)));
  job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
+ if(id==='orders')job.orderShop=ordersSelection||(assignment?orderVariants.forAssignment(career.state.business,assignment.place):orderVariants.pick());
  if(id==='cash')job.cashShop=cashSelection||(assignment?cashVariants.forAssignment(career.state.business,assignment.place):cashVariants.pick());
  if(id==='shelves'){
   const placeShops={0:'bakery',3:'clothing',6:'kiosk',7:'grocery'};
@@ -903,8 +907,8 @@ function setupStage(){
   job.pos=job.start;job.history=[];job.motion=null;job.walking=false;
  }
  if(id==='orders'){
-  job.rounds=[...level,...levels[(variant+3)%10],levels[(variant+6)%10][0]]
-   .map((order,i)=>i<3?order:i===6?[...order,order[0],(order[0]+1)%products.length]:[...order,i%products.length]);
+  const order=orderVariants.prepare(job.orderShop,variant,levels);
+  job.orderShop=order.shop;job.orderName=order.name;job.orderMenu=order.menu;job.rounds=order.rounds;
   job.selected=[];
  }
  if(id==='serve'){
@@ -1088,10 +1092,15 @@ function gridGame(){
 function choices(items,action,selected=[]){
  return '<div class="choices">'+items.map(([label,i])=>jobBtn(action+':'+i,label,selected.includes(i)?'picked':'')).join('')+'</div>';
 }
-const prepSlots=[[10,38,15,14,''],[28,51,43,15,'fry-slot'],[81,45,11,22,'drink-slot'],[93,45,11,22,'drink-slot'],[28,38,15,14,''],[45,38,15,14,'']];
 function counterProduct(name,i){
- const [x,y,w,h,kind]=prepSlots[i];
- return '<button data-job="order:'+i+'" class="product-card '+kind+'" style="--slot-x:'+x+'%;--slot-y:'+y+'%;--slot-w:'+w+'%;--slot-h:'+h+'%" aria-label="'+name+'" '+(job.selected.length>=6?'disabled':'')+'>'+foodArt(name)+'</button>';
+ const [x,y,w,h,kind='']=orderVariants.layout(job.orderShop,job.player).slots[i];
+ return '<button data-job="order:'+i+'" class="product-card '+kind+'" style="--slot-x:'+x+'%;--slot-y:'+y+'%;--slot-w:'+w+'%;--slot-h:'+h+'%" aria-label="'+name+'" '+(job.selected.length>=6?'disabled':'')+'>'+orderVariants.item(name,foodPictures)+'</button>';
+}
+function orderScene(){
+ const original=job.orderShop==='fastfood',layout=orderVariants.layout(job.orderShop,job.player);
+ const style=original?'':' style="--order-bg:url('+orderVariants.art(job.orderShop,job.player)+');--order-ratio:'+layout.ratio+';--order-ticket-x:'+layout.ticketX+'%;--order-counter-x:'+layout.counterX+'%;--order-counter-y:'+layout.counterY+'%;--order-counter-w:'+layout.counterW+'%"';
+ const item=name=>orderVariants.item(name,foodPictures);
+ return '<p><strong>'+job.orderName+'</strong> · Klant '+(job.n+1)+' van '+job.rounds.length+'</p><div class="visual-scene scene-orders shelf-scene player-'+job.player+(original?'':' order-specific')+'"'+style+'><div class="food-shelf" aria-label="Producten in het rek achter de medewerker">'+job.orderMenu.map(counterProduct).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(index=>job.orderMenu[index]).map(name=>'<span role="img" aria-label="'+name+'">'+item(name)+'</span>').join('')+'</div><div class="counter-selection" aria-label="Gekozen producten op de toonbank">'+job.selected.map((i,position)=>imageButton('remove-order:'+position,'Haal '+job.orderMenu[i]+' weg',item(job.orderMenu[i]))).join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
 }
 function garmentPreview(customer,choice){
  if(customer>=10)return '<span class="garment-preview new-garment" aria-hidden="true" style="--look:'+(choice-2)*25+'%;--person:'+(customer-10)*100+'%"></span>';
@@ -1114,7 +1123,7 @@ function gameContent(){
  switch(job.id){
   case 'deliver':return deliveryGame();
   case 'warehouse':return gridGame();
-  case 'orders':return '<p>Klant '+(job.n+1)+' van '+job.rounds.length+'</p><div class="visual-scene scene-orders shelf-scene player-'+job.player+'"><div class="food-shelf" aria-label="Producten in het rek achter de medewerker">'+products.map((name,i)=>counterProduct(name,i)).join('')+'</div><div class="order-slip" aria-label="Bestelling">'+job.rounds[job.n].map(index=>products[index]).map(name=>'<span role="img" aria-label="'+name+'">'+foodArt(name)+'</span>').join('')+'</div><div class="counter-selection" aria-label="Gekozen producten op de toonbank">'+job.selected.map((i,position)=>imageButton('remove-order:'+position,'Haal '+products[i]+' weg',foodArt(products[i]))).join('')+'</div></div><div class="job-actions">'+jobBtn('confirm','Bevestig bestelling','primary',!job.selected.length)+'</div>';
+  case 'orders':return orderScene();
   case 'serve':return '<p>Kies een gerecht en breng het naar de tafel. '+job.served+'/6 gasten geholpen.'+(job.servePriority!==null?' De omrande tafel wacht het langst.':'')+'</p><div class="visual-scene scene-serve cafe-scene seated-cafe">'+job.tables.map((dish,i)=>{const [x,y]=tablesXY[i];const pos='left:'+x+'%;top:'+y+'%';const served=job.done.has(i);return '<button class="table-pin'+(job.servePriority===i?' priority-table':'')+'" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+(served?', geholpen':'')+'" '+(served?'disabled':'')+'>'+(served?'<span class="served-check" aria-hidden="true">✓</span>':foodArt(dish))+'</button>';}).join('')+'<span class="worker cafe-walker" aria-hidden="true" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"><span class="walker-art"></span><img class="carry-dish" alt="" draggable="false"></span></div><div class="tray full-menu" aria-label="Gerechten in de keuken">'+job.tray.map((item,i)=>imageButton('tray:'+i,item,foodArt(item),job.selected===i)).join('')+'</div>';
   case 'clean':return '<p>Beweeg de medewerker over de vloer en dweil alle vlekken.</p><strong id="dirt-count">'+job.dirt.size+' vlekken over</strong><div class="visual-scene scene-clean world-clean"><div class="clean-play"><div class="worker mop-actor" style="--worker-x:'+(10+((job.cleanTile??12)%5)*20)+'%;--worker-y:'+(10+Math.floor((job.cleanTile??12)/5)*20)+'%" aria-hidden="true"><img src="./mop-'+job.player+'.webp" alt="" draggable="false"></div><div class="board floor clean-board" style="--cols:5">'+Array.from({length:25},(_,i)=>job.cleanObstacles.has(i)?'<span class="tile furniture-tile"><img src="./clean-table.webp" alt="Tafel met stoelen" draggable="false"></span>':'<button data-clean="'+i+'" class="tile floor-tile" aria-label="'+(job.dirt.has(i)?'Vlek':'Schone tegel')+'">'+(job.dirt.has(i)?'<span class="stain '+(job.dirt.get(i)===1?'light':'')+'"></span>':'')+'</button>').join('')+'</div></div></div>';
   case 'shelves':{
@@ -1371,10 +1380,10 @@ app.addEventListener('click',event=>{
    if(Math.abs(dr)+Math.abs(dc)===1)return move(dr,dc);return;
   }
   case 'undo':Object.assign(job,job.history.pop());job.motion=null;break;
-  case 'order':if(job.selected.length<6)job.selected.push(i);break;
+  case 'order':if(job.selected.length<6&&Number.isInteger(i)&&i>=0&&i<job.orderMenu.length)job.selected.push(i);break;
   case 'remove-order':job.selected.splice(i,1);break;
   case 'confirm':
-   if([...job.selected].sort().join()!==[...job.rounds[job.n]].sort().join())return finishJob(false,'De bestelling klopt niet. De dienst is voorbij.');
+   if(!orderVariants.matches(job.rounds[job.n],job.selected))return finishJob(false,'De bestelling klopt niet. De dienst is voorbij.');
    job.deadline+=5000;
    if(job.n===job.rounds.length-1)return finishJob(true,'Alle bestellingen kloppen.');
    job.selected=[];job.n++;job.feedback='Bestelling klopt. +5 s';break;
