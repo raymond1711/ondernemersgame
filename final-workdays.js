@@ -89,8 +89,7 @@ const finalWorkdays=(()=>{
     const list=[...w.goal].map(([name,n])=>'<span class="'+((w.basket.get(name)||0)===n?'list-ticked':'')+'">'+item(name)+'<strong>'+name+' '+(w.basket.get(name)||0)+'/'+n+'</strong></span>').join('');
     const basket=[...w.basket].filter(([,n])=>n>0).map(([name,n])=>btn('basket-remove:'+w.shelf.indexOf(name),item(name)+'<b>'+n+'×</b>',name+' uit mand')).join('');
     const shelves=w.shelf.map((name,i)=>{
-     const [x,y,width,height]=buyingVariants.layout(w.shop)[i];
-     return button('supply:'+i,item(name),name+' in mand','buying-product','style="--buy-x:'+x+'%;--buy-y:'+y+'%;--buy-w:'+width+'%;--buy-h:'+height+'%"');
+     return button('supply:'+i,item(name),name+' in mand','buying-product','style="'+buyingVariants.placement(w.shop,i,name)+'"');
     }).join('');
     return '<p><strong>'+w.name+'</strong> · Verzamel de benodigde voorraad.</p><div class="shopping-list" aria-label="Boodschappenlijst">'+list+'</div><div class="buying-room" aria-label="Voorraad '+w.name+'" style="--buy-room:url('+buyingVariants.art(w.shop)+')">'+shelves+'</div>'+
      '<div class="shopping-basket" aria-label="Boodschappenmand">'+(basket||'Mand is leeg')+'</div><small>Tik in de mand om één product terug te leggen.</small>'+main('buy-now','Controleer de mand');

@@ -13,14 +13,28 @@ const buyingVariants=(()=>{
   'Rijst':'rice','Tomaten':'tomatoes','Hamburgerschijven':'patties','Diepvriesfriet':'fries','Kipnuggets':'nuggets','Sla':'lettuce',
   'Ketchup':'ketchup','Mayonaise':'mayonnaise','Augurken':'pickles','Tortillawraps':'tortillas','Hamburgerbroodjes':'buns','Bakpoeder':'baking-powder'
  };
- const grid=(xs,ys,w,h)=>ys.flatMap(y=>xs.map(x=>[x,y,w,h]));
- // Coordinates in percentages of the artwork, measured at the shelf surfaces.
- const layouts={
-  bakery:grid([17,39,61,83],[38,58,79],20,19),
-  restaurant:grid([25,50,75],[30,46,63,82],23,16),
-  grocery:grid([17,39,61,83],[36,55,75],20,19),
-  fastfood:grid([26,51,76],[26,43,60,80],23,16),
-  supermarket:grid([19,40,61,82],[27,48,74],20,21)
+ // The artwork is 512 x 512. Each row has its own measured shelf-foot line
+ // (slightly behind the front lip) and centers of the actual compartments.
+ const px=n=>n/512*100;
+ const shelfRows={
+  bakery:[[[103,206,310,413],236],[[100,205,310,415],337],[[93,204,312,424],445]],
+  restaurant:[[[136,256,376],180],[[135,256,378],263],[[134,256,379],347],[[134,256,380],432]],
+  grocery:[[[93,203,309,419],222],[[91,203,309,422],319],[[88,203,309,426],423]],
+  fastfood:[[[137,264,390],154],[[136,264,390],239],[[135,264,391],326],[[133,264,392],415]],
+  supermarket:[[[105,205,305,405],177],[[103,205,306,408],292],[[100,204,307,411],419]]
+ };
+ const hitHeight=72,artSize=54;
+ const layouts=Object.fromEntries(Object.entries(shelfRows).map(([id,rows])=>[id,rows.flatMap(([xs,foot])=>{
+  const hitWidth=xs.length===4?94:112;
+  return xs.map(x=>[px(x),px(foot-hitHeight/2),px(hitWidth),px(hitHeight)]);
+ })]));
+ // Transparent padding below the visible product, as a percentage of the
+ // square artwork box. Correct this so the actual product meets the shelf.
+ const drops={"Gist":14.6,"Eieren":8.3,"Suiker":2.6,"Chocolade":2.6,"Jam":2.6,"Rozijnen":2.6,"Slagroom":2.6,"Zaden":2.6,"Bakpoeder":2.6,"Zalmfilet":18.2,"Rauwe biefstuk":17.7,"Olijfolie":2.6,"Rijst":2.6,"Tomaten":9.9,"Pasta pak":3.6,"Honing":2.6,"Hamburgerbroodjes":2.6,"Hamburgerschijven":15.6,"Diepvriesfriet":4.2,"Kipnuggets":3.6,"Sla":8.3,"Ketchup":2.6,"Mayonaise":2.6,"Augurken":2.6,"Tortillawraps":3.1};
+ const placement=(id,i,name)=>{
+  const [x,y,w,h]=layouts[id][i],size=px(artSize);
+  return '--buy-x:'+x+'%;--buy-y:'+y+'%;--buy-w:'+w+'%;--buy-h:'+h+
+   '%;--buy-art-w:'+(size/w*100)+'%;--buy-art-h:'+(size/h*100)+'%;--buy-drop:'+(drops[name]||0)+'%';
  };
  const choices=shops.map(({id,name})=>({id,name}));
  const get=id=>shops.find(s=>s.id===id)||shops[0];
@@ -37,5 +51,5 @@ const buyingVariants=(()=>{
   const goal=new Map([0,2,5,9].map((i,n)=>[shelf[i],2+(v+n*3)%4]));
   return {shop:shop.id,name:shop.name,shelf,goal,basket:new Map(),stage};
  }
- return {choices,get,pick,forAssignment,art,image,item,layout,assets,prepare};
+ return {choices,get,pick,forAssignment,art,image,item,layout,placement,assets,prepare};
 })();
