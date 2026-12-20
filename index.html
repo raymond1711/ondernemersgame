@@ -923,7 +923,11 @@ function setupStage(){
    renderJobs();
   },4000);
  }
- if(id==='deliver')job.delivery=deliveryVariants.prepare(job.deliveryShop,job.baseVariant,stage,job.career?.level??1);
+ if(id==='deliver'){
+  const overview=Boolean(job.delivery?.overview);
+  job.delivery=deliveryVariants.prepare(job.deliveryShop,job.baseVariant,stage,job.career?.level??1);
+  if(deliveryVariants.cameraEnabled(job.delivery))job.delivery.overview=overview;
+ }
  if(id==='warehouse'){
   Object.assign(job,makeBoard(warehouseVariants.board(job.warehouseShop,variant,stage)));
   job.crates=new Set(job.board.map((item,index)=>item==='o'?index:-1).filter(i=>i>=0));
@@ -1109,9 +1113,14 @@ function deliveryGame(){
  const pending=run.targets.filter(stop=>!run.done.has(stop.code)).map(({code})=>
   '<span class="package-mark" style="--parcel:'+colors[code][1]+'" role="img" aria-label="'+run.cargo[code].name+' · '+label(code)+'">'+deliveryVariants.item(run.shop,run.cargo[code].index)+'</span>').join('');
  const bus='<span class="delivery-bus '+(previous?'driving':'')+'" style="--x:'+pos.x+'%;--y:'+pos.y+'%;--from-x:'+(previous?.x??pos.x)+'%;--from-y:'+(previous?.y??pos.y)+'%;--heading:'+heading+'deg;--from-heading:'+(previousHeading??heading)+'deg"><img src="'+deliveryVariants.vehicle(run.shop)+'" alt="'+shop.vehicleName+'" draggable="false"></span>';
- return '<div class="delivery-play"><div class="delivery-meta"><span><strong>'+shop.name+'</strong><small>'+run.name+' · Route '+(run.routeIndex?'B':'A')+'</small></span><strong>'+run.budget+' stappen</strong></div>'+
+ const zoomable=deliveryVariants.cameraEnabled(run),camera=zoomable?deliveryVariants.camera(run):null;
+ const map=zoomable
+  ?'<div class="delivery-map delivery-viewport" aria-label="Bezorgkaart '+run.name+'"><div class="delivery-world '+camera.motion+'" style="--map:url('+deliveryRoutes.image(run.map)+');'+deliveryVariants.cameraStyle(run)+'">'+markers+bus+'</div></div>'
+  :'<div class="delivery-map" style="--map:url('+deliveryRoutes.image(run.map)+')" aria-label="Bezorgkaart '+run.name+'">'+markers+bus+'</div>';
+ const overviewControl=zoomable?'<button class="delivery-overview" data-job="delivery-camera" type="button" aria-label="'+(run.overview?'Volg de scooter':'Bekijk de hele wijk')+'">'+(run.overview?'Inzoomen':'Hele wijk')+'</button>':'';
+ return '<div class="delivery-play'+(zoomable?' delivery-camera':'')+'"><div class="delivery-meta"><span><strong>'+shop.name+'</strong><small>'+run.name+' · Route '+(run.routeIndex?'B':'A')+'</small></span><strong>'+run.budget+' stappen</strong></div>'+
   '<div class="delivery-load"><span>Nog te bezorgen</span><span class="package-row" aria-label="Nog te bezorgen">'+pending+'</span></div>'+
-  '<div class="delivery-stage"><div class="delivery-map" style="--map:url('+deliveryRoutes.image(run.map)+')" aria-label="Bezorgkaart '+run.name+'">'+markers+bus+'</div></div><div class="delivery-controls">'+arrowPad()+'</div></div>';
+  '<div class="delivery-stage">'+map+'</div><div class="delivery-controls">'+arrowPad()+overviewControl+'</div></div>';
 }
 function gridGame(){
  const business=warehouseVariants.get(job.warehouseShop);
@@ -1189,6 +1198,7 @@ function move(dr,dc){
   const direction=dr<0?'up':dr>0?'down':dc<0?'left':'right';
   const moved=deliveryRoutes.move(job.delivery,direction);
   if(!moved)return;
+  job.delivery.cameraFrom=null;
   job.feedback=moved.stop?job.delivery.cargo[moved.stop.code].name+' bezorgd bij '+colors[moved.stop.code][0].toLowerCase()+'.':'';
   if(moved.won)return finishJob(true,'Alle bestellingen bezorgd. Je had '+job.delivery.budget+' stappen over.');
   if(moved.lost)return finishJob(false,'Je stappen zijn op. '+job.delivery.done.size+' van '+job.delivery.targets.length+ ' bestellingen bezorgd.');
@@ -1398,6 +1408,10 @@ app.addEventListener('click',event=>{
  }
  if(type==='retry'&&job)return showJobIntro(job.id);
  if(!job||job.ended||job.walking||job.work?.openingPreview||jobExpired())return;
+ if(type==='delivery-camera'&&job.id==='deliver'){
+  if(deliveryVariants.toggleCamera(job.delivery))return renderJobs();
+  return;
+ }
  job.feedback='';
  if(type==='work'&&job.work){
   const [,command,value]=action.split(':');

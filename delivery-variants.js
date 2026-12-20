@@ -32,5 +32,28 @@ const deliveryVariants=(()=>{
  function item(id,index){
   return '<span class="delivery-cargo-art" aria-hidden="true" style="--cargo-sheet:url('+cargoArt(id)+');--cargo-x:'+(index*25)+'%"></span>';
  }
- return {choices,get,pick,vehicle,cargoArt,routeIndex,forAssignment,prepare,item};
+ // The zoom experiment is intentionally limited to the pizzeria.
+ const cameraEnabled=run=>run.shop==='pizza';
+ const cameraPosition=(pos,overview)=>({x:pos.x/100,y:pos.y/100,zoom:overview?1:1.7});
+ function camera(run){
+  const current=cameraPosition(run.pos,run.overview);
+  const from=run.cameraFrom||(run.previous?cameraPosition(run.previous,run.overview):current);
+  const motion=run.cameraFrom?'zooming':run.previous?'following':'';
+  return {current,from,motion};
+ }
+ function toggleCamera(run){
+  if(!cameraEnabled(run))return false;
+  run.cameraFrom=cameraPosition(run.pos,run.overview);
+  run.overview=!run.overview;
+  // A camera-only change must not replay the preceding scooter movement.
+  run.previous=null;
+  run.previousHeading=run.heading;
+  return true;
+ }
+ function cameraStyle(run){
+  const {current,from}=camera(run);
+  return '--camera-x:'+current.x+';--camera-y:'+current.y+';--camera-zoom:'+current.zoom+
+   ';--camera-from-x:'+from.x+';--camera-from-y:'+from.y+';--camera-from-zoom:'+from.zoom;
+ }
+ return {choices,get,pick,vehicle,cargoArt,routeIndex,forAssignment,prepare,item,cameraEnabled,camera,toggleCamera,cameraStyle};
 })();
