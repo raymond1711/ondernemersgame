@@ -75,10 +75,7 @@ const planningGames = (() => {
     break;
    }
    case 'stockcheck':{
-    const offsets=stage?[-2,-1,0,0,1,2]:[-3,-1,0,2,4,6],today=new Date();
-    const [category,products]=categories[v%categories.length];
-    const dates=Array.from({length:9},(_,i)=>offsets[(v+i*5+Math.floor(i/3))%6]);
-    job.work={category,products:dates.map((_,i)=>products[(v+Math.floor(i/3))%4]),today,dates,discarded:new Set(),ordered:[],phase:'check'};
+    job.work=stockcheckVariants.prepare(job.stockcheckShop||'kiosk',v,stage);
     break;
    }
    case 'opening':{
@@ -140,12 +137,14 @@ const planningGames = (() => {
    }
    case 'stockcheck':{
     const calendar='<div class="stock-calendar" aria-label="Vandaag: '+labelDate(w.today,0)+'"><span>'+months.format(w.today)+'</span><strong>'+w.today.getDate()+'</strong><small>'+days.format(w.today)+'</small></div>';
+    const item=name=>stockcheckVariants.item(name,art);
     const items=w.dates.map((day,i)=>{
-     if(w.phase==='sort'&&(w.discarded.has(i)||w.ordered.includes(i)))return '<span class="stock-gap"></span>';
-     return btn('stock-item:'+i,art(products[i])+'<span>'+labelDate(w.today,day)+'</span>',products[i]+' · '+labelDate(w.today,day),w.discarded.has(i));
+     if(w.phase==='sort'&&(w.discarded.has(i)||w.ordered.includes(i)))return '';
+     return button('stock-item:'+i,item(products[i])+'<span class="stock-date">'+labelDate(w.today,day)+'</span>',products[i]+' · '+labelDate(w.today,day),'stockcheck-product',
+      'aria-pressed="'+w.discarded.has(i)+'" style="'+stockcheckVariants.placement(w.shop,i,products[i])+'"');
     });
-    return calendar+'<p><strong>'+w.category+'</strong> · '+(w.phase==='check'?'Tik op alle producten met een datum vóór vandaag.':'Groepeer dezelfde producten, van oudste naar nieuwste datum per soort.')+'</p><div class="date-shelf three-shelves">'+[0,1,2].map(n=>'<div class="physical-shelf">'+items.slice(n*3,n*3+3).join('')+'</div>').join('')+'</div>'+
-     (w.phase==='check'?check('stock-sort','Controleer afvoer'):'<div class="stock-front" aria-label="Vooraan in het schap">'+w.ordered.map(i=>'<span>'+art(products[i])+'<small>'+labelDate(w.today,w.dates[i])+'</small></span>').join('')+'</div>'+check('stock-undo','Laatste terug')+check('stock-check','Controleer de volgorde'));
+    return calendar+'<p><strong>'+w.category+'</strong> · '+(w.phase==='check'?'Tik op alle producten met een datum vóór vandaag.':'Groepeer dezelfde producten, van oudste naar nieuwste datum per soort.')+'</p><div class="stockcheck-room" aria-label="Voorraad '+w.category+'" style="--stock-room:url('+stockcheckVariants.art(w.shop)+')">'+items.join('')+'</div>'+
+     (w.phase==='check'?check('stock-sort','Controleer afvoer'):'<div class="stock-front" aria-label="Vooraan in het schap">'+w.ordered.map(i=>'<span>'+item(products[i])+'<small>'+labelDate(w.today,w.dates[i])+'</small></span>').join('')+'</div>'+check('stock-undo','Laatste terug')+check('stock-check','Controleer de volgorde'));
    }
    case 'opening':{
     const complete=w.completed.length===w.order.length;
