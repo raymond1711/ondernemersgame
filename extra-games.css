@@ -711,3 +711,29 @@
 .delivery-camera .delivery-overview{min-height:44px;min-width:94px;padding:8px 9px;border-radius:10px;font-size:12px;line-height:1.15;background:#fff9e8;color:#255f4b;border:2px solid #255f4b;touch-action:manipulation}
 @media(max-height:650px){.delivery-camera .delivery-controls .dpad{grid-template-rows:repeat(2,38px)}}
 @media(prefers-reduced-motion:reduce){.delivery-camera .delivery-world.following,.delivery-camera .delivery-world.zooming{animation:none}}
+
+/* Business-specific display windows. Reserve the same space in both memory phases. */
+.job-active .job-sheet:has(.display-play){top:max(69px,calc(env(safe-area-inset-top) + 48px));display:flex;flex-direction:column;gap:4px;padding:8px 10px;overflow:hidden}
+.job-sheet:has(.display-play)>h1{flex:none;font-size:clamp(17px,4.7vw,21px);line-height:1.15;margin:0}
+.job-sheet:has(.display-play)>h1 .level-chip{font-size:10px;padding:2px 4px;white-space:nowrap}
+.job-sheet:has(.display-play)>.final-play{display:flex;flex:1;min-height:0}
+.display-play{display:flex;flex-direction:column;flex:1;min-height:0;gap:5px}
+.display-heading{display:flex;flex:none;justify-content:space-between;align-items:center;gap:6px;line-height:1.15;font-size:13px}
+.display-heading span{font-size:11px;text-align:right}
+.display-stage{flex:1;min-height:0;min-width:0;display:grid;place-items:center;container-type:size}
+.display-business-window{position:relative;width:min(100%,420px,100cqh);aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--display-bg) center/100% 100% no-repeat;box-shadow:0 3px 8px #51371440}
+.display-business-window .display-slot{position:absolute;left:var(--display-x);top:var(--display-y);width:24%;height:25%;transform:translate(-50%,-100%);display:grid;place-items:end center;padding:0;border:0;border-radius:3px;box-shadow:none;background:transparent;touch-action:manipulation}
+.display-business-window .display-slot:disabled{opacity:1}
+.display-business-window .display-slot:focus-visible{outline:2px solid #ffdc72}
+.display-product-art{display:block;width:100%;aspect-ratio:1;background:var(--display-atlas) var(--display-index) bottom/var(--display-count) 100% no-repeat;filter:drop-shadow(0 1px 2px #30241b50);pointer-events:none}
+.display-slot .display-product-art{width:91%;height:auto;max-height:100%}
+.display-business-tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;flex:none;background:#e6caa0;border:1px solid #ba9766;border-radius:7px}
+.display-business-tray button{min-width:0;min-height:0;padding:2px;display:grid;place-items:center;background:#fff2d6;border:1px solid #c9ab7f;border-radius:5px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.display-business-tray button[aria-pressed=true]{background:#cfdfc0;border:2px solid #396344;padding:1px}
+.display-business-tray .display-product-art{width:42px}
+.display-actions{flex:none;display:flex}
+.display-actions button{width:100%;min-height:40px;padding:6px 8px;font-size:13px;line-height:1.15}
+.display-play[data-phase=preview] .display-business-tray,.display-play[data-phase=preview] .display-actions{visibility:hidden}
+.work-drag-ghost .display-product-art{width:53px;height:53px}
+.job-sheet:has(.display-play)>.feedback{flex:none;min-height:24px;margin:0;font-size:11px;line-height:1.18}
+@media(max-height:650px){.job-active .job-sheet:has(.display-play){gap:3px;padding:6px 8px}.display-play{gap:3px}.display-business-tray{gap:3px;padding:3px}.display-business-tray .display-product-art{width:33px}.display-actions button{min-height:34px}.job-sheet:has(.display-play)>.feedback{min-height:22px}}

@@ -5,7 +5,7 @@ const campaign=(()=>{
  const places=[
   ['Bakkerij',['bread','pizza','buying','drive','shelves','stockcheck'],73,48],['Café',['coffee','terrace'],86,57],
   ['Fietsenmaker',['bike','keys','warehouse','returns'],94,43],['Winkel',['shelves','clothes','returns','display'],83,43],
-  ['Restaurant',['serve','orders','reservations','clean','buying','stockcheck'],26,60],['Bloemist',['flowers','gifts','press','deliver'],28,49],
+  ['Restaurant',['serve','orders','reservations','clean','buying','stockcheck'],26,60],['Bloemist',['flowers','gifts','press','deliver','display'],28,49],
   ['Kiosk',['cash','closing','drive','shelves','stockcheck'],53,50],['Buurtwinkel',['opening','stockcheck','roster','shelves','warehouse','buying','returns'],17,53],
   ['Kapper',['salon'],43,46],['Sportschool',['gym'],65,34]
  ];

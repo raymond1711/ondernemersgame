@@ -94,10 +94,10 @@ for(const shop of variants.choices){
  assert.equal(products.size,5);assert.equal(decoys.size,5);assert.equal(layouts.size,10);
 }
 assert(html.includes('id="delivery-choice"'));
-assert(html.includes("const testingGames=new Set(['deliver']);"));
+assert(html.includes("const testingGames=new Set(['display']);"));
 assert(html.includes('deliveryVariants.prepare(job.deliveryShop,job.baseVariant,stage,job.career?.level??1)'));
 assert(sw.includes("'./delivery-variants.js'"));
-assert(campaign.includes("['Bloemist',['flowers','gifts','press','deliver']"));
+assert(campaign.includes("['Bloemist',['flowers','gifts','press','deliver','display']"));
 assert(read('extra-games.css').includes('width:min(100%,420px,100cqh)'));
 assert(html.includes("if(type==='delivery-camera'&&job.id==='deliver')"));
 const css=read('extra-games.css');

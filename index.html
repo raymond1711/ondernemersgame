@@ -309,6 +309,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./city-map.js"></script>
 <script src="./campaign.js"></script>
 <script src="./final-workdays.js"></script>
+<script src="./display-variants.js"></script>
 <script src="./planning-games.js"></script>
 <script src="./cash-variants.js"></script>
 <script src="./order-variants.js"></script>
@@ -671,7 +672,7 @@ let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 // Completed games live in Aangepast; only games awaiting Ray's test remain outside.
-const testingGames=new Set(['deliver']);
+const testingGames=new Set(['display']);
 const adjustedGames=new Set(games.map(([id])=>id).filter(id=>!testingGames.has(id)));
 const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
@@ -827,6 +828,7 @@ function showJobIntro(id,offer=null){
   (chances?'<p>'+campaign.difficulty[level]+' · '+campaign.money(campaign.pay[level][0])+' basisloon · '+campaign.money(campaign.pay[level][1])+' bij verlies</p>'+
   '<p>Bij succes: '+chances[0]+'% kans op 2× loon en '+chances[1]+'% op 3× loon.</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+(stages>1?' Speel alle '+stages+' delen.':'')+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  (id==='display'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="display-choice"><option value="">Willekeurig</option>'+displayVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='deliver'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="delivery-choice"><option value="">Willekeurig</option>'+deliveryVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='returns'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="returns-choice"><option value="">Willekeurig</option>'+returnsVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='stockcheck'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="stockcheck-choice"><option value="">Willekeurig</option>'+stockcheckVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
@@ -860,7 +862,9 @@ async function requestJob(id,button){
  const stockcheckSelection=id==='stockcheck'?(introOffer===null?(app.querySelector('#stockcheck-choice')?.value||stockcheckVariants.pick()):stockcheckVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const returnsSelection=id==='returns'?(introOffer===null?(app.querySelector('#returns-choice')?.value||returnsVariants.pick()):returnsVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const deliverySelection=id==='deliver'?(introOffer===null?(app.querySelector('#delivery-choice')?.value||deliveryVariants.pick()):deliveryVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
- const images=id==='returns'?[returnsVariants.art(returnsSelection),returnsVariants.sprites(returnsSelection),returnsVariants.customerArt]
+ const displaySelection=id==='display'?(introOffer===null?(app.querySelector('#display-choice')?.value||displayVariants.pick()):displayVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
+ const images=id==='display'?[displayVariants.art(displaySelection),displayVariants.sprites(displaySelection)]
+  :id==='returns'?[returnsVariants.art(returnsSelection),returnsVariants.sprites(returnsSelection),returnsVariants.customerArt]
   :id==='stockcheck'?[stockcheckVariants.art(stockcheckSelection),...stockcheckVariants.get(stockcheckSelection).menu.map(p=>stockcheckVariants.picture(p,foodPictures)).filter(Boolean)]
   :id==='buying'?[buyingVariants.art(buyingSelection),...buyingVariants.get(buyingSelection).menu.map(p=>buyingVariants.image(p)||foodPictures[p]).filter(Boolean)]
   :id==='warehouse'?[warehouseVariants.art(warehouseSelection),warehouseVariants.rack(warehouseSelection),warehouseVariants.crate(warehouseSelection),'./walkers.webp','./walkers-vrouw.webp','./push-poses.webp']
@@ -887,11 +891,12 @@ async function requestJob(id,button){
  const assignment=offer===null?null:career.start(offer);
  if(offer!==null&&!assignment){closeJobIntro();return renderJobs();}
  introOffer=null;
- beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection,returnsSelection,deliverySelection);
+ beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection,returnsSelection,deliverySelection,displaySelection);
 }
-function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null,deliverySelection=null){
+function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null,deliverySelection=null,displaySelection=null){
  const variant=deliveryVariant??Math.floor(Math.random()*(id==='opening'?planningGames.openingCount:(gameLevels[id]?.length??10)));
  job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
+ if(id==='display')job.displayShop=displaySelection||(assignment?displayVariants.forAssignment(career.state.business,assignment.place):displayVariants.pick());
  if(id==='deliver')job.deliveryShop=deliverySelection||(assignment?deliveryVariants.forAssignment(career.state.business,assignment.place):deliveryVariants.pick());
  if(id==='returns')job.returnsShop=returnsSelection||(assignment?returnsVariants.forAssignment(career.state.business,assignment.place):returnsVariants.pick());
  if(id==='stockcheck')job.stockcheckShop=stockcheckSelection||(assignment?stockcheckVariants.forAssignment(career.state.business,assignment.place):stockcheckVariants.pick());
@@ -1303,7 +1308,7 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])window.add
  if(job===active&&!job.ended)renderJobs();
 });
 const dragWork={
- display:['[data-display-product]','[data-display-drop]','display-pick','display-place','img'],
+ display:['[data-display-product]','[data-display-drop]','display-pick','display-place','.display-product-art'],
  roster:['[data-job^="work:worker:"],[data-roster-person]','[data-job^="work:shift:"],[data-roster-return-zone]','worker','shift','.roster-head'],
  closing:['[data-job^="work:cash-piece:"]','[data-job^="work:cash-slot:"]','cash-piece','cash-slot','.currency']
 };
@@ -1338,7 +1343,7 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])window.add
  if(!slot||job!==drag.job||job.ended||jobExpired())return;
  let result;
  if(job.id==='roster'&&slot.hasAttribute('data-roster-return-zone'))result=extraGames.action(job,'worker-return',drag.index);
- else{extraGames.action(job,drag.config[2],drag.index);result=extraGames.action(job,drag.config[3],Number(slot.dataset.job.split(':').at(-1)));}
+ else{if(job.id==='display')job.work.selected=null;extraGames.action(job,drag.config[2],drag.index);result=extraGames.action(job,drag.config[3],Number(slot.dataset.job.split(':').at(-1)));}
  if(result.done||result.lost)return finishJob(Boolean(result.done),result.note);
  job.feedback=result.note||'';
  job.work.selected=null;

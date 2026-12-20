@@ -7,12 +7,6 @@ const planningGames = (() => {
   stockcheck:['Verse voorraad controleren','Haal verlopen voorraad weg en leg de oudste vooraan.','planning-stock.webp',35],
   opening:['Bedrijf openen','Maak het bedrijf klaar om klanten te ontvangen.','planning-opening.webp',30]
  };
- const categories=[
-  ['Fruit',['Appel','Druiven','Banaan','Peer','Sap','Aubergine','Melk','Bloem']],
-  ['Bakkerij',['Baguette','Croissant','Broodje','Volkorenbrood','Bloem','Boter','Kaas','Melk']],
-  ['Zuivel',['Melk','Yoghurt','Kaas','Boter','Sap','Broodje','Peer','Bloem']],
-  ['Groente',['Paprika','Broccoli','Wortels','Aubergine','Bonen','Tomatensaus','Appel','Banaan']]
- ];
  // Hotspots remain invisible; the illustrations and their state changes are the controls.
  const shops=[
   {id:'bakery',name:'Bakkerij',art:'planning-opening.webp',spots:[[0,51,17],[1,21,49],[2,31,66],[4,84,46],[3,66,79],[5,30,34]]},
@@ -68,10 +62,7 @@ const planningGames = (() => {
     job.work={tasks,slots:8,assigned:new Map(),selected:0};break;
    }
    case 'display':{
-    const [category,products]=categories[v%categories.length];
-    const main=products.slice(0,4),extra=products.slice(4);
-    const pattern=shuffle([...main,main[(v+1)%4],main[(v+3)%4]]).map(name=>products.indexOf(name));
-    job.work={category,products,pattern,options:shuffle([...main,...extra]).map(name=>products.indexOf(name)),placed:Array(6).fill(null),selected:null,previewDone:false};
+    job.work=displayVariants.prepare(job.displayShop||'clothing',v,stage);
     break;
    }
    case 'stockcheck':{
@@ -128,13 +119,7 @@ const planningGames = (() => {
     }).join('')).join('');
     return '<p>Plan de hele afspraak in één keer bij dezelfde kapper. De behandelingen volgen elkaar op, inclusief eventuele inwerktijd.</p>'+book('Binnengekomen kappersafspraken',tasks,grid('<strong>Tijd</strong><strong>Alex</strong><strong>Bo</strong>'+schedule,3));
    }
-   case 'display':{
-    const values=w.previewDone?w.placed:w.pattern;
-    const shelf=values.map((p,i)=>'<button data-job="work:display-place:'+i+'" data-display-drop="'+i+'" aria-label="Etalagevak '+(i+1)+(p===null?' leeg':', '+products[p])+'" '+(w.previewDone?'':'disabled')+'>'+(p===null?'':art(products[p]))+'</button>').join('');
-    const tray=w.options.map(i=>{const p=products[i];return '<button data-job="work:display-pick:'+i+'" data-display-product="'+i+'" aria-pressed="'+(w.selected===i)+'" aria-label="'+p+'">'+art(p)+'<span>'+p+'</span></button>';}).join('');
-    return '<p><strong>'+w.category+'</strong> · '+(w.previewDone?'Sleep de producten naar hun plek in de etalage.':'Onthoud deze etalage.')+'</p><div class="display-window">'+shelf+'</div>'+
-     (w.previewDone?'<div class="display-tray">'+tray+'</div>'+check('display-check','Controleer de etalage'):'');
-   }
+   case 'display':return displayVariants.render(w,button);
    case 'stockcheck':{
     const calendar='<div class="stock-calendar stockcheck-today" aria-label="Vandaag: '+labelDate(w.today,0)+'"><span>Vandaag</span><strong>'+labelDate(w.today,0)+'</strong></div>';
     const item=name=>stockcheckVariants.item(name,art);
@@ -213,9 +198,7 @@ const planningGames = (() => {
     if(w.assigned.size===w.tasks.length)return win('Alle kappersafspraken staan in de agenda.');
     next(w);break;
    }
-   case 'display-pick':if(w.previewDone)w.selected=i;break;
-   case 'display-place':if(w.previewDone&&w.selected!==null)w.placed[i]=w.selected;break;
-   case 'display-check':return w.placed.every((n,k)=>n===w.pattern[k])?win('De etalage is klaar.'):feedback('De etalage klopt nog niet helemaal.');
+   case 'display-pick':case 'display-place':case 'display-check':return displayVariants.action(w,command,i);
    case 'stock-item':
     if(w.phase==='check'){if(w.discarded.has(i))w.discarded.delete(i);else w.discarded.add(i);}
     else if(!w.discarded.has(i)&&!w.ordered.includes(i))w.ordered.push(i);
