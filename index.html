@@ -857,7 +857,7 @@ async function requestJob(id,button){
  const buyingSelection=id==='buying'?(introOffer===null?(app.querySelector('#buying-choice')?.value||buyingVariants.pick()):buyingVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const stockcheckSelection=id==='stockcheck'?(introOffer===null?(app.querySelector('#stockcheck-choice')?.value||stockcheckVariants.pick()):stockcheckVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const returnsSelection=id==='returns'?(introOffer===null?(app.querySelector('#returns-choice')?.value||returnsVariants.pick()):returnsVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
- const images=id==='returns'?[returnsVariants.art(returnsSelection),returnsVariants.sprites(returnsSelection)]
+ const images=id==='returns'?[returnsVariants.art(returnsSelection),returnsVariants.sprites(returnsSelection),returnsVariants.customerArt]
   :id==='stockcheck'?[stockcheckVariants.art(stockcheckSelection),...stockcheckVariants.get(stockcheckSelection).menu.map(p=>stockcheckVariants.picture(p,foodPictures)).filter(Boolean)]
   :id==='buying'?[buyingVariants.art(buyingSelection),...buyingVariants.get(buyingSelection).menu.map(p=>buyingVariants.image(p)||foodPictures[p]).filter(Boolean)]
   :id==='warehouse'?[warehouseVariants.art(warehouseSelection),warehouseVariants.rack(warehouseSelection),warehouseVariants.crate(warehouseSelection),'./walkers.webp','./walkers-vrouw.webp','./push-poses.webp']

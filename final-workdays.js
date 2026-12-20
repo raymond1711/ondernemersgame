@@ -97,7 +97,7 @@ const finalWorkdays=(()=>{
     const c=w.cases[Math.min(w.done,w.cases.length-1)],{product,days,receipt,condition,wish,canRepair}=c;
     const bought=new Date();bought.setDate(bought.getDate()-days);
     return '<div class="returns-play"><div class="returns-heading"><strong>'+w.name+'</strong><span>Klant '+Math.min(w.done+1,w.cases.length)+'/'+w.cases.length+'</span></div>'+
-     '<div class="returns-stage"><div class="returns-room" style="--return-room:url('+returnsVariants.art(w.shop)+')"><p class="returns-speech">Ik wil graag '+returnsVariants.wishText(w.shop,wish)+'.</p>'+returnsVariants.item(w.shop,c)+'</div></div>'+
+     '<div class="returns-stage"><div class="returns-room" style="--return-room:url('+returnsVariants.art(w.shop)+')">'+returnsVariants.customer(w.shop,c)+'<p class="returns-speech">Ik wil graag '+returnsVariants.wishText(w.shop,wish)+'.</p>'+returnsVariants.item(w.shop,c)+'</div></div>'+
      '<div class="returns-ticket"><div><strong>'+product+'</strong><span>'+(receipt?'Kassabon · '+dayLabel.format(bought):'Geen kassabon')+'</span></div><div><strong>'+days+' dagen geleden</strong><span>'+condition+(condition==='defect'?(canRepair?' · reparatie mogelijk':' · niet te repareren'):'')+'</span></div></div>'+
      '<p class="returns-policy">Spelregels: bon vereist. Ongeopend binnen '+w.limit+' dagen: terugbetalen of ruilen. Defect: repareren indien mogelijk, anders omruilen.</p>'+
      '<div class="returns-actions">'+returnOptions.map((option,i)=>button('return-answer:'+i,option,option,'returns-choice choice-'+i)).join('')+'</div></div>';
