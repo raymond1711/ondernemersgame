@@ -738,8 +738,8 @@
 .job-sheet:has(.display-play)>.feedback{flex:none;min-height:24px;margin:0;font-size:11px;line-height:1.18}
 @media(max-height:650px){.job-active .job-sheet:has(.display-play){gap:3px;padding:6px 8px}.display-play{gap:3px}.display-business-tray{gap:3px;padding:3px}.display-business-tray .display-product-art{width:33px}.display-actions button{min-height:34px}.job-sheet:has(.display-play)>.feedback{min-height:22px}}
 
-/* The bicycle shop has an accessory shelf above a raised bicycle display floor. */
+/* The bicycle shop has an accessory shelf above the ground-level bicycle shop floor. */
 .display-play[data-shop=bike] .display-slot:nth-child(-n+3) .display-product-art{width:63%}
-.display-play[data-shop=bike] .display-slot:nth-child(n+4){width:26.5%;height:28%}
-.display-play[data-shop=bike] .display-slot:nth-child(n+4) .display-product-art{width:100%}
+.display-play[data-shop=bike] .display-slot:nth-child(n+4){width:31%;height:35%}
+.display-play[data-shop=bike] .display-slot:nth-child(n+4) .display-product-art{width:110%;max-width:none;justify-self:center}
 .display-play[data-shop=bakery] .display-slot .display-product-art,.display-play[data-shop=hardware] .display-slot .display-product-art,.display-play[data-shop=grocery] .display-slot .display-product-art,.display-play[data-shop=flowerstall] .display-slot .display-product-art{width:78%}

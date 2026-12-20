@@ -56,7 +56,7 @@ for(const shop of v.choices){
  assert.equal(layouts.size,20);assert.equal(products.size,v.get(shop.id).products.length);
  const points=v.get(shop.id).shelves;
  assert.equal(points.length,6);
- for(let i=0;i<6;i++){const [x,y]=points[i];assert(x>=20&&x<=80&&y>=30&&y<=85);}
+ for(let i=0;i<6;i++){const [x,y]=points[i];if(shop.id==='bike'){assert(x>=18&&x<=82);assert(i<3?y>=30&&y<=50:y>=80&&y<=94);}else assert(x>=20&&x<=80&&y>=30&&y<=85);}
 }
 assert.equal(v.assets.length,18);
 assert(html.includes('id="display-choice"'));
