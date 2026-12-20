@@ -743,3 +743,17 @@
 .display-play[data-shop=bike] .display-slot:nth-child(n+4){width:31%;height:35%}
 .display-play[data-shop=bike] .display-slot:nth-child(n+4) .display-product-art{width:110%;max-width:none;justify-self:center}
 .display-play[data-shop=bakery] .display-slot .display-product-art,.display-play[data-shop=hardware] .display-slot .display-product-art,.display-play[data-shop=grocery] .display-slot .display-product-art,.display-play[data-shop=flowerstall] .display-slot .display-product-art{width:78%}
+
+/* Keep both new serving rooms and their complete menu visible on mobile. */
+.job-active .job-sheet:has(.serve-play){top:max(69px,calc(env(safe-area-inset-top) + 48px));display:flex;flex-direction:column;gap:4px;padding:8px 10px;overflow:hidden}
+.job-sheet:has(.serve-play)>h1{flex:none;font-size:clamp(17px,4.7vw,21px);line-height:1.15;margin:0}
+.job-sheet:has(.serve-play)>.final-play{display:flex;flex:1;min-height:0}
+.serve-play{display:flex;flex-direction:column;flex:1;min-height:0;gap:4px}
+.serve-play>p{margin:0;flex:none;font-size:12px;line-height:1.3}
+.serve-stage{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.serve-play .serve-custom{min-height:0;margin:0;width:min(100%,420px,100cqh);aspect-ratio:1;border:2px solid #315345}
+.serve-play .tray.full-menu{flex:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.serve-play .tray.full-menu .product-card{min-height:42px}
+.serve-play .cafe-walker{width:24%;height:31%}
+.serve-play .table-pin{width:clamp(29px,9vw,38px);height:clamp(29px,9vw,38px);min-height:0}
+.job-sheet:has(.serve-play)>.feedback{flex:none;min-height:24px;margin:0;font-size:11px;line-height:1.18}

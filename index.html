@@ -313,6 +313,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./planning-games.js"></script>
 <script src="./cash-variants.js"></script>
 <script src="./order-variants.js"></script>
+<script src="./serve-variants.js"></script>
 <script src="./warehouse-variants.js"></script>
 <script src="./buying-variants.js"></script>
 <script src="./stockcheck-variants.js"></script>
@@ -508,14 +509,12 @@ const imageButton=(action,label,image,picked=false)=>'<button data-job="'+action
 function animateServer(tableIndex,dish){
  const active=job;
  const correct=dish===active.tables[tableIndex];
- const [x,y]=tablesXY[tableIndex];
- const clearance=x<50?40:60;
- const path=[[50,y],[clearance,y],[50,y],[50,34]];
+ const path=serveVariants.path(active.serveShop,tableIndex);
  active.walking=true;
  const actor=app.querySelector('.scene-serve .worker');
  actor.classList.add('walking','has-dish');
  const dishImage=actor.querySelector('.carry-dish');
- if(dishImage)dishImage.src=foodPictures[dish];
+ if(dishImage)dishImage.src=serveVariants.picture(dish,foodPictures);
  function step(){
   if(job!==active||active.ended||jobExpired())return;
   if(path.length===2&&correct){actor.classList.remove('has-dish');active.done.add(tableIndex);const table=app.querySelector('[data-job="table:'+tableIndex+'"]');if(table){table.disabled=true;table.innerHTML='<span class="served-check" aria-hidden="true">✓</span>';table.setAttribute('aria-label','Tafel '+(tableIndex+1)+', geholpen');}}
@@ -672,7 +671,7 @@ let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 // Completed games live in Aangepast; only games awaiting Ray's test remain outside.
-const testingGames=new Set(['display']);
+const testingGames=new Set(['serve']);
 const adjustedGames=new Set(games.map(([id])=>id).filter(id=>!testingGames.has(id)));
 const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
@@ -828,6 +827,7 @@ function showJobIntro(id,offer=null){
   (chances?'<p>'+campaign.difficulty[level]+' · '+campaign.money(campaign.pay[level][0])+' basisloon · '+campaign.money(campaign.pay[level][1])+' bij verlies</p>'+
   '<p>Bij succes: '+chances[0]+'% kans op 2× loon en '+chances[1]+'% op 3× loon.</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+(stages>1?' Speel alle '+stages+' delen.':'')+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  (id==='serve'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="serve-choice"><option value="">Willekeurig</option>'+serveVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='display'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="display-choice"><option value="">Willekeurig</option>'+displayVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='deliver'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="delivery-choice"><option value="">Willekeurig</option>'+deliveryVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='returns'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="returns-choice"><option value="">Willekeurig</option>'+returnsVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
@@ -862,6 +862,7 @@ async function requestJob(id,button){
  const stockcheckSelection=id==='stockcheck'?(introOffer===null?(app.querySelector('#stockcheck-choice')?.value||stockcheckVariants.pick()):stockcheckVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const returnsSelection=id==='returns'?(introOffer===null?(app.querySelector('#returns-choice')?.value||returnsVariants.pick()):returnsVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const deliverySelection=id==='deliver'?(introOffer===null?(app.querySelector('#delivery-choice')?.value||deliveryVariants.pick()):deliveryVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
+ const serveSelection=id==='serve'?(introOffer===null?(app.querySelector('#serve-choice')?.value||serveVariants.pick()):serveVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const displaySelection=id==='display'?(introOffer===null?(app.querySelector('#display-choice')?.value||displayVariants.pick()):displayVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const images=id==='display'?[displayVariants.art(displaySelection),displayVariants.sprites(displaySelection)]
   :id==='returns'?[returnsVariants.art(returnsSelection),returnsVariants.sprites(returnsSelection),returnsVariants.customerArt]
@@ -872,7 +873,7 @@ async function requestJob(id,button){
   :id==='deliver'?[deliveryRoutes.image(deliveryVariants.routeIndex(deliverySelection,deliveryVariant)>>1),deliveryVariants.vehicle(deliverySelection),deliveryVariants.cargoArt(deliverySelection)]
   :id==='shelves'?['./stock-carton.webp','./world-level-shelves.webp',...shelfVariants.assets.map(a=>'./'+a)]
   :id==='clothes'?['./wardrobe-guests.webp']
-  :id==='serve'?['./cafe-six-tables.webp']
+  :id==='serve'?[serveVariants.art(serveSelection),...serveVariants.prepare(serveSelection,0,0).tray.map(p=>serveVariants.picture(p,foodPictures))]
   :id==='clean'?['./world-clean.webp','./clean-table.webp','./mop-'+playerChoice+'.webp']
   :id==='cash'?['man','vrouw'].map(player=>cashVariants.art(cashSelection,player))
   :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice),...({
@@ -896,6 +897,7 @@ async function requestJob(id,button){
 function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null,deliverySelection=null,displaySelection=null){
  const variant=deliveryVariant??Math.floor(Math.random()*(id==='opening'?planningGames.openingCount:(gameLevels[id]?.length??10)));
  job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
+ if(id==='serve')job.serveShop=serveSelection||'cafe';
  if(id==='display')job.displayShop=displaySelection||(assignment?displayVariants.forAssignment(career.state.business,assignment.place):displayVariants.pick());
  if(id==='deliver')job.deliveryShop=deliverySelection||(assignment?deliveryVariants.forAssignment(career.state.business,assignment.place):deliveryVariants.pick());
  if(id==='returns')job.returnsShop=returnsSelection||(assignment?returnsVariants.forAssignment(career.state.business,assignment.place):returnsVariants.pick());
@@ -943,13 +945,7 @@ function setupStage(){
   job.orderShop=order.shop;job.orderName=order.name;job.orderMenu=order.menu;job.rounds=order.rounds;
   job.selected=[];
  }
- if(id==='serve'){
-  const menu=dishes.filter((_,i)=>i<4||((i-4+variant+stage)%6)<3);
-  job.tables=[...level,(variant+4)%menu.length,(variant+6)%menu.length].map((dish,i)=>menu[(dish+i*stage)%menu.length]);job.tray=menu;
-  job.served=0;
-  job.done=new Set();job.selected=null;job.workerXY=[50,34];job.walking=false;
-  job.servePriority=stage?(variant%job.tables.length):null;
- }
+ if(id==='serve')Object.assign(job,serveVariants.prepare(job.serveShop,variant,stage));
  if(id==='clean'){
   job.cleanObstacles=new Set(level.tables);
   job.cleanTile=Array.from({length:25},(_,i)=>(i+12)%25).find(i=>!job.cleanObstacles.has(i));
@@ -1180,7 +1176,7 @@ function gameContent(){
   case 'deliver':return deliveryGame();
   case 'warehouse':return gridGame();
   case 'orders':return orderScene();
-  case 'serve':return '<p>Kies een gerecht en breng het naar de tafel. '+job.served+'/6 gasten geholpen.'+(job.servePriority!==null?' De omrande tafel wacht het langst.':'')+'</p><div class="visual-scene scene-serve cafe-scene seated-cafe">'+job.tables.map((dish,i)=>{const [x,y]=tablesXY[i];const pos='left:'+x+'%;top:'+y+'%';const served=job.done.has(i);return '<button class="table-pin'+(job.servePriority===i?' priority-table':'')+'" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+(served?', geholpen':'')+'" '+(served?'disabled':'')+'>'+(served?'<span class="served-check" aria-hidden="true">✓</span>':foodArt(dish))+'</button>';}).join('')+'<span class="worker cafe-walker" aria-hidden="true" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"><span class="walker-art"></span><img class="carry-dish" alt="" draggable="false"></span></div><div class="tray full-menu" aria-label="Gerechten in de keuken">'+job.tray.map((item,i)=>imageButton('tray:'+i,item,foodArt(item),job.selected===i)).join('')+'</div>';
+  case 'serve':{const room=serveVariants.get(job.serveShop),custom=room.id!=='cafe';return (custom?'<div class="serve-play">':'')+'<p>'+(custom?'<strong>'+room.name+'</strong> · ':'Kies een gerecht en breng het naar de tafel. ')+job.served+'/6 gasten geholpen.'+(job.servePriority!==null?' De omrande tafel wacht het langst.':'')+'</p>'+(custom?'<div class="serve-stage">':'')+'<div class="visual-scene scene-serve cafe-scene seated-cafe'+(custom?' serve-custom':'')+'" style="background-image:url('+serveVariants.art(room.id)+')">'+job.tables.map((dish,i)=>{const [x,y]=room.tables[i];const pos='left:'+x+'%;top:'+y+'%';const served=job.done.has(i);return '<button class="table-pin'+(job.servePriority===i?' priority-table':'')+'" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+(served?', geholpen':'')+'" '+(served?'disabled':'')+'>'+(served?'<span class="served-check" aria-hidden="true">✓</span>':serveVariants.item(dish,foodPictures))+'</button>';}).join('')+'<span class="worker cafe-walker" aria-hidden="true" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"><span class="walker-art"></span><img class="carry-dish" alt="" draggable="false"></span></div>'+(custom?'</div>':'')+'<div class="tray full-menu" aria-label="Gerechten in de keuken">'+job.tray.map((item,i)=>imageButton('tray:'+i,item,serveVariants.item(item,foodPictures),job.selected===i)).join('')+'</div>'+(custom?'</div>':'');}
   case 'clean':return '<p>Beweeg de medewerker over de vloer en dweil alle vlekken.</p><strong id="dirt-count">'+job.dirt.size+' vlekken over</strong><div class="visual-scene scene-clean world-clean"><div class="clean-play"><div class="worker mop-actor" style="--worker-x:'+(10+((job.cleanTile??12)%5)*20)+'%;--worker-y:'+(10+Math.floor((job.cleanTile??12)/5)*20)+'%" aria-hidden="true"><img src="./mop-'+job.player+'.webp" alt="" draggable="false"></div><div class="board floor clean-board" style="--cols:5">'+Array.from({length:25},(_,i)=>job.cleanObstacles.has(i)?'<span class="tile furniture-tile"><img src="./clean-table.webp" alt="Tafel met stoelen" draggable="false"></span>':'<button data-clean="'+i+'" class="tile floor-tile" aria-label="'+(job.dirt.has(i)?'Vlek':'Schone tegel')+'">'+(job.dirt.has(i)?'<span class="stain '+(job.dirt.get(i)===1?'light':'')+'"></span>':'')+'</button>').join('')+'</div></div></div>';
   case 'shelves':{
    const custom=!job.stockOriginal;
