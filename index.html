@@ -892,9 +892,9 @@ async function requestJob(id,button){
  const assignment=offer===null?null:career.start(offer);
  if(offer!==null&&!assignment){closeJobIntro();return renderJobs();}
  introOffer=null;
- beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection,returnsSelection,deliverySelection,displaySelection);
+ beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection,returnsSelection,deliverySelection,displaySelection,serveSelection);
 }
-function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null,deliverySelection=null,displaySelection=null){
+function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null,deliverySelection=null,displaySelection=null,serveSelection=null){
  const variant=deliveryVariant??Math.floor(Math.random()*(id==='opening'?planningGames.openingCount:(gameLevels[id]?.length??10)));
  job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
  if(id==='serve')job.serveShop=serveSelection||'cafe';

@@ -32,3 +32,39 @@ for(const {id} of v.choices)for(let level=0;level<10;level++)for(let stage=0;sta
 assert(html.includes('id="serve-choice"'));assert(html.includes("const testingGames=new Set(['serve']);"));assert(campaign.includes("['Café',['coffee','terrace','serve']"));
 assert(sw.includes("'./serve-variants.js'"));assert(read('extra-games.css').includes('width:min(100%,420px,100cqh)'));
 console.log('PASS 60 rounds simulated: wrong dish rejected, correct six tables completed, original food and paths retained, selector and assets.');
+
+// Exercise the actual production launch chain, not just the prepared game state.
+const launchCtx=vm.createContext({console,Set,Math,performance});
+const launchCode=html.slice(html.indexOf('async function requestJob('),html.indexOf('function finishJob('));
+const serveCase=html.split('\n').find(line=>line.startsWith("  case 'serve':{const room=serveVariants"));
+vm.runInContext(read('order-variants.js')+';'+read('serve-variants.js')+';'+foodLine+`
+ let job,introOffer=null,loadTicket=0,playerChoice='man',selection='',place=1,rendered='',loaded=[];
+ const extraGames={limits:{}},gameLevels={serve:Array(10).fill(null)};
+ const app={querySelector(q){return q==='#serve-choice'?{value:selection}:null}};
+ const career={state:{business:null},offers(){return [{id:'serve',place}]},start(){return this.offers()[0]}};
+ function prepareSceneImage(url){loaded.push(url);return Promise.resolve()}
+ function resetTimer(){job.deadline=100000}
+ function animateClock(){}
+ function imageButton(action,label,image){return '<button data-job="'+action+'">'+image+'</button>'}
+ function renderJobs(){rendered=gameContent()}
+ function gameContent(){switch(job.id){`+serveCase+`}}
+ `+launchCode+`
+ globalThis.launch=async (shop,assignment=null)=>{
+  job=null;rendered='';loaded=[];selection=shop;introOffer=assignment===null?null:0;place=assignment;
+  await requestJob('serve',{setAttribute(){}});
+  return {shop:job.serveShop,stage:job.stage,deadline:job.deadline,tables:job.tables.length,rendered,loaded};
+ };
+`,launchCtx);
+(async()=>{
+ for(const [selection,assignment,expected] of [
+  ['cafe',null,'cafe'],['restaurant',null,'restaurant'],['pizza',null,'pizza'],
+  ['',1,'cafe'],['',4,'restaurant'],['',null,null]
+ ]){
+  const r=await launchCtx.launch(selection,assignment);
+  if(expected)assert.equal(r.shop,expected);else assert(v.choices.some(c=>c.id===r.shop));
+  assert.equal(r.stage,0);assert.equal(r.tables,6);assert(r.deadline>0);
+  assert.equal((r.rendered.match(/data-job="table:/g)||[]).length,6);
+  assert(r.rendered.includes(v.art(r.shop)));assert(r.loaded.includes(v.art(r.shop)));
+ }
+ console.log('PASS actual start flow: cafe, restaurant, pizzeria, career assignments and random choice');
+})().catch(err=>{console.error(err);process.exitCode=1});
