@@ -24,29 +24,8 @@ const finalWorkdays=(()=>{
  const shifts=['Ochtend','Middag','Sluiting'];
  const staffDetails=person=>person.available.length?person.available.map(i=>shifts[i]).join(' · ')+' · '+(person.key?'Met sleutel':'Geen sleutel'):'Afwezig';
  const returnOptions=['Terugbetalen','Omruilen','Reparatie aanbieden','Retour weigeren'];
- const returnCases=[
-  ['Trui',7,true,'ongeopend','Geld terug',false],
-  ['Trui',7,true,'ongeopend','Andere maat',false],
-  ['Koffiezetter',35,true,'defect','Geld terug',true],
-  ['Koffiezetter',35,false,'defect','Reparatie',true],
-  ['Koptelefoon',12,true,'gebruikt','Geld terug',false],
-  ['Koptelefoon',12,true,'defect','Geld terug',false],
-  ['Jas',30,true,'ongeopend','Geld terug',false],
-  ['Jas',31,true,'ongeopend','Geld terug',false],
-  ['Broek',16,true,'ongeopend','Andere maat',false],
-  ['Broek',16,false,'ongeopend','Andere maat',false],
-  ['Koffiezetter',35,true,'defect','Andere maat',false],
-  ['Lamp',3,true,'defect','Geld terug',true]
- ];
- function returnAnswer([,days,receipt,condition,wish,canRepair]){
-  if(!receipt)return 3;
-  if(condition==='defect')return canRepair?2:1;
-  if(condition==='ongeopend'&&days<=30)return wish==='Andere maat'?1:0;
-  return 3;
- }
  const groceries=['Melk','Baguette','Kaas','Paprika','Appel','Druiven','Croissant','Sap','Banaan','Yoghurt','Broccoli','Broodje'];
  const dayLabel=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short',year:'numeric'});
- const returnProducts=['Trui','Koffiezetter','Koptelefoon','Jas','Broek','Lamp'];
  const shows=id=>Object.hasOwn(games,id);
  function start(j){
   const v=j.variant;
@@ -63,7 +42,7 @@ const finalWorkdays=(()=>{
     })),assigned:new Map(),selected:null,absence:false};
     break;
    }
-   case 'returns':j.work={cases:Array.from({length:7},(_,i)=>(v+i*5)%returnCases.length),done:0};break;
+   case 'returns':j.work=returnsVariants.prepare(j.returnsShop||'clothing',v);break;
    case 'closing':{
     const pieces=Array.from({length:12},(_,i)=>units[(i*(v%2?5:1)+v+Math.floor(i/6))%units.length]);
     const total=pieces.reduce((sum,n)=>sum+n,0),diff=[-200,-100,-50,0,50,100,200,500,-500,0][v];
@@ -115,18 +94,13 @@ const finalWorkdays=(()=>{
       }).join('')+'</div></div>'+main('roster-check','Controleer rooster');
    }
    case 'returns':{
-    const [product,days,receipt,condition,wish,canRepair]=returnCases[w.cases[Math.min(w.done,w.cases.length-1)]];
-    const icons=['€','↔','⚒','×'];
+    const c=w.cases[Math.min(w.done,w.cases.length-1)],{product,days,receipt,condition,wish,canRepair}=c;
     const bought=new Date();bought.setDate(bought.getDate()-days);
-    const productTile=returnProducts.indexOf(product);
-    const item='<span class="return-product '+(condition==='defect'?'is-defect':'')+'" role="img" aria-label="'+product+', '+condition+'" style="--product-x:'+(productTile%3*50)+'%;--product-y:'+(productTile>=3?100:0)+'%"></span>';
-    return '<div class="return-counter"><div class="return-customer">'+portrait(j.variant+w.done)+item+
-     '<p class="return-speech">Ik wil graag '+({'Geld terug':'mijn geld terug','Andere maat':'een andere maat','Reparatie':'een reparatie'}[wish])+'.</p></div>'+
-     '<div class="return-receipt"><strong>'+(receipt?'Kassabon':'Geen bon')+'</strong><div>'+item+' '+product+'</div>'+
-     (receipt?'<div>'+dayLabel.format(bought)+'<br>'+days+' dagen geleden</div>':'<div>Aankoop volgens klant: '+days+' dagen geleden</div>')+
-     '<div>'+condition+(condition==='defect'?(canRepair?' · reparatie mogelijk':' · reparatie onmogelijk'):'')+'</div></div></div>'+
-     '<div class="return-rules"><span>Bon vereist. Ongeopend binnen 30 dagen: terugbetalen of ruilen volgens de klantwens.</span><span>Defect met bon: repareren als het kan, anders omruilen.</span></div>'+
-     '<div class="return-choices">'+grid(returnOptions.map((option,i)=>btn('return-answer:'+i,'<b class="return-symbol" aria-hidden="true">'+icons[i]+'</b>'+option,option)).join(''),2)+'</div>';
+    return '<div class="returns-play"><div class="returns-heading"><strong>'+w.name+'</strong><span>Klant '+Math.min(w.done+1,w.cases.length)+'/'+w.cases.length+'</span></div>'+
+     '<div class="returns-stage"><div class="returns-room" style="--return-room:url('+returnsVariants.art(w.shop)+')"><p class="returns-speech">Ik wil graag '+returnsVariants.wishText(w.shop,wish)+'.</p>'+returnsVariants.item(w.shop,c)+'</div></div>'+
+     '<div class="returns-ticket"><div><strong>'+product+'</strong><span>'+(receipt?'Kassabon · '+dayLabel.format(bought):'Geen kassabon')+'</span></div><div><strong>'+days+' dagen geleden</strong><span>'+condition+(condition==='defect'?(canRepair?' · reparatie mogelijk':' · niet te repareren'):'')+'</span></div></div>'+
+     '<p class="returns-policy">Spelregels: bon vereist. Ongeopend binnen '+w.limit+' dagen: terugbetalen of ruilen. Defect: repareren indien mogelijk, anders omruilen.</p>'+
+     '<div class="returns-actions">'+returnOptions.map((option,i)=>button('return-answer:'+i,option,option,'returns-choice choice-'+i)).join('')+'</div></div>';
    }
    case 'closing':{
     const total=[...w.sorted].reduce((sum,i)=>sum+w.pieces[i],0);
@@ -193,7 +167,8 @@ const finalWorkdays=(()=>{
     w.selected=null;
     return hint(w.team[absent].name+' is uitgevallen. Pas het rooster aan.');
    case 'return-answer':
-    if(i!==returnAnswer(returnCases[w.cases[w.done]])){j.deadline-=3000;return hint('Kijk nog eens naar de bon, de staat en de retourregels. −3 s');}
+    if(w.done>=w.cases.length)return {};
+    if(i!==returnsVariants.answer(w.cases[w.done],w.limit)){j.deadline-=3000;return hint('Kijk nog eens naar de bon, de staat en de retourregels. −3 s');}
     if(++w.done===w.cases.length)return win('Alle retouren zijn afgehandeld.');
     break;
    case 'cash-return':w.misplaced=null;break;

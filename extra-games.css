@@ -637,3 +637,25 @@
 .stockcheck-play .stock-front-empty{justify-self:center}
 .job-sheet:has(.stockcheck-play)>.feedback{flex:none;min-height:26px;margin:0;font-size:11px;line-height:1.18}
 @media(max-height:650px){.job-active .job-sheet:has(.stockcheck-play){padding:6px 8px;gap:3px}.stockcheck-play{gap:3px}.stockcheck-actions button{min-height:36px}.stockcheck-play .stock-front{min-height:36px}.stockcheck-play .stock-front img{height:20px;width:20px}.job-sheet:has(.stockcheck-play)>.feedback{min-height:24px}}
+
+/* Returns: keep the customer, the receipt, the policy and all four answers on screen. */
+.job-active .job-sheet:has(.returns-play){top:max(69px,calc(env(safe-area-inset-top) + 48px));display:flex;flex-direction:column;gap:4px;padding:8px 10px;overflow:hidden}
+.job-sheet:has(.returns-play)>h1{flex:none;font-size:clamp(17px,4.7vw,21px);line-height:1.15;margin:0}
+.job-sheet:has(.returns-play)>h1 .level-chip{font-size:10px;padding:2px 4px;white-space:nowrap}
+.job-sheet:has(.returns-play)>.final-play{display:flex;flex:1;min-height:0}
+.returns-play{display:flex;flex-direction:column;flex:1;min-height:0;gap:4px}
+.returns-heading{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:5px}
+.returns-heading span{font-size:11px;white-space:nowrap}
+.returns-stage{position:relative;flex:1;min-height:0;min-width:0;display:grid;place-items:center;container-type:size}
+.returns-room{position:relative;width:min(100%,420px,calc(100cqh * 1.295918));aspect-ratio:508/392;max-height:100%;margin:auto;border-radius:8px;overflow:hidden;background:var(--return-room) center/100% 100% no-repeat;box-shadow:0 2px 5px #51371440}
+.return-counter-item{position:absolute;left:var(--return-x);top:var(--return-y);width:24%;aspect-ratio:1;transform:translate(-50%,-100%);background:var(--return-atlas) var(--return-ix) var(--return-iy)/300% 200% no-repeat;filter:drop-shadow(0 2px 2px #30241b6b);pointer-events:none}
+.returns-speech{position:absolute;top:3%;right:3%;max-width:48%;padding:4px 6px;margin:0;background:#fff8e9;border:1px solid #d5b68b;border-radius:7px;box-shadow:0 2px 4px #30241b33;font-size:clamp(10px,2.9vw,13px);line-height:1.16;color:#392d20}
+.returns-ticket{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;flex:none;padding:5px 7px;border:1px dashed #aa8561;border-radius:6px;background:#fffdf1;font-size:12px;line-height:1.15}
+.returns-ticket>div{display:grid;gap:2px;align-content:start}
+.returns-ticket span{font-size:11px;overflow-wrap:anywhere}
+.returns-policy{margin:0;flex:none;font-size:11px;line-height:1.2;color:#574434}
+.returns-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex:none}
+.returns-actions button{min-height:38px;padding:5px 4px;font-size:12px;line-height:1.1;border-radius:7px}
+.returns-actions .choice-0{background:#d8ead2}.returns-actions .choice-1{background:#d7e6f4}.returns-actions .choice-2{background:#fbe2b6}.returns-actions .choice-3{background:#f3d4cb}
+.job-sheet:has(.returns-play)>.feedback{flex:none;min-height:26px;margin:0;font-size:11px;line-height:1.18}
+@media(max-height:650px){.job-active .job-sheet:has(.returns-play){padding:6px 8px;gap:3px}.returns-play{gap:3px}.returns-actions button{min-height:34px}.returns-ticket{padding:3px 5px}.job-sheet:has(.returns-play)>.feedback{min-height:24px}}

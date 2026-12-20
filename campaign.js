@@ -4,9 +4,9 @@ const campaign=(()=>{
  const bonusChances=[[50,20],[30,10],[10,5]];
  const places=[
   ['Bakkerij',['bread','pizza','buying','drive','shelves','stockcheck'],73,48],['Café',['coffee','terrace'],86,57],
-  ['Fietsenmaker',['bike','keys','warehouse'],94,43],['Winkel',['shelves','clothes','returns','display'],83,43],
+  ['Fietsenmaker',['bike','keys','warehouse','returns'],94,43],['Winkel',['shelves','clothes','returns','display'],83,43],
   ['Restaurant',['serve','orders','reservations','clean','buying','stockcheck'],26,60],['Bloemist',['flowers','gifts','press'],28,49],
-  ['Kiosk',['cash','closing','deliver','shelves','stockcheck'],53,50],['Buurtwinkel',['opening','stockcheck','roster','shelves','warehouse','buying'],17,53],
+  ['Kiosk',['cash','closing','deliver','shelves','stockcheck'],53,50],['Buurtwinkel',['opening','stockcheck','roster','shelves','warehouse','buying','returns'],17,53],
   ['Kapper',['salon'],43,46],['Sportschool',['gym'],65,34]
  ];
  const businesses={

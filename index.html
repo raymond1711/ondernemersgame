@@ -315,6 +315,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./warehouse-variants.js"></script>
 <script src="./buying-variants.js"></script>
 <script src="./stockcheck-variants.js"></script>
+<script src="./returns-variants.js"></script>
 <script src="./extra-games.js"></script>
 <script src="./delivery-routes.js"></script>
 <script src="./shelf-variants.js"></script>
@@ -669,7 +670,7 @@ let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 // Completed games live in Aangepast; only games awaiting Ray's test remain outside.
-const testingGames=new Set(['stockcheck']);
+const testingGames=new Set(['returns']);
 const adjustedGames=new Set(games.map(([id])=>id).filter(id=>!testingGames.has(id)));
 const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
@@ -825,6 +826,7 @@ function showJobIntro(id,offer=null){
   (chances?'<p>'+campaign.difficulty[level]+' · '+campaign.money(campaign.pay[level][0])+' basisloon · '+campaign.money(campaign.pay[level][1])+' bij verlies</p>'+
   '<p>Bij succes: '+chances[0]+'% kans op 2× loon en '+chances[1]+'% op 3× loon.</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+(stages>1?' Speel alle '+stages+' delen.':'')+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  (id==='returns'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="returns-choice"><option value="">Willekeurig</option>'+returnsVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='stockcheck'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="stockcheck-choice"><option value="">Willekeurig</option>'+stockcheckVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='buying'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="buying-choice"><option value="">Willekeurig</option>'+buyingVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='warehouse'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="warehouse-choice"><option value="">Willekeurig</option>'+warehouseVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
@@ -854,7 +856,9 @@ async function requestJob(id,button){
  const warehouseSelection=id==='warehouse'?(introOffer===null?(app.querySelector('#warehouse-choice')?.value||warehouseVariants.pick()):warehouseVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const buyingSelection=id==='buying'?(introOffer===null?(app.querySelector('#buying-choice')?.value||buyingVariants.pick()):buyingVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const stockcheckSelection=id==='stockcheck'?(introOffer===null?(app.querySelector('#stockcheck-choice')?.value||stockcheckVariants.pick()):stockcheckVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
- const images=id==='stockcheck'?[stockcheckVariants.art(stockcheckSelection),...stockcheckVariants.get(stockcheckSelection).menu.map(p=>stockcheckVariants.picture(p,foodPictures)).filter(Boolean)]
+ const returnsSelection=id==='returns'?(introOffer===null?(app.querySelector('#returns-choice')?.value||returnsVariants.pick()):returnsVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
+ const images=id==='returns'?[returnsVariants.art(returnsSelection),returnsVariants.sprites(returnsSelection)]
+  :id==='stockcheck'?[stockcheckVariants.art(stockcheckSelection),...stockcheckVariants.get(stockcheckSelection).menu.map(p=>stockcheckVariants.picture(p,foodPictures)).filter(Boolean)]
   :id==='buying'?[buyingVariants.art(buyingSelection),...buyingVariants.get(buyingSelection).menu.map(p=>buyingVariants.image(p)||foodPictures[p]).filter(Boolean)]
   :id==='warehouse'?[warehouseVariants.art(warehouseSelection),warehouseVariants.rack(warehouseSelection),warehouseVariants.crate(warehouseSelection),'./walkers.webp','./walkers-vrouw.webp','./push-poses.webp']
   :id==='orders'?[orderVariants.art(ordersSelection,playerChoice),...orderVariants.get(ordersSelection).menu.map(p=>orderVariants.picture(p,foodPictures))]
@@ -880,11 +884,12 @@ async function requestJob(id,button){
  const assignment=offer===null?null:career.start(offer);
  if(offer!==null&&!assignment){closeJobIntro();return renderJobs();}
  introOffer=null;
- beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection);
+ beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection,returnsSelection);
 }
-function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null){
+function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null){
  const variant=deliveryVariant??Math.floor(Math.random()*(id==='opening'?planningGames.openingCount:(gameLevels[id]?.length??10)));
  job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
+ if(id==='returns')job.returnsShop=returnsSelection||(assignment?returnsVariants.forAssignment(career.state.business,assignment.place):returnsVariants.pick());
  if(id==='stockcheck')job.stockcheckShop=stockcheckSelection||(assignment?stockcheckVariants.forAssignment(career.state.business,assignment.place):stockcheckVariants.pick());
  if(id==='buying')job.buyingShop=buyingSelection||(assignment?buyingVariants.forAssignment(career.state.business,assignment.place):buyingVariants.pick());
  if(id==='warehouse')job.warehouseShop=warehouseSelection||(assignment?warehouseVariants.forAssignment(career.state.business,assignment.place):warehouseVariants.pick());

@@ -56,5 +56,5 @@ for(const {id,name} of v.choices){
 }
 assert.equal(v.assets.length,29);
 for(const a of v.assets){assert.equal(fs.readFileSync(path.join(root,a)).toString('ascii',8,12),'WEBP');assert(sw.includes("'./"+a+"'"));}
-assert(sw.includes("'./buying-variants.js'"));assert(html.includes('id="buying-choice"'));assert(html.includes("const testingGames=new Set(['stockcheck']);"));
+assert(sw.includes("'./buying-variants.js'"));assert(html.includes('id="buying-choice"'));assert(html.includes("const testingGames=new Set(['returns']);"));
 console.log('PASS all 100 rounds, 29 assets, selector and offline cache');

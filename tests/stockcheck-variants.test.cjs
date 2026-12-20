@@ -61,7 +61,7 @@ for(const {id,name} of v.choices){
  assert(seen.size>=10);console.log('PASS',name,'30 rounds, dates, incorrect/correct removal, sorting, undo and shelf rendering');
 }
 for(const a of v.assets){assert.equal(fs.readFileSync(path.join(root,a)).toString('ascii',8,12),'WEBP');assert(sw.includes("'./"+a+"'"));}
-assert.equal(v.assets.length,5);assert(sw.includes("'./stockcheck-variants.js'"));assert(html.includes('id="stockcheck-choice"'));assert(html.includes("const testingGames=new Set(['stockcheck']);"));
+assert.equal(v.assets.length,5);assert(sw.includes("'./stockcheck-variants.js'"));assert(html.includes('id="stockcheck-choice"'));assert(html.includes("const testingGames=new Set(['returns']);"));
 assert(campaign.includes("jobs:['shelves','cash','closing','stockcheck']"));
 assert(read('extra-games.css').includes('width:min(100%,410px,100cqh)'));
 console.log('PASS all 150 rounds and five room assets, selector, campaign, responsive layout and PWA cache');
