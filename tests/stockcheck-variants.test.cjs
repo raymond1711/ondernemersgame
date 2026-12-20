@@ -36,6 +36,7 @@ for(const {id,name} of v.choices){
   assert(expired.length>0&&remaining.length>0);
   const rendered=work.render(job,button,art);
   assert(rendered.includes(name)&&rendered.includes(v.art(id)));
+  assert(rendered.includes('class="stockcheck-stage"')&&rendered.includes('class="stockcheck-actions"')&&rendered.includes('data-phase="check"'));
   assert.equal((rendered.match(/data-job="work:stock-item:/g)||[]).length,9);
   assert.equal((rendered.match(/class="stock-date"/g)||[]).length,9);
   assert.equal((rendered.match(/--stock-foot:/g)||[]).length,9);
@@ -44,6 +45,7 @@ for(const {id,name} of v.choices){
   work.action(job,'stock-item',remaining[0]);work.action(job,'stock-sort');assert.equal(w.phase,'check');
   work.action(job,'stock-item',remaining[0]);work.action(job,'stock-sort');assert.equal(w.phase,'sort');
   assert.equal((work.render(job,button,art).match(/data-job="work:stock-item:/g)||[]).length,remaining.length);
+  const sorting=work.render(job,button,art);assert(sorting.includes('data-phase="sort"')&&sorting.includes('class="stock-front"')&&sorting.includes('class="stockcheck-actions"'));
   work.action(job,'stock-check');assert.notEqual(work.action(job,'stock-check').done,true);
   work.action(job,'stock-item',remaining[0]);work.action(job,'stock-item',remaining[0]);assert.equal(w.ordered.length,1);
   work.action(job,'stock-undo');assert.equal(w.ordered.length,0);
@@ -61,4 +63,5 @@ for(const {id,name} of v.choices){
 for(const a of v.assets){assert.equal(fs.readFileSync(path.join(root,a)).toString('ascii',8,12),'WEBP');assert(sw.includes("'./"+a+"'"));}
 assert.equal(v.assets.length,5);assert(sw.includes("'./stockcheck-variants.js'"));assert(html.includes('id="stockcheck-choice"'));assert(html.includes("const testingGames=new Set(['stockcheck']);"));
 assert(campaign.includes("jobs:['shelves','cash','closing','stockcheck']"));
-console.log('PASS all 150 rounds and five room assets, selector, campaign and PWA cache');
+assert(read('extra-games.css').includes('width:min(100%,410px,100cqh)'));
+console.log('PASS all 150 rounds and five room assets, selector, campaign, responsive layout and PWA cache');

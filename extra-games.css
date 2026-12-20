@@ -612,3 +612,28 @@
 .stockcheck-room .stockcheck-product[aria-pressed=true] img{opacity:.35;filter:grayscale(.7)}
 .stockcheck-room .stockcheck-product[aria-pressed=true] .stock-date{background:#713c36;color:white;text-decoration:line-through;border-color:#572921}
 .stockcheck-room .stockcheck-product:focus-visible{outline:2px solid #ffe17e}
+
+/* Fit both stock-check phases inside the available game sheet, above the timer.
+   Keep the room square and give the artwork all remaining height. */
+.job-active .job-sheet:has(.stockcheck-play){top:max(69px,calc(env(safe-area-inset-top) + 48px));display:flex;flex-direction:column;gap:4px;padding:8px 10px;overflow:hidden}
+.job-sheet:has(.stockcheck-play)>h1{flex:none;font-size:clamp(17px,4.7vw,21px);line-height:1.15;margin:0}
+.job-sheet:has(.stockcheck-play)>h1 .level-chip{font-size:10px;padding:2px 4px;white-space:nowrap}
+.job-sheet:has(.stockcheck-play)>.final-play{display:flex;flex:1;min-height:0}
+.stockcheck-play{display:flex;flex:1;flex-direction:column;gap:4px;min-height:0;min-width:0}
+.stockcheck-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;font-size:14px}
+.stockcheck-play .stockcheck-today{display:flex;align-items:center;gap:4px;width:auto;margin:0;padding:2px 5px;border-radius:6px;white-space:nowrap;box-shadow:none}
+.stockcheck-play .stockcheck-today span{background:none;color:#41352a;padding:0;font-size:11px;text-transform:none}
+.stockcheck-play .stockcheck-today strong{font:800 14px/1.3 system-ui,sans-serif;margin:0;color:#305949}
+.stockcheck-instruction{flex:none;margin:0;font-size:12px;line-height:1.25}
+.stockcheck-stage{position:relative;flex:1;min-height:0;min-width:0;display:grid;place-items:center;container-type:size}
+.stockcheck-stage .stockcheck-room{width:min(100%,410px,100cqh);height:auto;max-height:100%;margin:0;aspect-ratio:1}
+.stockcheck-stage .stock-date{font-size:clamp(9px,3.8cqh,12px);padding:1px 3px}
+.stockcheck-actions{display:flex;flex:none;gap:5px}
+.stockcheck-actions button{flex:1;min-width:0;min-height:40px;padding:6px 5px;font-size:12px;line-height:1.15}
+.stockcheck-play .stock-front{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);flex:none;align-items:center;gap:2px;margin:0;padding:2px 3px;min-height:43px}
+.stockcheck-play .stock-front span{min-height:0;padding:0;font-size:10px;line-height:1.1;gap:1px}
+.stockcheck-play .stock-front img{width:24px;height:24px;max-width:100%}
+.stockcheck-play .stock-front small{font-size:10px;line-height:1.1;white-space:nowrap}
+.stockcheck-play .stock-front-empty{justify-self:center}
+.job-sheet:has(.stockcheck-play)>.feedback{flex:none;min-height:26px;margin:0;font-size:11px;line-height:1.18}
+@media(max-height:650px){.job-active .job-sheet:has(.stockcheck-play){padding:6px 8px;gap:3px}.stockcheck-play{gap:3px}.stockcheck-actions button{min-height:36px}.stockcheck-play .stock-front{min-height:36px}.stockcheck-play .stock-front img{height:20px;width:20px}.job-sheet:has(.stockcheck-play)>.feedback{min-height:24px}}
