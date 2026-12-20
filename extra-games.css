@@ -661,3 +661,26 @@
 @media(max-height:650px){.job-active .job-sheet:has(.returns-play){padding:6px 8px;gap:3px}.returns-play{gap:3px}.returns-actions button{min-height:34px}.returns-ticket{padding:3px 5px}.job-sheet:has(.returns-play)>.feedback{min-height:24px}}
 
 .return-customer-sprite{position:absolute;left:var(--return-customer-x);top:var(--return-customer-y);width:54%;aspect-ratio:1;transform:translate(-50%,-100%);background:url("./returns-customers.webp") var(--return-customer-ix) var(--return-customer-iy)/500% 200% no-repeat;pointer-events:none;filter:drop-shadow(0 1px 2px #30241b40)}
+
+/* Business deliveries: preserve the square route and fit the cargo and controls on screen. */
+.job-active .job-sheet:has(.delivery-play){top:max(69px,calc(env(safe-area-inset-top) + 48px));display:flex;flex-direction:column;gap:4px;padding:8px 10px;overflow:hidden}
+.job-sheet:has(.delivery-play)>h1{flex:none;font-size:clamp(17px,4.7vw,21px);line-height:1.15;margin:0}
+.job-sheet:has(.delivery-play)>h1 .level-chip{font-size:10px;padding:2px 4px;white-space:nowrap}
+.job-sheet:has(.delivery-play)>.final-play{display:flex;flex:1;min-height:0}
+.delivery-play{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;gap:4px}
+.delivery-meta{display:flex;justify-content:space-between;align-items:center;gap:6px;flex:none;font-size:14px}
+.delivery-meta>span{display:grid;gap:1px}
+.delivery-meta small{font-size:11px;line-height:1.1}
+.delivery-load{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:36px;font-size:11px;flex:none}
+.delivery-play .package-row{gap:4px}
+.delivery-play .package-mark{width:36px;height:36px}
+.delivery-play .package-mark::after{width:9px;height:9px;inset:auto 0 0 auto;box-shadow:0 0 0 1px #fff4d8}
+.delivery-cargo-art{display:block;width:100%;aspect-ratio:1;background:var(--cargo-sheet) var(--cargo-x) center/500% 100% no-repeat;pointer-events:none}
+.delivery-stage{flex:1;min-height:0;min-width:0;display:grid;place-items:center;container-type:size}
+.delivery-stage .delivery-map{width:min(100%,420px,100cqh);aspect-ratio:1;margin:0}
+.delivery-stage .delivery-bus{width:5.3%;height:5.3%}
+.delivery-stage .delivery-address.delivered{width:5%;filter:drop-shadow(0 1px 2px #312418)}
+.delivery-controls{flex:none}
+.delivery-controls .dpad{margin:2px auto;grid-template-rows:repeat(2,44px)}
+.job-sheet:has(.delivery-play)>.feedback{flex:none;min-height:26px;margin:0;font-size:11px;line-height:1.18}
+@media(max-height:650px){.job-active .job-sheet:has(.delivery-play){gap:3px;padding:6px 8px}.delivery-play{gap:3px}.delivery-controls .dpad{grid-template-rows:repeat(2,38px)}.delivery-play .package-mark{width:30px;height:30px}.delivery-load{min-height:30px}.job-sheet:has(.delivery-play)>.feedback{min-height:24px}}

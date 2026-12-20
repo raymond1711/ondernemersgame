@@ -116,7 +116,7 @@ const deliveryRoutes=(()=>{
   }
   throw Error('Unreachable delivery addresses');
  }
- function route(variant,stage,difficulty){
+ function route(variant,stage,difficulty,decoy=4){
   const map=Math.floor(variant/2),routeIndex=(variant+stage)%2,[name,lines,layouts]=maps[map];
   const layout=layouts[routeIndex],nodes=graph(lines,layout);
   const nearest=([x,y],excluding=[])=>nodes.filter(n=>!excluding.includes(n)).reduce((best,n)=>
@@ -129,7 +129,7 @@ const deliveryRoutes=(()=>{
   });
   const start=nearest(layout[0],stops.map(s=>s.node));
   consolidate(nodes,new Set([start,...stops.map(stop=>stop.node)]));
-  const targets=stops.slice(0,4);
+  const targets=stops.filter((_,i)=>i!==decoy);
   return {name,map,routeIndex,stops,targets,pos:start,heading:heading[(routeIndex?['down','up','right','left']:['right','left','down','up']).find(direction=>start.edges[direction])],done:new Set(),budget:shortest(start,targets)+[7,5,3][difficulty]};
  }
  function move(run,direction){
