@@ -3,16 +3,16 @@ const campaign=(()=>{
  const pay=[[75,25],[120,35],[180,50]],difficulty=['Makkelijk','Normaal','Moeilijk'];
  const bonusChances=[[50,20],[30,10],[10,5]];
  const places=[
-  ['Bakkerij',['bread','pizza','buying','drive','shelves','stockcheck'],73,48],['Café',['coffee','terrace'],86,57],
-  ['Fietsenmaker',['bike','keys','warehouse','returns'],94,43],['Winkel',['shelves','clothes','returns','display'],83,43],
+  ['Bakkerij',['bread','pizza','buying','drive','shelves','stockcheck','display'],73,48],['Café',['coffee','terrace'],86,57],
+  ['Fietsenmaker',['bike','keys','warehouse','returns','display'],94,43],['Winkel',['shelves','clothes','returns','display'],83,43],
   ['Restaurant',['serve','orders','reservations','clean','buying','stockcheck'],26,60],['Bloemist',['flowers','gifts','press','deliver','display'],28,49],
-  ['Kiosk',['cash','closing','drive','shelves','stockcheck'],53,50],['Buurtwinkel',['opening','stockcheck','roster','shelves','warehouse','buying','returns'],17,53],
+  ['Kiosk',['cash','closing','drive','shelves','stockcheck'],53,50],['Buurtwinkel',['opening','stockcheck','roster','shelves','warehouse','buying','returns','display'],17,53],
   ['Kapper',['salon'],43,46],['Sportschool',['gym'],65,34]
  ];
  const businesses={
   kiosk:{name:'Kiosk',purchase:5050,stock:200,buffer:250,art:'world-kiosk.webp',jobs:['shelves','cash','closing','stockcheck'],cost:155,base:95,capacity:180},
   coffee:{name:'Koffiestand',purchase:5250,stock:200,buffer:250,art:'work-coffee.webp',jobs:['opening','coffee','clean'],cost:165,base:100,capacity:188},
-  flowers:{name:'Bloemenkraam',purchase:5150,stock:225,buffer:250,art:'work-flowers.webp',jobs:['opening','flowers','deliver'],cost:160,base:90,capacity:185}
+  flowers:{name:'Bloemenkraam',purchase:5150,stock:225,buffer:250,art:'work-flowers.webp',jobs:['opening','flowers','deliver','display'],cost:160,base:90,capacity:185}
  };
  const districts=[
   ['Stationswijk','Drukke ochtendspits en hogere standplaatskosten. Vooral interessant voor koffie.'],

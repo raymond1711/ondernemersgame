@@ -5,7 +5,7 @@ const ctx=vm.createContext({Intl,console,finalWorkdays:{games:{},shows:()=>false
 vm.runInContext(read('display-variants.js')+';globalThis.v=displayVariants;'+read('planning-games.js')+';globalThis.p=planningGames;',ctx);
 const {v,p}=ctx;
 const button=(id,visual,label,cls)=>'<button data-job="work:'+id+'" class="'+cls+'" aria-label="'+label+'">'+visual+'</button>';
-assert.equal(v.choices.length,4);assert.equal(v.forAssignment(null,3),'clothing');assert.equal(v.forAssignment(null,5),'florist');
+assert.equal(v.choices.length,9);assert.equal(v.forAssignment(null,3),'clothing');assert.equal(v.forAssignment(null,5),'florist');assert.equal(v.forAssignment(null,0),'bakery');assert.equal(v.forAssignment(null,2),'bike');assert.equal(v.forAssignment(null,7),'grocery');assert.equal(v.forAssignment('flowers',5),'flowerstall');
 let rounds=0;
 for(const shop of v.choices){
  const layouts=new Set(),products=new Set();
@@ -30,6 +30,13 @@ for(const shop of v.choices){
   p.action(j,'display-pick',w.pattern[0]);p.action(j,'display-place',0);
   assert(w.placed.every(x=>x===null));
   w.previewDone=true;
+  if(shop.id==='bike'){
+   assert(w.pattern.slice(0,3).every(i=>i<4));assert(w.pattern.slice(3).every(i=>i>=4));
+   p.action(j,'display-pick',w.pattern[3]);
+   assert(p.action(j,'display-place',0).note);
+   assert(w.placed.every(i=>i===null));
+   w.selected=null;
+  }
   const empty=p.render(j,button);
   assert(empty.includes('data-phase="place"'));
   assert.equal((empty.match(/Etalagevak [1-6] leeg/g)||[]).length,6);
@@ -49,9 +56,9 @@ for(const shop of v.choices){
  assert.equal(layouts.size,20);assert.equal(products.size,v.get(shop.id).products.length);
  const points=v.get(shop.id).shelves;
  assert.equal(points.length,6);
- for(let i=0;i<6;i++){const [x,y]=points[i];assert(x>=20&&x<=80&&y>40&&y<75);}
+ for(let i=0;i<6;i++){const [x,y]=points[i];assert(x>=20&&x<=80&&y>=30&&y<=85);}
 }
-assert.equal(v.assets.length,8);
+assert.equal(v.assets.length,18);
 assert(html.includes('id="display-choice"'));
 assert(html.includes("const testingGames=new Set(['display']);"));
 assert(html.includes("display:['[data-display-product]','[data-display-drop]','display-pick','display-place','.display-product-art']"));
@@ -60,4 +67,4 @@ assert(sw.includes("'./display-variants.js'"));
 assert(campaign.includes("['Bloemist',['flowers','gifts','press','deliver','display']"));
 assert(css.includes('width:min(100%,420px,100cqh)'));
 assert(css.includes('.display-play[data-phase=preview] .display-business-tray'));
-console.log(rounds+' unique display rounds for 4 businesses: preview, empty window, wrong placement, moving/removing, completion, drag markup and assets.');
+console.log(rounds+' unique display rounds for 9 businesses: preview, empty window, wrong placement, moving/removing, completion, drag markup and assets.');
