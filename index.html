@@ -1117,7 +1117,7 @@ function deliveryGame(){
  const map=zoomable
   ?'<div class="delivery-map delivery-viewport" aria-label="Bezorgkaart '+run.name+'"><div class="delivery-world '+camera.motion+'" style="--map:url('+deliveryRoutes.image(run.map)+');'+deliveryVariants.cameraStyle(run)+'">'+markers+bus+'</div></div>'
   :'<div class="delivery-map" style="--map:url('+deliveryRoutes.image(run.map)+')" aria-label="Bezorgkaart '+run.name+'">'+markers+bus+'</div>';
- const overviewControl=zoomable?'<button class="delivery-overview" data-job="delivery-camera" type="button" aria-label="'+(run.overview?'Volg de scooter':'Bekijk de hele wijk')+'">'+(run.overview?'Inzoomen':'Hele wijk')+'</button>':'';
+ const overviewControl=zoomable?'<button class="delivery-overview" data-job="delivery-camera" type="button" aria-label="'+(run.overview?'Volg het voertuig':'Bekijk de hele wijk')+'">'+(run.overview?'Inzoomen':'Hele wijk')+'</button>':'';
  return '<div class="delivery-play'+(zoomable?' delivery-camera':'')+'"><div class="delivery-meta"><span><strong>'+shop.name+'</strong><small>'+run.name+' · Route '+(run.routeIndex?'B':'A')+'</small></span><strong>'+run.budget+' stappen</strong></div>'+
   '<div class="delivery-load"><span>Nog te bezorgen</span><span class="package-row" aria-label="Nog te bezorgen">'+pending+'</span></div>'+
   '<div class="delivery-stage">'+map+'</div><div class="delivery-controls">'+arrowPad()+overviewControl+'</div></div>';

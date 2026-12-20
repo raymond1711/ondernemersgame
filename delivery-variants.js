@@ -32,8 +32,8 @@ const deliveryVariants=(()=>{
  function item(id,index){
   return '<span class="delivery-cargo-art" aria-hidden="true" style="--cargo-sheet:url('+cargoArt(id)+');--cargo-x:'+(index*25)+'%"></span>';
  }
- // The zoom experiment is intentionally limited to the pizzeria.
- const cameraEnabled=run=>run.shop==='pizza';
+ // The following camera is available for every delivery business.
+ const cameraEnabled=run=>choices.some(shop=>shop.id===run.shop);
  const cameraPosition=(pos,overview)=>({x:pos.x/100,y:pos.y/100,zoom:overview?1:1.7});
  function camera(run){
   const current=cameraPosition(run.pos,run.overview);
@@ -45,7 +45,7 @@ const deliveryVariants=(()=>{
   if(!cameraEnabled(run))return false;
   run.cameraFrom=cameraPosition(run.pos,run.overview);
   run.overview=!run.overview;
-  // A camera-only change must not replay the preceding scooter movement.
+  // A camera-only change must not replay the preceding vehicle movement.
   run.previous=null;
   run.previousHeading=run.heading;
   return true;

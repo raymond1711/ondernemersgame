@@ -685,7 +685,7 @@
 .job-sheet:has(.delivery-play)>.feedback{flex:none;min-height:26px;margin:0;font-size:11px;line-height:1.18}
 @media(max-height:650px){.job-active .job-sheet:has(.delivery-play){gap:3px;padding:6px 8px}.delivery-play{gap:3px}.delivery-controls .dpad{grid-template-rows:repeat(2,38px)}.delivery-play .package-mark{width:30px;height:30px}.delivery-load{min-height:30px}.job-sheet:has(.delivery-play)>.feedback{min-height:24px}}
 
-/* Pizzeria camera trial. A taller viewport shows more streets while the scooter
+/* Delivery camera. A taller viewport shows more streets while the vehicle
    stays visible. In overview the entire square map fits within the same frame. */
 .delivery-camera .delivery-stage .delivery-viewport{width:min(100%,420px);height:min(100%,525px);aspect-ratio:auto;container-type:size;background:#bdc2a0}
 .delivery-camera .delivery-world{
@@ -703,7 +703,7 @@
 .delivery-camera .delivery-world.following{animation:delivery-camera-move .18s ease-out both}
 .delivery-camera .delivery-world.zooming{animation:delivery-camera-move .28s ease-in-out both}
 @keyframes delivery-camera-move{from{left:var(--camera-from-left);top:var(--camera-from-top);width:var(--camera-from-size);height:var(--camera-from-size)}}
-.delivery-camera .delivery-stage .delivery-bus{width:9%;height:9%}
+.delivery-camera .delivery-stage .delivery-bus{width:7.2%;height:7.2%}
 .delivery-camera .delivery-address{width:clamp(12px,4cqw,18px)}
 .delivery-camera .delivery-address.delivered{width:5%}
 .delivery-camera .delivery-controls{display:flex;align-items:center;justify-content:center;gap:12px}
