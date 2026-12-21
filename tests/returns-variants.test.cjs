@@ -44,5 +44,5 @@ for(const {id,name} of v.choices){
  console.log('PASS',name,'10 levels, 70 returns, damaged art, rules, penalties and correct completion');
 }
 for(const a of v.assets){assert.equal(fs.readFileSync(path.join(root,a)).toString('ascii',8,12),'WEBP');assert(sw.includes("'./"+a+"'"));}
-assert.equal(v.assets.length,11);assert(sw.includes("'./returns-variants.js'"));assert(html.includes('id="returns-choice"'));assert(html.includes("const testingGames=new Set(['drive']);"));assert(campaign.includes("'bike','keys','warehouse','returns'"));assert(read('extra-games.css').includes('calc(100cqh * 1.295918)'));
+assert.equal(v.assets.length,11);assert(sw.includes("'./returns-variants.js'"));assert(html.includes('id="returns-choice"'));assert(html.includes("const testingGames=new Set(['clean']);"));assert(campaign.includes("'bike','keys','warehouse','returns'"));assert(read('extra-games.css').includes('calc(100cqh * 1.295918)'));
 console.log('PASS all 350 cases, 35 products and 10 interchangeable customers, 11 assets, selector, cache, campaign and screen fit markup');

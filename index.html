@@ -91,7 +91,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .warehouse-board .wall{background-image:url("./cohesive-rack.webp");background-size:100% 100%}.warehouse-board .wall.corner{background-image:url("./cohesive-rack.webp")}.warehouse-board .tile{background-image:url("./tile-concrete.webp")}
 .city-board .house .facade{filter:drop-shadow(1px 4px 2px #4a2d24a6)}.city-board .path,.city-board .house{background-image:url("./tile-bricks.webp")}.clean-play{background-image:url("./tile-clean.webp")}
 @media(max-height:650px){.clock-dock{min-height:43px}.job-active .timed-sheet{bottom:calc(58px + env(safe-area-inset-bottom))}}
-.job-list{gap:9px}.job-card{overflow:hidden;padding:0 0 8px;gap:6px;border-color:#bca476;background:#f4e4c6;border-radius:11px;font-size:14px}.job-card strong{padding:0 8px}.job-thumb{width:100%;height:46px;background:#a77d53 center 53%/cover}.job-thumb.drive{position:relative;background-image:url("./cohesive-drive.webp");background-position:center 73%}.job-thumb.drive:after{content:"";position:absolute;inset:5px 0 2px;background:url("./ride-van.webp") center bottom/auto 100% no-repeat;filter:drop-shadow(0 2px 2px #30241b66)}.job-thumb.deliver{background-image:url("./cohesive-drive.webp");background-position:center 73%}.job-thumb.warehouse{background-image:url("./cohesive-rack.webp");background-size:cover}.job-thumb.orders{background-image:url("./cohesive-counter.webp")}.job-thumb.serve{background-image:url("./cohesive-service.webp")}.job-thumb.clean{background-image:url("./scene-floor.webp")}.job-thumb.shelves{background-image:url("./cohesive-grocery.webp")}.job-thumb.clothes{background-image:url("./wardrobe-1-0.webp");background-position:center 41%}
+.job-list{gap:9px}.job-card{overflow:hidden;padding:0 0 8px;gap:6px;border-color:#bca476;background:#f4e4c6;border-radius:11px;font-size:14px}.job-card strong{padding:0 8px}.job-thumb{width:100%;height:46px;background:#a77d53 center 53%/cover}.job-thumb.drive{position:relative;background-image:url("./cohesive-drive.webp");background-position:center 73%}.job-thumb.drive:after{content:"";position:absolute;inset:5px 0 2px;background:url("./ride-van.webp") center bottom/auto 100% no-repeat;filter:drop-shadow(0 2px 2px #30241b66)}.job-thumb.deliver{background-image:url("./cohesive-drive.webp");background-position:center 73%}.job-thumb.warehouse{background-image:url("./cohesive-rack.webp");background-size:cover}.job-thumb.orders{background-image:url("./cohesive-counter.webp")}.job-thumb.serve{background-image:url("./cohesive-service.webp")}.job-thumb.clean{position:relative;background-image:url("./clean-salon-room.webp")}.job-thumb.clean:after{content:"";position:absolute;inset:1px 0;background:url("./broom-man.webp") center/auto 100% no-repeat}.job-thumb.shelves{background-image:url("./cohesive-grocery.webp")}.job-thumb.clothes{background-image:url("./wardrobe-1-0.webp");background-position:center 41%}
 .food-shelf .product-card{padding:0}.food-shelf .product-card img{height:96%;width:clamp(23px,9vw,54px);max-width:90%;filter:drop-shadow(0 3px 2px #271c15b0)}.food-shelf .product-card.picked{outline:0;background:#ffe21c19;box-shadow:inset 0 -3px #ffd26b}.food-shelf .product-card.picked::after{display:none}.food-shelf .product-card:focus-visible{outline:3px solid #ffdc72}
 .clock-dock{min-height:44px}.clock-dock .clock-copy{display:block}.clock-dock progress{vertical-align:middle}
 .city-board,.warehouse-board{isolation:isolate;border:0!important;gap:0;max-width:380px;box-shadow:0 6px 15px #523e3350;position:relative}
@@ -303,6 +303,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .outcome-symbol{display:grid;place-items:center;width:54px;height:54px;margin:auto;border-radius:50%;font-size:38px;line-height:1;background:#9c4436;color:white}
 .is-win .outcome-symbol{background:#34734c}.job-outcome .job-actions{justify-content:center}
 .job-sheet:has(.shopping-shelves){touch-action:pan-y pinch-zoom}
+.world-clean.clean-hair-room .stain{background:transparent url("./clean-hair.webp") center/contain no-repeat;box-shadow:none;width:78%;height:72%;border-radius:0}.world-clean.clean-hair-room .stain.light{opacity:.55;transform:scale(.76)}
 </style>
 <link rel="stylesheet" href="./extra-games.css">
 </head>
@@ -316,6 +317,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./order-variants.js"></script>
 <script src="./serve-variants.js"></script>
 <script src="./drive-variants.js"></script>
+<script src="./clean-variants.js"></script>
 <script src="./warehouse-variants.js"></script>
 <script src="./buying-variants.js"></script>
 <script src="./stockcheck-variants.js"></script>
@@ -494,7 +496,7 @@ const games = [
  ['warehouse','Magazijnwerk','Schuif alle kratten op de gemarkeerde plekken.','🏭'],
  ['orders','Bestellingen opnemen','Tik de gevraagde producten aan op de kassa.','🍔'],
  ['serve','Serveren','Breng elk gerecht naar de juiste tafel.','🍽️'],
- ['clean','Schoonmaken','Poets alle vlekken weg.','🧽'],
+ ['clean','Dweilen en vegen','Maak de vloer schoon.','🧹'],
  ['shelves','Schappen vullen','Leg de producten bij de juiste schaplabels.','🛒'],
  ['clothes','Kledingadvies','Lees wat de klant wil en kies een passende outfit.','👕'],
  ...extraGames.titles
@@ -675,7 +677,7 @@ let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 // Completed games live in Aangepast; only games awaiting Ray's test remain outside.
-const testingGames=new Set(['drive']);
+const testingGames=new Set(['clean']);
 const adjustedGames=new Set(games.map(([id])=>id).filter(id=>!testingGames.has(id)));
 const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
@@ -790,7 +792,7 @@ const jobInstructions={
  warehouse:['Loop met de pijlen en duw de kratten. Gebruik Zet terug als je vastzit.','Zet alle kratten op de gemarkeerde plekken.','Als een krat vastzit, gebruik je Zet terug of herstart je. Er is geen tijdslimiet.'],
  orders:['Tik op de producten die de klant vraagt. Op de toonbank kun je een keuze verwijderen. Bevestig daarna.','Verwerk zeven juiste bestellingen. Let op de aantallen. Een juiste bestelling levert vijf seconden extra op.','Je bevestigt een foute bestelling of de tijd loopt af.'],
  serve:['Kies onderin een gerecht en tik op de tafel die het besteld heeft.','Serveer alle gasten op tijd. Alle zes tafels zijn tegelijk beschikbaar.','De tijd loopt af. Een verkeerd gerecht kost looptijd en telt niet mee.'],
- clean:['Tik of sleep over de vloer. De medewerker loopt om tafels heen. Sommige vlekken vragen twee dweilbeurten.','Dweil alle vlekken weg binnen de tijd.','De tijd loopt af terwijl er nog vlekken zijn.'],
+ clean:['Tik of sleep over de vloer. De medewerker loopt om meubilair heen. Sommige plekken vragen twee schoonmaakbeurten.','Dweil de vlekken of veeg de haren weg binnen de tijd.','De tijd loopt af terwijl de vloer nog niet schoon is.'],
  shelves:['Sleep de producten uit de doos naar het juiste schap. Een fout geplaatst product gaat terug.','Zet de hele voorraad op de juiste plek binnen de tijd.','De tijd loopt af terwijl er nog producten in de doos zitten.'],
  clothes:['Lees de wens van de klant en tik op de passende kleding.','Help zeven klanten goed. Goed advies geeft vijf seconden extra.','Je kiest een verkeerde outfit of de tijd loopt af.'],
  cash:['Tik op munten en biljetten. Geef precies het verschil tussen het te betalen en ontvangen bedrag terug.','Geef zes klanten het juiste wisselgeld.','De tijd loopt af. Je kunt een verkeerd bedrag herstellen.'],
@@ -831,6 +833,7 @@ function showJobIntro(id,offer=null){
   (chances?'<p>'+campaign.difficulty[level]+' · '+campaign.money(campaign.pay[level][0])+' basisloon · '+campaign.money(campaign.pay[level][1])+' bij verlies</p>'+
   '<p>Bij succes: '+chances[0]+'% kans op 2× loon en '+chances[1]+'% op 3× loon.</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+(stages>1?' Speel alle '+stages+' delen.':'')+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  (id==='clean'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="clean-choice"><option value="">Willekeurig</option>'+cleanVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='drive'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="drive-choice"><option value="">Willekeurig</option>'+driveVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='serve'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="serve-choice"><option value="">Willekeurig</option>'+serveVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='display'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="display-choice"><option value="">Willekeurig</option>'+displayVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
@@ -867,6 +870,7 @@ async function requestJob(id,button){
  const stockcheckSelection=id==='stockcheck'?(introOffer===null?(app.querySelector('#stockcheck-choice')?.value||stockcheckVariants.pick()):stockcheckVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const returnsSelection=id==='returns'?(introOffer===null?(app.querySelector('#returns-choice')?.value||returnsVariants.pick()):returnsVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const deliverySelection=id==='deliver'?(introOffer===null?(app.querySelector('#delivery-choice')?.value||deliveryVariants.pick()):deliveryVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
+ const cleanSelection=id==='clean'?(introOffer===null?(app.querySelector('#clean-choice')?.value||cleanVariants.pick()):cleanVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const driveSelection=id==='drive'?(introOffer===null?(app.querySelector('#drive-choice')?.value||driveVariants.pick()):driveVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const serveSelection=id==='serve'?(introOffer===null?(app.querySelector('#serve-choice')?.value||serveVariants.pick()):serveVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const displaySelection=id==='display'?(introOffer===null?(app.querySelector('#display-choice')?.value||displayVariants.pick()):displayVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
@@ -881,7 +885,7 @@ async function requestJob(id,button){
   :id==='clothes'?['./wardrobe-guests.webp']
   :id==='drive'?[driveVariants.get(driveSelection).vehicle,driveVariants.get(driveSelection).facade,'world-street.webp','ride-car.webp','ride-bike.webp','road-calm.webp','tile-concrete.webp',...driveVariants.get(driveSelection).scenery.map(i=>'facade-'+i+'.webp')].map(p=>'./'+p)
   :id==='serve'?[serveVariants.art(serveSelection),...serveVariants.prepare(serveSelection,0,0).tray.map(p=>serveVariants.picture(p,foodPictures))]
-  :id==='clean'?['./world-clean.webp','./clean-table.webp','./mop-'+playerChoice+'.webp']
+  :id==='clean'?cleanVariants.preload(cleanSelection,playerChoice)
   :id==='cash'?['man','vrouw'].map(player=>cashVariants.art(cashSelection,player))
   :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice),...({
    pizza:['./work-pizza-empty'+(playerChoice==='man'?'-man':'')+'.webp','./trial-details.webp','./pizza-slices.webp','./wrapped-bouquets.webp'],
@@ -899,11 +903,12 @@ async function requestJob(id,button){
  const assignment=offer===null?null:career.start(offer);
  if(offer!==null&&!assignment){closeJobIntro();return renderJobs();}
  introOffer=null;
- beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection,returnsSelection,deliverySelection,displaySelection,serveSelection,driveSelection);
+ beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection,returnsSelection,deliverySelection,displaySelection,serveSelection,driveSelection,cleanSelection);
 }
-function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null,deliverySelection=null,displaySelection=null,serveSelection=null,driveSelection=null){
+function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null,deliverySelection=null,displaySelection=null,serveSelection=null,driveSelection=null,cleanSelection=null){
  const variant=deliveryVariant??Math.floor(Math.random()*(id==='opening'?planningGames.openingCount:(gameLevels[id]?.length??10)));
  job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
+ if(id==='clean')job.cleanShop=cleanSelection||(assignment?cleanVariants.forAssignment(career.state.business,assignment.place):cleanVariants.pick());
  if(id==='drive')job.driveShop=driveSelection||(assignment?driveVariants.forAssignment(career.state.business,assignment.place):driveVariants.pick());
  if(id==='serve')job.serveShop=serveSelection||'cafe';
  if(id==='display')job.displayShop=displaySelection||(assignment?displayVariants.forAssignment(career.state.business,assignment.place):displayVariants.pick());
@@ -954,12 +959,7 @@ function setupStage(){
   job.selected=[];
  }
  if(id==='serve')Object.assign(job,serveVariants.prepare(job.serveShop,variant,stage));
- if(id==='clean'){
-  job.cleanObstacles=new Set(level.tables);
-  job.cleanTile=Array.from({length:25},(_,i)=>(i+12)%25).find(i=>!job.cleanObstacles.has(i));
-  job.cleanMoving=false;
-  job.dirt=new Map(level.stains.map((cell,i)=>[cell,i%(stage?2:3)===0?2:1]));
- }
+ if(id==='clean')Object.assign(job,cleanVariants.prepare(job.cleanShop,variant,stage,levels));
  if(id==='shelves'){
   const stock=shelfVariants.prepare(job.shelfShop,variant,level);
   job.stockStore=stock.store;job.stockGroups=stock.groups;job.stockOriginal=stock.original;
@@ -1182,7 +1182,7 @@ function gameContent(){
   case 'warehouse':return gridGame();
   case 'orders':return orderScene();
   case 'serve':{const room=serveVariants.get(job.serveShop),custom=room.id!=='cafe';return (custom?'<div class="serve-play">':'')+'<p>'+(custom?'<strong>'+room.name+'</strong> · ':'Kies een gerecht en breng het naar de tafel. ')+job.served+'/6 gasten geholpen.'+(job.servePriority!==null?' De omrande tafel wacht het langst.':'')+'</p>'+(custom?'<div class="serve-stage">':'')+'<div class="visual-scene scene-serve cafe-scene seated-cafe'+(custom?' serve-custom':'')+'" style="background-image:url('+serveVariants.art(room.id)+')">'+job.tables.map((dish,i)=>{const [x,y]=room.tables[i];const pos='left:'+x+'%;top:'+y+'%';const served=job.done.has(i);return '<button class="table-pin'+(job.servePriority===i?' priority-table':'')+'" style="'+pos+'" data-job="table:'+i+'" aria-label="Tafel '+(i+1)+': '+dish+(served?', geholpen':'')+'" '+(served?'disabled':'')+'>'+(served?'<span class="served-check" aria-hidden="true">✓</span>':serveVariants.item(dish,foodPictures))+'</button>';}).join('')+'<span class="worker cafe-walker" aria-hidden="true" style="--worker-x:'+job.workerXY[0]+'%;--worker-y:'+job.workerXY[1]+'%"><span class="walker-art"></span><img class="carry-dish" alt="" draggable="false"></span></div>'+(custom?'</div>':'')+'<div class="tray full-menu" aria-label="Gerechten in de keuken">'+job.tray.map((item,i)=>imageButton('tray:'+i,item,serveVariants.item(item,foodPictures),job.selected===i)).join('')+'</div>'+(custom?'</div>':'');}
-  case 'clean':return '<p>Beweeg de medewerker over de vloer en dweil alle vlekken.</p><strong id="dirt-count">'+job.dirt.size+' vlekken over</strong><div class="visual-scene scene-clean world-clean"><div class="clean-play"><div class="worker mop-actor" style="--worker-x:'+(10+((job.cleanTile??12)%5)*20)+'%;--worker-y:'+(10+Math.floor((job.cleanTile??12)/5)*20)+'%" aria-hidden="true"><img src="./mop-'+job.player+'.webp" alt="" draggable="false"></div><div class="board floor clean-board" style="--cols:5">'+Array.from({length:25},(_,i)=>job.cleanObstacles.has(i)?'<span class="tile furniture-tile"><img src="./clean-table.webp" alt="Tafel met stoelen" draggable="false"></span>':'<button data-clean="'+i+'" class="tile floor-tile" aria-label="'+(job.dirt.has(i)?'Vlek':'Schone tegel')+'">'+(job.dirt.has(i)?'<span class="stain '+(job.dirt.get(i)===1?'light':'')+'"></span>':'')+'</button>').join('')+'</div></div></div>';
+  case 'clean':{const b=cleanVariants.get(job.cleanShop),hair=b.tool==='broom';return '<p><strong>'+b.name+'</strong> · '+(hair?'Veeg alle haren van de vloer.':'Dweil alle vlekken van de vloer.')+'</p><strong id="dirt-count">'+cleanVariants.count(b.id,job.dirt.size)+'</strong><div class="visual-scene scene-clean world-clean'+(hair?' clean-hair-room':'')+'" style="background-image:url(./'+b.room+')"><div class="clean-play"><div class="worker mop-actor" style="--worker-x:'+(10+((job.cleanTile??12)%5)*20)+'%;--worker-y:'+(10+Math.floor((job.cleanTile??12)/5)*20)+'%" aria-hidden="true"><img src="./'+b.tool+'-'+job.player+'.webp" alt="" draggable="false"></div><div class="board floor clean-board" style="--cols:5">'+Array.from({length:25},(_,i)=>job.cleanObstacles.has(i)?'<span class="tile furniture-tile"><img src="./'+b.furniture+'" alt="'+b.obstacle+'" draggable="false"></span>':'<button data-clean="'+i+'" class="tile floor-tile" aria-label="'+(job.dirt.has(i)?b.debris:'Schone tegel')+'">'+(job.dirt.has(i)?'<span class="stain '+(job.dirt.get(i)===1?'light':'')+'"></span>':'')+'</button>').join('')+'</div></div></div>';}
   case 'shelves':{
    const custom=!job.stockOriginal;
    return '<div class="store-heading">'+playerBadge(false,'store-player')+'<p><strong>'+job.stockStore.name+'</strong> · '+job.done.size+'/'+job.items.length+' geplaatst</p></div><div class="stock-box" aria-label="Doos met producten"><div class="stock-interior">'+job.items.map(([label],i)=>job.done.has(i)?'<span class="vacated-slot" aria-hidden="true"></span>':imageButton('product:'+i,label,shelfVariants.art(label,foodArt))).join('')+'</div></div><div class="shop-shelf staged-shop staged-stock six-stock'+(custom?' business-stock':'')+(job.groups.length===4?' four-stock':'')+'" data-business="'+job.stockStore.id+'" aria-label="Winkelschappen" style="'+shelfVariants.shelfStyle(job.stockStore)+'">'+job.groups.map((group,i)=>{const count=[...job.done].filter(item=>job.items[item][1]===i).length;return '<div data-shelf="'+i+'" class="drop-zone" aria-label="'+group+' · '+count+' geplaatst" style="--shelf:'+(i%3)*50+'%;--shelf-row:'+Math.floor(i/3)*100+'%"><div class="shelf-goods">'+stockContents(i)+'</div><span class="stock-label">'+group+'</span></div>';}).join('')+'</div>';
@@ -1251,7 +1251,9 @@ function scrub(i){
  function advance(){
   if(job!==active||active.ended||jobExpired())return;
   const stage=active.stage,goal=active.cleanGoal,current=active.cleanTile??12;
-  const next=cleanRoute(current,goal)[0]??current;
+  const route=cleanRoute(current,goal);
+  if(current!==goal&&!route.length){active.cleanMoving=false;return;}
+  const next=route[0]??current;
   mopTile(next);
   if(active.stage!==stage||active.ended)return;
   active.cleanMoving=next!==goal;
@@ -1266,7 +1268,7 @@ function mopTile(i){
  if(layers===1){job.dirt.delete(i);tile.replaceChildren();tile.setAttribute('aria-label','Schone tegel');}
  else {job.dirt.set(i,1);tile.firstElementChild.classList.add('light');}
  if(!job.dirt.size)return finishJob(true,'De vloer is schoon.');
- app.querySelector('#dirt-count').textContent=job.dirt.size+' vlekken over';
+ app.querySelector('#dirt-count').textContent=cleanVariants.count(job.cleanShop,job.dirt.size);
 }
 let scrubPointer=null, scrubTile=null;
 app.addEventListener('pointerdown',event=>{
