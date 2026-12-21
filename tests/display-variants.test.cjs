@@ -60,7 +60,7 @@ for(const shop of v.choices){
 }
 assert.equal(v.assets.length,18);
 assert(html.includes('id="display-choice"'));
-assert(html.includes("const testingGames=new Set(['coffee']);"));
+assert(html.includes("const testingGames=new Set(['terrace']);"));
 assert(html.includes("display:['[data-display-product]','[data-display-drop]','display-pick','display-place','.display-product-art']"));
 assert(html.includes("if(id==='flowers'||id==='display')"));
 assert(sw.includes("'./display-variants.js'"));

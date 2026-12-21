@@ -48,7 +48,7 @@ for(const shop of v.choices){
  assert.equal(signatures.size,10);
  console.log('PASS',shop.name,'10 levels, 50 coffee orders, timing, doses, correct/incorrect cups and both avatars');
 }
-assert(html.includes('id="coffee-choice"'));assert(html.includes("const testingGames=new Set(['coffee']);"));
+assert(html.includes('id="coffee-choice"'));assert(html.includes("const testingGames=new Set(['terrace']);"));
 (async()=>{
  for(const [id,assignment] of [['coffee',null],['cafe',null],['cafe',1],['coffee','coffee']]){
   for(const avatar of ['man','vrouw']){
