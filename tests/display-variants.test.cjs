@@ -60,11 +60,11 @@ for(const shop of v.choices){
 }
 assert.equal(v.assets.length,18);
 assert(html.includes('id="display-choice"'));
-assert(html.includes("const testingGames=new Set(['terrace']);"));
+assert(html.includes("const testingGames=new Set(['flowers','gifts','reservations']);"));
 assert(html.includes("display:['[data-display-product]','[data-display-drop]','display-pick','display-place','.display-product-art']"));
 assert(html.includes("if(id==='flowers'||id==='display')"));
 assert(sw.includes("'./display-variants.js'"));
-assert(campaign.includes("['Bloemist',['flowers','gifts','press','deliver','display']"));
+assert(campaign.includes("['Bloemist',['flowers','press','deliver','display']"));
 assert(css.includes('width:min(100%,420px,100cqh)'));
 assert(css.includes('.display-play[data-phase=preview] .display-business-tray'));
 console.log(rounds+' unique display rounds for 9 businesses: preview, empty window, wrong placement, moving/removing, completion, drag markup and assets.');

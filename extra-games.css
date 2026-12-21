@@ -104,8 +104,8 @@
 .trial-key i{flex:1;height:calc(var(--height)*15px + 9px);background:#c2a15c;border:1px solid #7e633b;border-radius:3px 3px 0 0;text-align:center;font-style:normal}
 .job-thumb.pizza{background-image:url("./work-pizza.webp")}
 .job-thumb.bread{background-image:url("./work-bread.webp")}
-.job-thumb.flowers{background-image:url("./work-flowers.webp")}
-.job-thumb.gifts{background-image:url("./work-gifts.webp")}
+.job-thumb.flowers{background-image:url("./flowers-stall-vrouw.webp")}
+.job-thumb.gifts{background-image:url("./gifts-toys-man.webp")}
 .trial-drawing{display:inline-block;width:38px;aspect-ratio:1;background:url("./trial-props.webp") var(--sprite-x) var(--sprite-y)/400% 300% no-repeat;flex:none;pointer-events:none}
 .trial-option{min-width:55px;display:grid;justify-items:center;gap:2px;flex:1;background:#e8c99a}
 .trial-option span:last-child{font-size:10px;overflow-wrap:anywhere}
@@ -757,3 +757,7 @@
 .serve-play .cafe-walker{width:24%;height:31%}
 .serve-play .table-pin{width:clamp(29px,9vw,38px);height:clamp(29px,9vw,38px);min-height:0}
 .job-sheet:has(.serve-play)>.feedback{flex:none;min-height:24px;margin:0;font-size:11px;line-height:1.18}
+
+/* Final business variants */
+.gift-product{display:block;width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 3px #552d217d);pointer-events:none}
+.reservation-heading{display:flex;align-items:center;gap:7px;line-height:1.15}.reservation-heading>img{width:42px;height:34px;object-fit:cover;border-radius:4px}.reservation-heading>span{flex:1}.reservation-heading>.reservation-avatar{width:30px;height:36px;object-fit:cover;object-position:top}.reservation-book.restaurant-book{background:#713d3b}.reservation-book.restaurant-book .book-inbox,.reservation-book.restaurant-book .book-page{border-color:#a27460}.reservation-book .planning-grid{grid-auto-rows:38px}

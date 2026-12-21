@@ -55,7 +55,7 @@ for(const shop of v.choices){
  assert.equal(signatures.size,10);
 }
 assert(html.includes('id="drive-choice"'));
-assert(html.includes("const testingGames=new Set(['terrace']);"));
+assert(html.includes("const testingGames=new Set(['flowers','gifts','reservations']);"));
 for(const icon of manifest.icons){assert(fs.existsSync(path.join(root,icon.src)));assert(sw.includes("'"+icon.src+"'"))}
 assert(html.includes('href="./icon-180-v2.png"'));assert(fs.existsSync(path.join(root,'icon-180-v2.png')));
 (async()=>{

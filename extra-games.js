@@ -240,7 +240,6 @@ const extraGames = (() => {
  Object.entries(trials).forEach(([id,entry])=>{limits[id]=entry[3];});
  const toppings=['Tomaat','Champignon','Paprika','Olijf'];
  const pizzaSprites=[4,5,6,3];
- const gifts=['Speelgoedauto','Boek','Speelgoedtrein','Knuffelbeer','Stapel boeken','Hobbelpaard'];
  const stems=['Tulp','Roos','Zonnebloem','Eucalyptus','Margriet'];
  const breadNames=['Baguette','Pistolet','Volkorenbrood'];
  const drawing=(i,classes='')=>'<span aria-hidden="true" class="trial-drawing '+classes+'" style="--sprite-x:'+i%4*100/3+'%;--sprite-y:'+Math.floor(i/4)*50+'%"></span>';
@@ -271,8 +270,8 @@ const extraGames = (() => {
       done:new Set(),reload:new Map(sequence.slice(0,3).map((oven,index)=>[oven,10+index*1.35])),count:0};
 
     },
-    flowers:()=>({order:[v%5,(v+2)%5,(v+2)%5,(v+3+Math.floor(v/5))%5],picked:[],previewDone:false}),
-    gifts:()=>({item:[0,1,2,3,4,5,1,3,0,4][v],size:[0,0,1,1,2,2][[0,1,2,3,4,5,1,3,0,4][v]],box:-1,folds:[],order:Array.from({length:4},(_,i)=>(i*(v<5?1:3)+v)%4)}),
+    flowers:()=>finalVariants.flower(j.finalShop,v,j.stage||0),
+    gifts:()=>finalVariants.gift(j.finalShop,v),
     keys:()=>({target:Array.from({length:6},(_,i)=>((v+3)*(i+1)+Math.floor(i*i/2)+Math.floor(v/3))%3+1),cuts:[3,3,3,3,3,3],at:0})
    })[j.id]();
   },
@@ -322,18 +321,18 @@ const extraGames = (() => {
      const preview=!w.previewDone;
      const bouquet=preview?w.order:w.picked;
      const bound=preview||j.won;
-     const flowers=bound
-      ? '<span class="bouquet-portrait" style="--bouquet-x:'+j.variant%3*50+'%;--bouquet-y:'+Math.floor(j.variant/3)*100/3+'%"></span>'
-      : bouquet.map((n,i)=>'<span style="--stem:'+i+'">'+drawing(n)+'</span>').join('');
-     return hint(preview?'Onthoud het voorbeeldboeket.':j.won?'Je boeket is klaar.':'Kies de bloemen uit je hoofd.')+
-      scene('flowers','<div class="trial-bouquet '+(bound?'bound':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+'</div>',j.player)+
+     const flowers=bouquet.map((n,i)=>'<span style="--stem:'+i+'">'+drawing(n)+'</span>').join('');
+     return hint('<strong>'+w.name+'</strong> · '+(preview?'Onthoud het voorbeeldboeket.':j.won?'Je boeket is klaar.':'Kies de bloemen uit je hoofd.'))+
+      scene('flowers','<div class="trial-bouquet '+(bound?'bound':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+'</div>',j.player,finalVariants.art('flowers',w.shop,j.player))+
       row(drawButtons('stem',stems,0,preview))+row(control('undo-trial','Haal laatste bloem weg',preview)+control('bind-flowers','Bind boeket',preview));
     }
     case 'gifts':{
      const boxes=sizes.map((size,i)=>iconButton('box:'+i,drawing(11)+'<span>'+size+'</span>',size+' formaat doos','trial-box size-'+i,
       'aria-pressed="'+(w.box===i)+'" '+(w.folds.length?'disabled':''))).join('');
-     return hint('Kies een passende doos voor: '+gifts[w.item].toLowerCase()+'.')+
-      scene('gifts','<div class="trial-gifts">'+boxes+'<div class="trial-present size-'+w.size+(j.won?' wrapped':'')+'" role="img" aria-label="'+gifts[w.item]+'">'+(j.won?'':detail(8+w.item))+'</div></div>',j.player)+
+     const item=finalVariants.get('gifts',w.shop).items[w.item];
+     const product=w.shop==='electronics'?'<img class="gift-product" src="'+finalVariants.product(w.item)+'" alt="" draggable="false">':detail(8+w.item);
+     return hint('<strong>'+w.name+'</strong> · Kies een passende doos voor: '+item.toLowerCase()+'.')+
+      scene('gifts','<div class="trial-gifts">'+boxes+'<div class="trial-present size-'+w.size+(j.won?' wrapped':'')+'" role="img" aria-label="'+item+'">'+(j.won?'':product)+'</div></div>',j.player,finalVariants.art('gifts',w.shop,j.player))+
       (w.folds.length?hint('Gevouwen: '+w.folds.length+' van 4'):hint('Onthoud de vouwvolgorde: '+w.order.map(n=>sides[n]).join(' → ')))+
       '<div class="fold-pad">'+buttons('fold',sides)+'</div>'+row(control('tape','Plak dicht'));
     }

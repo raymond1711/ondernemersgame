@@ -325,6 +325,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./clean-variants.js"></script>
 <script src="./coffee-variants.js"></script>
 <script src="./terrace-variants.js"></script>
+<script src="./final-variants.js"></script>
 <script src="./warehouse-variants.js"></script>
 <script src="./buying-variants.js"></script>
 <script src="./stockcheck-variants.js"></script>
@@ -684,7 +685,7 @@ let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 // Completed games live in Aangepast; only games awaiting Ray's test remain outside.
-const testingGames=new Set(['terrace']);
+const testingGames=new Set(['flowers','gifts','reservations']);
 const adjustedGames=new Set(games.map(([id])=>id).filter(id=>!testingGames.has(id)));
 const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
@@ -840,6 +841,7 @@ function showJobIntro(id,offer=null){
   (chances?'<p>'+campaign.difficulty[level]+' · '+campaign.money(campaign.pay[level][0])+' basisloon · '+campaign.money(campaign.pay[level][1])+' bij verlies</p>'+
   '<p>Bij succes: '+chances[0]+'% kans op 2× loon en '+chances[1]+'% op 3× loon.</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+(stages>1?' Speel alle '+stages+' delen.':'')+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  (['flowers','gifts','reservations'].includes(id)&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="'+id+'-choice"><option value="">Willekeurig</option>'+finalVariants.choices(id).map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='terrace'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="terrace-choice"><option value="">Willekeurig</option>'+terraceVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='coffee'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="coffee-choice"><option value="">Willekeurig</option>'+coffeeVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='clean'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="clean-choice"><option value="">Willekeurig</option>'+cleanVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
@@ -879,6 +881,7 @@ async function requestJob(id,button){
  const stockcheckSelection=id==='stockcheck'?(introOffer===null?(app.querySelector('#stockcheck-choice')?.value||stockcheckVariants.pick()):stockcheckVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const returnsSelection=id==='returns'?(introOffer===null?(app.querySelector('#returns-choice')?.value||returnsVariants.pick()):returnsVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const deliverySelection=id==='deliver'?(introOffer===null?(app.querySelector('#delivery-choice')?.value||deliveryVariants.pick()):deliveryVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
+ const finalSelection=['flowers','gifts','reservations'].includes(id)?(introOffer===null?(app.querySelector('#'+id+'-choice')?.value||finalVariants.pick(id)):finalVariants.forAssignment(id,career.state.business,chosenOffer?.place)):null;
  const terraceSelection=id==='terrace'?(introOffer===null?(app.querySelector('#terrace-choice')?.value||terraceVariants.pick()):terraceVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const coffeeSelection=id==='coffee'?(introOffer===null?(app.querySelector('#coffee-choice')?.value||coffeeVariants.pick()):coffeeVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const cleanSelection=id==='clean'?(introOffer===null?(app.querySelector('#clean-choice')?.value||cleanVariants.pick()):cleanVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
@@ -896,6 +899,7 @@ async function requestJob(id,button){
   :id==='clothes'?['./wardrobe-guests.webp']
   :id==='drive'?[driveVariants.get(driveSelection).vehicle,driveVariants.get(driveSelection).facade,'world-street.webp','ride-car.webp','ride-bike.webp','road-calm.webp','tile-concrete.webp',...driveVariants.get(driveSelection).scenery.map(i=>'facade-'+i+'.webp')].map(p=>'./'+p)
   :id==='serve'?[serveVariants.art(serveSelection),...serveVariants.prepare(serveSelection,0,0).tray.map(p=>serveVariants.picture(p,foodPictures))]
+  :['flowers','gifts','reservations'].includes(id)?finalVariants.preload(id,finalSelection,playerChoice)
   :id==='terrace'?terraceVariants.preload(terraceSelection,playerChoice)
   :id==='coffee'?[coffeeVariants.art(coffeeSelection,playerChoice)]
   :id==='clean'?cleanVariants.preload(cleanSelection,playerChoice)
@@ -916,11 +920,12 @@ async function requestJob(id,button){
  const assignment=offer===null?null:career.start(offer);
  if(offer!==null&&!assignment){closeJobIntro();return renderJobs();}
  introOffer=null;
- beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection,returnsSelection,deliverySelection,displaySelection,serveSelection,driveSelection,cleanSelection,coffeeSelection,terraceSelection);
+ beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection,returnsSelection,deliverySelection,displaySelection,serveSelection,driveSelection,cleanSelection,coffeeSelection,terraceSelection,finalSelection);
 }
-function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null,deliverySelection=null,displaySelection=null,serveSelection=null,driveSelection=null,cleanSelection=null,coffeeSelection=null,terraceSelection=null){
+function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null,deliverySelection=null,displaySelection=null,serveSelection=null,driveSelection=null,cleanSelection=null,coffeeSelection=null,terraceSelection=null,finalSelection=null){
  const variant=deliveryVariant??Math.floor(Math.random()*(id==='opening'?planningGames.openingCount:(gameLevels[id]?.length??10)));
  job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
+ if(['flowers','gifts','reservations'].includes(id))job.finalShop=finalSelection||(assignment?finalVariants.forAssignment(id,career.state.business,assignment.place):finalVariants.pick(id));
  if(id==='terrace')job.terraceShop=terraceSelection||(assignment?terraceVariants.forAssignment(career.state.business,assignment.place):terraceVariants.pick());
  if(id==='coffee')job.coffeeShop=coffeeSelection||(assignment?coffeeVariants.forAssignment(career.state.business,assignment.place):coffeeVariants.pick());
  if(id==='clean')job.cleanShop=cleanSelection||(assignment?cleanVariants.forAssignment(career.state.business,assignment.place):cleanVariants.pick());

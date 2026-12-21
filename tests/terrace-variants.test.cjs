@@ -51,7 +51,7 @@ for(const shop of v.choices){
  assert.equal(signatures.size,10);
  console.log('PASS',shop.name,'10 levels, 20 rounds, cushion storage, awning, parasols, both avatars and persistent furniture');
 }
-assert(html.includes('id="terrace-choice"'));assert(html.includes("const testingGames=new Set(['terrace']);"));
+assert(html.includes('id="terrace-choice"'));assert(html.includes("const testingGames=new Set(['flowers','gifts','reservations']);"));
 assert(campaign.includes("'clean','buying','stockcheck','terrace'"));
 (async()=>{
  for(const [id,assignment] of [['cafe',null],['restaurant',null],['cafe',1],['restaurant',4]]){
