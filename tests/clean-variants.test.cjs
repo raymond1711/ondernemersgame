@@ -56,7 +56,12 @@ for(const shop of v.choices){
  for(let i=0;i<10;i++){const r=ctx.play(b.id,i,'vrouw');assert(r.finished);assert.equal(r.stage,2)}
  console.log('PASS',b.name,'10 levels, 30 rounds, all 21 floor tiles reachable; all 3 rounds completed');
 }
-assert(html.includes('id="clean-choice"'));assert(html.includes("const testingGames=new Set(['clean']);"));
+assert(html.includes('id="clean-choice"'));
+// CSS confines each illustrated chair and hair to its own square grid cell.
+assert(html.includes('.world-clean.clean-hair-room .clean-board .tile{position:relative;min-width:0;min-height:0;overflow:hidden}'));
+assert(html.includes('width:68%;height:68%;max-width:68%;max-height:68%'));
+assert(html.includes('width:60%;height:50%;border-radius:0;transform:none'));
+assert(html.includes("const testingGames=new Set(['coffee']);"));
 (async()=>{
  for(const [id,place] of [['restaurant',4],['salon',8],['gym',9],['fastfood',null]]){
   for(const player of ['man','vrouw'])for(const assignment of new Set([null,place])){

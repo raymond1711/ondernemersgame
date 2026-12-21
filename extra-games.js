@@ -41,7 +41,7 @@ const extraGames = (() => {
   if(trials[job.id])return prototypes.start(job);
   switch(job.id){
    case 'cash': job.work=cashVariants.prepare(job.cashShop||'kiosk',job.variant); break;
-   case 'coffee': job.work={orders:[...coffeeOrders[job.variant],...coffeeOrders[(job.variant+5)%10],coffeeOrders[(job.variant+7)%10][0]],active:0,served:new Set(),cups:Array.from({length:5},()=>({cup:-1,espresso:0,milk:0}))}; break;
+   case 'coffee': job.work=coffeeVariants.prepare(job.coffeeShop,job.variant,coffeeOrders); break;
    case 'bike': job.work={holes:new Map([...new Set([...punctures[job.variant],...punctures[(job.variant+2)%10].slice(0,job.stage?3:1)])].map((sector,i)=>[sector,(i+job.variant)%2?'large':'small'])),rotation:0,checked:new Set()}; break;
    case 'press': job.work={pieces:[...printOrders[job.variant%printOrders.length]],selected:null}; break;
    case 'terrace':{
@@ -79,9 +79,9 @@ const extraGames = (() => {
      'coffee-ticket:'+(i+2),recipes[recipe].name,recipes[recipe].name,'work-secondary',
      'aria-pressed="'+(w.active===i+2)+'" '+(w.served.has(i+2)?'disabled':'')
     )).join('')+'</div>':'';
-    return '<p>'+job.n+' van '+w.orders.length+' geserveerd · '+r.name+'</p>'+tickets+
+    return '<p><strong>'+w.name+'</strong> · '+job.n+' van '+w.orders.length+' geserveerd · '+r.name+'</p>'+tickets+
      scene('coffee','<div class="work-ticket recipe"><span>Espresso <b>'+r.espresso+' ml</b></span><span>Melk <b>'+r.milk+' ml</b></span></div>'+
-     (visible?'<div class="coffee-vessel vessel-'+cup.cup+'"><div class="coffee-liquid" style="--espresso:'+cup.espresso/max*100+'%;--milk:'+cup.milk/max*100+'%"></div></div>':''))+
+     (visible?'<div class="coffee-vessel vessel-'+cup.cup+'"><div class="coffee-liquid" style="--espresso:'+cup.espresso/max*100+'%;--milk:'+cup.milk/max*100+'%"></div></div>':''),job.player,coffeeVariants.art(w.shop,job.player))+
      '<p class="coffee-cup-guide">Gebruik: <strong>'+cups[r.cup]+'</strong> · '+coffeeFinish(r)+'</p>'+
      '<div class="work-picks" aria-label="Kopjes">'+cups.map((label,i)=>iconButton('cup:'+i,label,label,'work-secondary','aria-pressed="'+(cup.cup===i)+'"')).join('')+'</div>'+
      '<div class="work-bar coffee-controls">'+extractButton+meter+

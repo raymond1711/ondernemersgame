@@ -303,7 +303,12 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 .outcome-symbol{display:grid;place-items:center;width:54px;height:54px;margin:auto;border-radius:50%;font-size:38px;line-height:1;background:#9c4436;color:white}
 .is-win .outcome-symbol{background:#34734c}.job-outcome .job-actions{justify-content:center}
 .job-sheet:has(.shopping-shelves){touch-action:pan-y pinch-zoom}
-.world-clean.clean-hair-room .stain{background:transparent url("./clean-hair.webp") center/contain no-repeat;box-shadow:none;width:78%;height:72%;border-radius:0}.world-clean.clean-hair-room .stain.light{opacity:.55;transform:scale(.76)}
+/* Keep salon chairs and hair inside their respective grid cells. */
+.world-clean.clean-hair-room .clean-board{aspect-ratio:1;grid-template-rows:repeat(5,minmax(0,1fr))}
+.world-clean.clean-hair-room .clean-board .tile{position:relative;min-width:0;min-height:0;overflow:hidden}
+.world-clean.clean-hair-room .furniture-tile img{position:absolute;inset:0;margin:auto;width:68%;height:68%;max-width:68%;max-height:68%;object-fit:contain;filter:drop-shadow(0 1px 2px #412b2160)}
+.world-clean.clean-hair-room .floor-tile .stain{position:absolute;inset:0;margin:auto;background:transparent url("./clean-hair.webp") center/contain no-repeat;box-shadow:none;width:60%;height:50%;border-radius:0;transform:none}
+.world-clean.clean-hair-room .floor-tile .stain.light{opacity:.55;transform:scale(.76)}
 </style>
 <link rel="stylesheet" href="./extra-games.css">
 </head>
@@ -318,6 +323,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./serve-variants.js"></script>
 <script src="./drive-variants.js"></script>
 <script src="./clean-variants.js"></script>
+<script src="./coffee-variants.js"></script>
 <script src="./warehouse-variants.js"></script>
 <script src="./buying-variants.js"></script>
 <script src="./stockcheck-variants.js"></script>
@@ -677,7 +683,7 @@ let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 // Completed games live in Aangepast; only games awaiting Ray's test remain outside.
-const testingGames=new Set(['clean']);
+const testingGames=new Set(['coffee']);
 const adjustedGames=new Set(games.map(([id])=>id).filter(id=>!testingGames.has(id)));
 const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:2,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
@@ -833,6 +839,7 @@ function showJobIntro(id,offer=null){
   (chances?'<p>'+campaign.difficulty[level]+' · '+campaign.money(campaign.pay[level][0])+' basisloon · '+campaign.money(campaign.pay[level][1])+' bij verlies</p>'+
   '<p>Bij succes: '+chances[0]+'% kans op 2× loon en '+chances[1]+'% op 3× loon.</p>':'')+
   '<dl><dt>Zo speel je</dt><dd>'+how+'</dd><dt>Je wint als</dt><dd>'+win+(stages>1?' Speel alle '+stages+' delen.':'')+'</dd><dt>Verliezen of vastlopen</dt><dd>'+lose+'</dd></dl>'+
+  (id==='coffee'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="coffee-choice"><option value="">Willekeurig</option>'+coffeeVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='clean'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="clean-choice"><option value="">Willekeurig</option>'+cleanVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='drive'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="drive-choice"><option value="">Willekeurig</option>'+driveVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
   (id==='serve'&&offer===null?'<label class="opening-choice">Bedrijf kiezen<select id="serve-choice"><option value="">Willekeurig</option>'+serveVariants.choices.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join('')+'</select></label>':'')+
@@ -870,6 +877,7 @@ async function requestJob(id,button){
  const stockcheckSelection=id==='stockcheck'?(introOffer===null?(app.querySelector('#stockcheck-choice')?.value||stockcheckVariants.pick()):stockcheckVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const returnsSelection=id==='returns'?(introOffer===null?(app.querySelector('#returns-choice')?.value||returnsVariants.pick()):returnsVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const deliverySelection=id==='deliver'?(introOffer===null?(app.querySelector('#delivery-choice')?.value||deliveryVariants.pick()):deliveryVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
+ const coffeeSelection=id==='coffee'?(introOffer===null?(app.querySelector('#coffee-choice')?.value||coffeeVariants.pick()):coffeeVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const cleanSelection=id==='clean'?(introOffer===null?(app.querySelector('#clean-choice')?.value||cleanVariants.pick()):cleanVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const driveSelection=id==='drive'?(introOffer===null?(app.querySelector('#drive-choice')?.value||driveVariants.pick()):driveVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
  const serveSelection=id==='serve'?(introOffer===null?(app.querySelector('#serve-choice')?.value||serveVariants.pick()):serveVariants.forAssignment(career.state.business,chosenOffer?.place)):null;
@@ -885,6 +893,7 @@ async function requestJob(id,button){
   :id==='clothes'?['./wardrobe-guests.webp']
   :id==='drive'?[driveVariants.get(driveSelection).vehicle,driveVariants.get(driveSelection).facade,'world-street.webp','ride-car.webp','ride-bike.webp','road-calm.webp','tile-concrete.webp',...driveVariants.get(driveSelection).scenery.map(i=>'facade-'+i+'.webp')].map(p=>'./'+p)
   :id==='serve'?[serveVariants.art(serveSelection),...serveVariants.prepare(serveSelection,0,0).tray.map(p=>serveVariants.picture(p,foodPictures))]
+  :id==='coffee'?[coffeeVariants.art(coffeeSelection,playerChoice)]
   :id==='clean'?cleanVariants.preload(cleanSelection,playerChoice)
   :id==='cash'?['man','vrouw'].map(player=>cashVariants.art(cashSelection,player))
   :id in extraGames.limits?[extraGames.sceneArt(id,playerChoice),...({
@@ -903,11 +912,12 @@ async function requestJob(id,button){
  const assignment=offer===null?null:career.start(offer);
  if(offer!==null&&!assignment){closeJobIntro();return renderJobs();}
  introOffer=null;
- beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection,returnsSelection,deliverySelection,displaySelection,serveSelection,driveSelection,cleanSelection);
+ beginJob(id,assignment,deliveryVariant??openingVariant,openingVariant!==null,shelfSelection,cashSelection,ordersSelection,warehouseSelection,buyingSelection,stockcheckSelection,returnsSelection,deliverySelection,displaySelection,serveSelection,driveSelection,cleanSelection,coffeeSelection);
 }
-function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null,deliverySelection=null,displaySelection=null,serveSelection=null,driveSelection=null,cleanSelection=null){
+function beginJob(id,assignment=null,deliveryVariant=null,openingFixed=false,shelfSelection=null,cashSelection=null,ordersSelection=null,warehouseSelection=null,buyingSelection=null,stockcheckSelection=null,returnsSelection=null,deliverySelection=null,displaySelection=null,serveSelection=null,driveSelection=null,cleanSelection=null,coffeeSelection=null){
  const variant=deliveryVariant??Math.floor(Math.random()*(id==='opening'?planningGames.openingCount:(gameLevels[id]?.length??10)));
  job={id,variant,baseVariant:variant,stage:0,n:0,feedback:'',ended:false,startedAt:performance.now(),player:playerChoice,career:assignment};
+ if(id==='coffee')job.coffeeShop=coffeeSelection||(assignment?coffeeVariants.forAssignment(career.state.business,assignment.place):coffeeVariants.pick());
  if(id==='clean')job.cleanShop=cleanSelection||(assignment?cleanVariants.forAssignment(career.state.business,assignment.place):cleanVariants.pick());
  if(id==='drive')job.driveShop=driveSelection||(assignment?driveVariants.forAssignment(career.state.business,assignment.place):driveVariants.pick());
  if(id==='serve')job.serveShop=serveSelection||'cafe';

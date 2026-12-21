@@ -79,7 +79,7 @@ for(const player of ['man','vrouw']){
 assert(html.includes('target.animate('));
 assert(html.includes('Gerechten aan de keukenuitgifte'));
 
-assert(html.includes("const testingGames=new Set(['clean']);"));
+assert(html.includes("const testingGames=new Set(['coffee']);"));
 assert(html.includes('id="orders-choice"'));
 assert(read('extra-games.css').includes('aspect-ratio:1.15;max-width:440px'));
 console.log('PASS original fastfood retained, 22 images, selector, test folder, cache and cash image framing');
