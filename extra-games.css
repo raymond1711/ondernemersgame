@@ -781,3 +781,45 @@
 .reservation-book .planning-grid>strong{min-height:0;font-size:10px}
 .reservation-book .call-day{color:#98402d}
 @media(prefers-reduced-motion:reduce){.reservation-leaf,.work-flowers .trial-bouquet.finished-bouquet{animation:none!important}}
+
+/* Universal mobile play viewport: use available space before applying a fit scale. */
+body:has(#app.job-active),body:has(#app > .ride){overflow:hidden;overscroll-behavior:none}
+#app.job-active,#app:has(> .ride){min-height:0}
+.job-active > .job-sheet{overflow:hidden;overscroll-behavior:none;padding:9px 10px}
+.job-active > .job-sheet > h1{font-size:clamp(17px,5vw,22px);line-height:1.15;margin:0 0 5px}
+.job-active > .job-sheet > h1 .level-chip{font-size:11px;white-space:nowrap}
+.job-active > .job-sheet > p:first-of-type{font-size:13px;margin-bottom:5px}
+.job-active > .job-sheet > .feedback{font-size:12px;line-height:1.25;min-height:30px;margin:4px 0 0}
+.job-active > .job-sheet .work-bar{gap:4px;margin:4px 0}
+.job-active > .job-sheet .job-actions{gap:5px;margin:5px 0}
+.job-active > .job-sheet .visual-scene{margin-block:5px}
+.job-active > .job-sheet .appointment-book{margin:4px 0;padding:5px}
+.job-active > .job-sheet .book-inbox{padding:5px 7px}
+.job-active > .job-sheet .book-page{padding:4px 6px}
+.job-active > .job-sheet .reservation-actions{margin-top:3px}
+.job-active > .job-sheet .reservation-days{margin:2px 0 3px}
+.job-active > .job-sheet .reservation-page-title{padding:2px 3px}
+@media(max-height:740px){
+ .job-active > .job-sheet{padding:7px 8px}
+ .job-active > .job-sheet .job-meta{margin:4px 0}
+ .job-active > .job-sheet .board{margin-block:5px}
+ .job-active > .job-sheet .work-picks{gap:3px}
+ .job-active > .job-sheet .work-bar button,.job-active > .job-sheet .job-actions button{min-height:36px;padding:5px 7px}
+ .job-active > .job-sheet .choices{margin:4px 0;gap:4px}
+ .job-active > .job-sheet .reservation-book .planning-grid{grid-auto-rows:29px}
+ .job-active > .job-sheet .reservation-book.restaurant-book .planning-grid{grid-auto-rows:26px}
+ .job-active > .job-sheet .reservation-call p{margin:3px 0;line-height:1.2}
+ .job-active > .job-sheet .planning-grid>strong{min-height:0}
+ .job-active > .job-sheet .clothes-rack .product-card{min-height:0}
+ .job-active > .job-sheet .clothes-rack .garment-preview{height:48px}
+ .job-active > .job-sheet .ordered-opening-steps{margin-block:4px}
+}
+@media(max-height:550px){
+ #app:is(.job-active,:has(> .ride)) > header{padding-top:max(4px,env(safe-area-inset-top));padding-inline:8px;gap:4px}
+ #app:is(.job-active,:has(> .ride)) > header button{min-height:34px;padding:5px 8px;font-size:12px}
+ #app:has(> .ride) .ridebar{top:48px;padding:5px 8px}
+ #app:has(> .ride) .controls{gap:5px}
+ #app:has(> .ride) .controls button{min-height:40px;padding:6px}
+ #app:has(> .ride) .ride-clock{bottom:calc(max(7px,env(safe-area-inset-bottom)) + 53px)}
+ #app:has(> .ride) .controls{bottom:max(7px,env(safe-area-inset-bottom))}
+}

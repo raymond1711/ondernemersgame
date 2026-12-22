@@ -331,6 +331,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./stockcheck-variants.js"></script>
 <script src="./returns-variants.js"></script>
 <script src="./extra-games.js"></script>
+<script src="./screen-fit.js"></script>
 <script src="./delivery-routes.js"></script>
 <script src="./delivery-variants.js"></script>
 <script src="./shelf-variants.js"></script>
@@ -1109,14 +1110,12 @@ function renderJobs(){
  const timed=!job.ended&&Boolean(job.deadline);
  const dock=timed?clockMarkup():'';
  const badge=job.id==='cash'?jobBtn('switch-cash-player',playerBadge()+'<span>Wissel kassier</span>','player-control'):playerBadge(job.id==='deliver');
- const previousSheet=app.querySelector('.job-sheet');
- const scroll=previousSheet?.dataset.round===String(job.startedAt)?previousSheet.scrollTop:0;
  const content=lost
   ? (job.fitting?fittingScene(job.fitting.row,job.fitting.choice,job.fitting.mood):'')
   : won?'<div class="final-play" inert>'+gameContent()+'</div>':gameContent();
  app.innerHTML='<header class="job-header">'+jobBtn('menu',job.career?(job.ended?'Verder':'Stop klus'):'Alle spellen')+badge+(job.career?'':jobBtn('retry','Herstart'))+'</header><section data-round="'+job.startedAt+'" class="job-sheet player-'+job.player+' '+(dock||job.id==='warehouse'?'timed-sheet':'')+'"><h1>'+info[1]+' <small class="level-chip">Level '+(job.baseVariant+1)+((roundStages[job.id]||1)>1?' · Deel '+(job.stage+1)+'/'+roundStages[job.id]:'')+'</small></h1>'+content+'<p class="feedback" aria-live="polite">'+(lost?'':job.feedback)+'</p></section>'+dock;
  if(job.id==='reservations'&&job.work?.pageTurn)job.work.pageTurn=null;
- if(won||(!lost&&planningGames.has(job.id))){const sheet=app.querySelector('.job-sheet');if(sheet)sheet.scrollTop=scroll;}
+ screenFit.fit(app);
  // Move the chosen dish visibly from its real source to the service counter.
  if(job.id==='orders'&&job.orderMotion){
   const motion=job.orderMotion;job.orderMotion=null;
@@ -1125,7 +1124,8 @@ function renderJobs(){
    const target=app.querySelector('.counter-selection [data-job="remove-order:'+motion.position+'"]');
    if(source&&target&&target.animate){
     const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
-    const x=from.left+from.width/2-to.left-to.width/2,y=from.top+from.height/2-to.top-to.height/2;
+    const fitted=target.closest('.job-sheet'),scale=fitted.getBoundingClientRect().width/fitted.offsetWidth||1;
+    const x=(from.left+from.width/2-to.left-to.width/2)/scale,y=(from.top+from.height/2-to.top-to.height/2)/scale;
     target.animate([{transform:'translate('+x+'px,'+y+'px) scale(.92)',opacity:.85},{transform:'translate(0,0) scale(1)',opacity:1}],{duration:280,easing:'ease-out'});
    }
   }
