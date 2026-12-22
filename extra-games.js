@@ -271,7 +271,7 @@ const extraGames = (() => {
 
     },
     flowers:()=>finalVariants.flower(j.finalShop,v,j.stage||0),
-    gifts:()=>finalVariants.gift(j.finalShop,v),
+    gifts:()=>{const gift=finalVariants.gift(j.finalShop,v,j.lastGiftOrder);j.lastGiftOrder=gift.order;return gift;},
     keys:()=>({target:Array.from({length:6},(_,i)=>((v+3)*(i+1)+Math.floor(i*i/2)+Math.floor(v/3))%3+1),cuts:[3,3,3,3,3,3],at:0})
    })[j.id]();
   },
@@ -320,11 +320,12 @@ const extraGames = (() => {
     case 'flowers':{
      const preview=!w.previewDone;
      const bouquet=preview?w.order:w.picked;
-     const bound=preview||j.won;
-     const flowers=bouquet.map((n,i)=>'<span style="--stem:'+i+'">'+drawing(n)+'</span>').join('');
-     return hint('<strong>'+w.name+'</strong> · '+(preview?'Onthoud het voorbeeldboeket.':j.won?'Je boeket is klaar.':'Kies de bloemen uit je hoofd.'))+
-      scene('flowers','<div class="trial-bouquet '+(bound?'bound':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+'</div>',j.player,finalVariants.art('flowers',w.shop,j.player))+
-      row(drawButtons('stem',stems,0,preview))+row(control('undo-trial','Haal laatste bloem weg',preview)+control('bind-flowers','Bind boeket',preview));
+     const bound=preview||w.bound||j.won;
+     const flowers=bound?'<span class="bouquet-portrait" style="--bouquet-x:'+w.portrait%3*50+'%;--bouquet-y:'+Math.floor(w.portrait/3)*100/3+'%"></span>':bouquet.map((n,i)=>'<span style="--stem:'+i+'">'+drawing(n)+'</span>').join('');
+     const sample=preview?'<div class="bouquet-sample" aria-label="Bloemen in het voorbeeld">'+w.order.map(n=>drawing(n)).join('')+'</div>':'';
+     return hint('<strong>'+w.name+'</strong> · '+(preview?'Onthoud het voorbeeldboeket.':bound?'Je boeket is gebonden!':'Kies de bloemen uit je hoofd.'))+
+      scene('flowers','<div class="trial-bouquet '+(bound?'bound':'')+(w.bound?' finished-bouquet':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+'</div>'+sample,j.player,finalVariants.art('flowers',w.shop,j.player))+
+      row(drawButtons('stem',stems,0,preview||w.bound))+row(control('undo-trial','Haal laatste bloem weg',preview||w.bound)+control('bind-flowers','Bind boeket',preview||w.bound));
     }
     case 'gifts':{
      const boxes=sizes.map((size,i)=>iconButton('box:'+i,drawing(11)+'<span>'+size+'</span>',size+' formaat doos','trial-box size-'+i,
@@ -383,7 +384,7 @@ const extraGames = (() => {
     }
     case 'stem':if(w.previewDone&&w.picked.length<6)w.picked.push(i);break;
     case 'undo-trial':w.picked.pop();break;
-    case 'bind-flowers':if(!w.previewDone)return {};return equal(w.picked,w.order)?done('Het boeket is gebonden.'):retry('Vergelijk de bloemen met het voorbeeld.');
+    case 'bind-flowers':if(!w.previewDone||w.bound)return {};if(!equal(w.picked,w.order))return retry('Vergelijk de bloemen met het voorbeeld.');w.bound=true;return done('Het boeket is gebonden.');
     case 'box':if(!w.folds.length)w.box=i;break;
     case 'fold':
      if(w.box!==w.size)return retry('Kies eerst de doos die past.');

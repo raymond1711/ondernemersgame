@@ -29,7 +29,6 @@ const planningGames = (() => {
   pizza:art=>['Bloem','Paprika','Tomatensaus','Kaas'].map(name=>art(name)).join(''),
   gifts:()=>'<i class="opening-gift"></i>'.repeat(3)
  };
- const times=['12:00','12:30','13:00','13:30','14:00','14:30'];
  const operations=['Licht aan','Kassa starten','Werkplek controleren','Stoepbord buiten zetten','Rolluik openen','Brood aanvullen','Plant water geven','Prijskaartje klaarzetten','Oven opwarmen','Kopjes klaarzetten','Koeling aanzetten','Schap aanvullen','Machine opwarmen','Vazen vullen','Ingrediënten klaarzetten','Cadeaus uitstallen','Inpakpapier klaarleggen'];
  const guestNames=['De Vries','Jansen','Bakker','Visser','Smit','Meijer','De Boer','Mulder','Bos','Van Dijk'];
  const firstNames=['Lotte','Milan','Sofie','Daan','Emma','Lucas','Nora','Finn','Yara','Jesse'];
@@ -85,16 +84,19 @@ const planningGames = (() => {
   const grid=(content,cols)=>'<div class="planning-grid" style="--planning-cols:'+cols+'">'+content+'</div>';
   switch(j.id){
    case 'reservations':{
-    const current=w.groups[w.selected];
-    const endTime=n=>times[n]||'15:00';
-    const groups=current?'<div class="reservation-call"><strong>☎ '+w.names[w.selected]+' belt</strong><p>Goedemiddag, kan ik voor '+current[0]+' personen reserveren van '+times[current[1]]+' tot '+endTime(current[1]+current[2])+'?</p><small>Gesprek '+(w.selected+1)+'/'+w.groups.length+' · '+w.assigned.size+' aangenomen · '+w.refused.size+' geweigerd</small></div>':'Alle telefoongesprekken afgehandeld';
+    const current=w.groups[w.selected],times=w.times;
+    const endTime=n=>times[n]||w.end;
+    const groups=current?'<div class="reservation-call"><strong>☎ '+w.names[w.selected]+' belt</strong><p>Goedemiddag, kan ik voor <b>'+current[0]+' personen</b> reserveren op <b class="call-day">'+w.days[current[3]]+'</b> van '+times[current[1]]+' tot '+endTime(current[1]+current[2])+'?</p><small>Gesprek '+(w.selected+1)+'/'+w.groups.length+' · '+w.assigned.size+' aangenomen · '+w.refused.size+' geweigerd</small></div>':'Alle telefoongesprekken afgehandeld';
+    const switcher='<div class="reservation-days" aria-label="Dag kiezen">'+w.days.map((day,i)=>button('reservation-day:'+i,day+(i===w.day?' &#10003;':''),day,'work-secondary reservation-day','aria-pressed="'+(i===w.day)+'" '+(i===w.day?'disabled':''))).join('')+'</div>';
     const schedule=times.map((label,slot)=>'<strong>'+label+'</strong>'+w.tables.map((size,table)=>{
-     const entry=[...w.assigned].find(([party,where])=>where===table&&slot>=w.groups[party][1]&&slot<w.groups[party][1]+w.groups[party][2]);
+     const entry=[...w.assigned].find(([party,where])=>where===table&&w.groups[party][3]===w.day&&slot>=w.groups[party][1]&&slot<w.groups[party][1]+w.groups[party][2]);
      const atStart=entry&&slot===w.groups[entry[0]][1];
      const note=entry?(atStart?ink(w.names[entry[0]]+' · '+w.groups[entry[0]][0]+'p',entry[0]===w.lastWritten):'<span class="book-continuation" aria-label="Bezet door vorige afspraak"></span>'):'—';
-     return btn('assign-table:'+table,note,'Tafel voor '+size+' personen om '+label,false,Boolean(entry)||slot!==current?.[1]);
+     return btn('assign-table:'+table,note,'Tafel '+(table+1)+' voor '+size+' personen om '+label+' op '+w.days[w.day],false,Boolean(entry)||slot!==current?.[1]||current?.[3]!==w.day);
     }).join('')).join('');
-    return book('<span class="reservation-heading"><img src="'+finalVariants.art('reservations',w.shop,j.player)+'" alt=""><span>'+w.name+' · Telefonische reserveringen</span><img class="reservation-avatar" src="./avatar-'+j.player+'.webp" alt=""></span>',groups,grid('<strong>Tijd</strong>'+w.tables.map(size=>'<strong>Tafel · '+size+' p</strong>').join('')+schedule,w.tables.length+1))+(current?'<div class="reservation-actions">'+check('refuse-table','Reservering weigeren')+'</div>':'');
+    const leaf='<div class="reservation-leaf '+(w.pageTurn?'page-turn-'+w.pageTurn:'')+'"><div class="reservation-page-title">'+w.days[w.day]+' <span>'+times[0]+' – '+w.end+'</span></div>'+grid('<strong>Tijd</strong>'+w.tables.map((size,i)=>'<strong>T'+(i+1)+' · '+size+'p</strong>').join('')+schedule,w.tables.length+1)+'</div>';
+    const wrongDay=current&&current[3]!==w.day;
+    return book('<span class="reservation-heading"><img src="'+finalVariants.art('reservations',w.shop,j.player)+'" alt=""><span>'+w.name+' · Telefonische reserveringen</span><img class="reservation-avatar" src="./avatar-'+j.player+'.webp" alt=""></span>',groups,switcher+leaf)+(current?'<div class="reservation-actions">'+button('refuse-table','Reservering weigeren','Reservering weigeren','primary',wrongDay?'disabled':'')+'</div>':'');
    }
    case 'salon':{
     const task=w.tasks[w.selected];
@@ -155,8 +157,8 @@ const planningGames = (() => {
  const overlaps=(a,len,b,other)=>a<b+other&&b<a+len;
  const tableFits=(w,table)=>{
   const group=w.groups[w.selected];if(!group||w.tables[table]===undefined)return false;
-  const [size,from,duration]=group;
-  return w.tables[table]>=size&&from+duration<=times.length&&![...w.assigned].some(([n,where])=>where===table&&overlaps(from,duration,w.groups[n][1],w.groups[n][2]));
+  const [size,from,duration,day]=group;
+  return w.tables[table]>=size&&from+duration<=w.times.length&&![...w.assigned].some(([n,where])=>where===table&&w.groups[n][3]===day&&overlaps(from,duration,w.groups[n][1],w.groups[n][2]));
  };
  const nextCall=w=>++w.selected===w.groups.length?win('Alle reserveringen correct afgehandeld. '+w.assigned.size+' aangenomen, '+w.refused.size+' geweigerd.'):null;
  const next=w=>{w.selected=[...Array(w.groups?.length??w.tasks.length).keys()].find(i=>!w.assigned.has(i));};
@@ -167,9 +169,11 @@ const planningGames = (() => {
    case 'plan-undo':{
     const last=[...w.assigned.keys()].at(-1);if(last!==undefined){w.assigned.delete(last);w.selected=last;}break;
    }
-   case 'plan-select':if(j.id==='reservations'||!w.assigned.has(i))w.selected=i;break;
+   case 'plan-select':if(j.id!=='reservations'&&!w.assigned.has(i))w.selected=i;break;
+   case 'reservation-day':if(j.id==='reservations'&&w.days[i]&&i!==w.day){w.pageTurn=i>w.day?'forward':'backward';w.day=i;}break;
    case 'assign-table':{
     if(!w.groups[w.selected])break;
+    if(w.groups[w.selected][3]!==w.day)return feedback('Sla eerst de juiste dag open.');
     if(!tableFits(w,i))return feedback('Deze tafel is te klein of gedurende de reservering bezet.');
     w.lastWritten=w.selected;w.lastWriteAt=Date.now();
     w.assigned.set(w.selected,i);
@@ -177,6 +181,7 @@ const planningGames = (() => {
    }
    case 'refuse-table':
     if(!w.groups[w.selected])break;
+    if(w.groups[w.selected][3]!==w.day)return feedback('Sla eerst de juiste dag open.');
     if(w.tables.some((_,table)=>tableFits(w,table)))return feedback('Er is nog een passende tafel vrij. Kijk nog eens.');
     w.refused.add(w.selected);
     return nextCall(w)||feedback('Terecht geweigerd: er is geen passende tafel vrij.');

@@ -28,7 +28,7 @@ for(const id of ['flowers','gifts','reservations']){
   const b=v.get(id,shop.id);
   for(const avatar of ['man','vrouw'])for(const asset of v.preload(id,b.id,avatar)){assert(fs.statSync(path.join(root,asset)).size>500,asset);assert(sw.includes("'"+asset+"'"),asset)}
   const signatures=new Set();
-  for(let n=0;n<10;n++)for(let stage=0;stage<(id==='reservations'?2:3);stage++){
+  for(let n=0;n<10;n++)for(let stage=0;stage<(id==='reservations'?1:3);stage++){
    const j={id,finalShop:b.id,variant:n,stage,n:0,player:'man'};
    extra.start(j);
    assert.equal(j.work.name,b.name);
@@ -40,9 +40,10 @@ for(const id of ['flowers','gifts','reservations']){
     j.work.previewDone=true;
     extra.action(j,'stem',(order[0]+1)%5);assert(!extra.action(j,'bind-flowers').done);
     extra.action(j,'undo-trial');for(const stem of order)extra.action(j,'stem',stem);
-    assert(extra.action(j,'bind-flowers').done);
+    assert(extra.action(j,'bind-flowers').done);assert(j.work.bound);assert(extra.render(j).includes('bouquet-portrait'));assert(extra.render(j).includes('Je boeket is gebonden!'));
    }else if(id==='gifts'){
-    if(!stage)signatures.add(JSON.stringify([j.work.item,j.work.order]));
+    if(!stage)signatures.add(JSON.stringify([n,j.work.item]));
+    assert.equal(new Set(j.work.order).size,4);const steps=j.work.order.slice(1).map((value,k)=>(value-j.work.order[k]+4)%4);assert(!steps.every(x=>x===1)&&!steps.every(x=>x===3));
     assert(extra.render(j).includes(b.items[j.work.item].toLowerCase()));
     if(b.id==='electronics')assert(extra.render(j).includes(v.product(j.work.item)));
     extra.action(j,'box',(j.work.size+1)%3);assert(!extra.action(j,'fold',j.work.order[0]).done);assert.equal(j.work.folds.length,0);
@@ -50,22 +51,60 @@ for(const id of ['flowers','gifts','reservations']){
     for(const fold of j.work.order)extra.action(j,'fold',fold);assert(extra.action(j,'tape').done);
    }else{
     if(!stage)signatures.add(JSON.stringify([j.work.groups,j.work.names]));
-    assert.equal(j.work.tables[2],b.id==='restaurant'?8:6);
+    assert.equal(Math.max(...j.work.tables),b.id==='restaurant'?8:6);assert.equal(j.work.tables.length,b.id==='restaurant'?4:3);
+    assert.equal(j.work.times[0],b.id==='restaurant'?'17:00':'12:00');
+    assert.equal(j.work.groups.filter(g=>g[3]===0).length,8);assert.equal(j.work.groups.filter(g=>g[3]===1).length,8);
+    assert(j.work.groups.some((g,i)=>i>0&&g[3]!==j.work.groups[i-1][3]));
+    const other=1-j.work.day;extra.action(j,'reservation-day',other);assert.equal(j.work.day,other);
+    assert(extra.render(j).includes('page-turn-forward'));
+    extra.action(j,'reservation-day',0);assert(extra.render(j).includes('page-turn-backward'));
     let result;
     for(let i=0;i<j.work.groups.length;i++){
-     const [size,start,duration]=j.work.groups[i];
-     const fitting=j.work.tables.map((capacity,table)=>({capacity,table})).filter(({capacity,table})=>capacity>=size&&start+duration<=6&&![...j.work.assigned].some(([n,t])=>t===table&&start<j.work.groups[n][1]+j.work.groups[n][2]&&j.work.groups[n][1]<start+duration));
+     const [size,start,duration,day]=j.work.groups[i];
+     const wrong=1-day;extra.action(j,'reservation-day',wrong);
+     assert(extra.action(j,'assign-table',0).note.includes('juiste dag'));assert(extra.action(j,'refuse-table').note.includes('juiste dag'));assert.equal(j.work.selected,i);
+     extra.action(j,'reservation-day',day);
+     const fitting=j.work.tables.map((capacity,table)=>({capacity,table})).filter(({capacity,table})=>capacity>=size&&start+duration<=j.work.times.length&&![...j.work.assigned].some(([n,t])=>t===table&&j.work.groups[n][3]===day&&start<j.work.groups[n][1]+j.work.groups[n][2]&&j.work.groups[n][1]<start+duration));
      if(fitting.length){assert(!extra.action(j,'refuse-table').done);assert.equal(j.work.selected,i);result=extra.action(j,'assign-table',fitting[0].table)}
      else{result=extra.action(j,'refuse-table')}
      assert.equal(j.work.selected,i+1);
     }
-    assert(result.done);assert.equal(j.work.assigned.size+j.work.refused.size,8);assert(j.work.refused.size>0);
+    assert(result.done);assert.equal(j.work.assigned.size+j.work.refused.size,16);assert(j.work.refused.size>=2);
    }
   }
   assert.equal(signatures.size,10);
   console.log('PASS',id,b.name,'10 levels, all stages, both avatars, incorrect/correct actions');
  }
 }
+// Identical table and time on separate days are allowed; same-day overlaps are rejected.
+const sample={id:'reservations',finalShop:'cafe',variant:0,stage:0,player:'man'};
+extra.start(sample);
+sample.work.groups=[[2,0,2,0],[2,0,2,1],[2,0,2,0]];
+sample.work.names=['A','B','C'];sample.work.day=0;
+extra.action(sample,'assign-table',0);extra.action(sample,'reservation-day',1);extra.action(sample,'assign-table',0);
+assert.equal(sample.work.assigned.size,2);
+assert(extra.render(sample).includes('B · 2p'));assert(!extra.render(sample).includes('A · 2p'));
+extra.action(sample,'reservation-day',0);
+assert(extra.render(sample).includes('A · 2p'));assert(!extra.render(sample).includes('B · 2p'));
+assert(extra.action(sample,'assign-table',0).note.includes('bezet'));assert.equal(sample.work.selected,2);
+for(const shop of ['toys','electronics']){
+ let previous=null;const orders=new Set();
+ for(let i=0;i<100;i++){const gift=v.gift(shop,i%10,previous);assert(!previous||gift.order.join()!==previous.join());orders.add(gift.order.join());previous=gift.order;}
+ assert(orders.size>=10);
+}
+// Exercise the real finish transition, keeping the finished bouquet visible before the next stage.
+const finishSource=html.slice(html.indexOf('function finishJob('),html.indexOf('function completeJob('));
+const finishCtx=vm.createContext({console});
+vm.runInContext(`
+ let job={id:'flowers',work:{bound:true},stage:0,baseVariant:0,variant:0,deadline:5000},callback,delay,rendered=0,stages=0;
+ const roundStages={flowers:3};
+ function setTimeout(fn,ms){callback=fn;delay=ms}function renderJobs(){rendered++}
+ function setupStage(){stages++;job.work={}}function completeJob(){job.ended=true}
+ `+finishSource+`
+ globalThis.check=()=>{finishJob(true,'Gebonden');const before={stage:job.stage,shown:job.work.bouquetPreview,delay,rendered};callback();return {before,stage:job.stage,deadline:job.deadline,stages}}
+ `,finishCtx);
+const finish=finishCtx.check();assert.equal(finish.before.stage,0);assert(finish.before.shown);assert.equal(finish.before.delay,1800);assert.equal(finish.stage,1);assert.equal(finish.deadline,6800);
+assert(html.includes('reservations:1,salon:2'));
 assert(html.includes("const testingGames=new Set(['flowers','gifts','reservations']);"));
 assert(campaign.includes("['Bloemist',['flowers','press','deliver','display']"));
 (async()=>{
