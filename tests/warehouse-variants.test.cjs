@@ -60,5 +60,5 @@ for(const {id,name} of v.choices){
 assert.equal(footprints.size,6);
 for(const a of v.assets){const buf=fs.readFileSync(path.join(root,a));assert.equal(buf.toString('ascii',8,12),'WEBP');assert(sw.includes("'./"+a+"'"));}
 assert.equal(v.assets.length,18);
-assert(html.includes('id="warehouse-choice"'));assert(html.includes("const testingGames=new Set(['flowers','gifts','reservations']);"));assert(html.includes('warehouseVariants.board(job.warehouseShop,variant,stage)'));
+assert(html.includes('id="warehouse-choice"'));assert(html.includes("const testingGames=new Set(['haircut']);"));assert(html.includes('warehouseVariants.board(job.warehouseShop,variant,stage)'));
 console.log('PASS all 180 layouts, six room footprints, 18 assets, test folder, cache and selector');

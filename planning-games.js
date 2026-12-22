@@ -1,6 +1,7 @@
 const planningGames = (() => {
  const games={
   ...finalWorkdays.games,
+  haircut:['Haren knippen','Knip het haar van de klant zoals op de voorbeeldfoto.','menu-salon.webp',90],
   reservations:['Tafelreserveringen plannen','Neem telefonische reserveringen aan of weiger als er geen tafel vrij is.','cafe-seated.webp',45],
   salon:['Kappersafspraken indelen','Plan alle behandelingen van een klant als één aaneengesloten afspraak.','work-gifts.webp',48],
   display:['Etalage inrichten','Onthoud de etalage en plaats de artikelen terug.','planning-display.webp',32],
@@ -40,6 +41,7 @@ const planningGames = (() => {
   if(finalWorkdays.shows(job.id))return finalWorkdays.start(job);
   const v=job.variant, stage=job.stage||0;
   switch(job.id){
+   case 'haircut':return haircutGame.start(job);
    case 'reservations':job.work=finalVariants.reservations(job.finalShop,v,stage,guestNames);break;
    case 'salon':{
     const customer=i=>firstNames[(v+i*3)%firstNames.length];
@@ -83,6 +85,7 @@ const planningGames = (() => {
   const book=(caption,inbox,schedule)=>'<div class="appointment-book'+(j.id==='reservations'?' reservation-book '+w.shop+'-book':'')+'"><div class="book-inbox"><h2>'+caption+'</h2>'+inbox+'</div><div class="book-page"><h2>'+(j.id==='reservations'?'Reserveringsboek':'Afsprakenboek')+'</h2>'+schedule+(j.id==='salon'&&w.assigned.size&&!j.ended?check('plan-undo','Laatste afspraak terug'):'')+'</div></div>';
   const grid=(content,cols)=>'<div class="planning-grid" style="--planning-cols:'+cols+'">'+content+'</div>';
   switch(j.id){
+   case 'haircut':return haircutGame.render(j,button);
    case 'reservations':{
     const current=w.groups[w.selected],times=w.times;
     const endTime=n=>times[n]||w.end;
@@ -165,6 +168,7 @@ const planningGames = (() => {
  const next=w=>{w.selected=[...Array(w.groups?.length??w.tasks.length).keys()].find(i=>!w.assigned.has(i));};
  function action(j,command,i){
   if(finalWorkdays.shows(j.id))return finalWorkdays.action(j,command,i);
+  if(j.id==='haircut')return haircutGame.action(j,command,i);
   const w=j.work;
   switch(command){
    case 'plan-undo':{

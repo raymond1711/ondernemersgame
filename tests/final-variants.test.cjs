@@ -127,7 +127,7 @@ vm.runInContext(`
  `,finishCtx);
 const finish=finishCtx.check();assert.equal(finish.before.stage,0);assert(finish.before.shown);assert.equal(finish.before.delay,1800);assert.equal(finish.stage,1);assert.equal(finish.deadline,6800);
 assert(html.includes('reservations:1,salon:2'));
-assert(html.includes("const testingGames=new Set(['flowers','gifts','reservations']);"));
+assert(html.includes("const testingGames=new Set(['haircut']);"));
 assert(campaign.includes("['Bloemist',['flowers','press','deliver','display']"));
 (async()=>{
  for(const id of ['flowers','gifts','reservations'])for(const {id:shop} of v.choices(id))for(const avatar of ['man','vrouw']){

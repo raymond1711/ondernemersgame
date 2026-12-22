@@ -317,6 +317,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./campaign.js"></script>
 <script src="./final-workdays.js"></script>
 <script src="./display-variants.js"></script>
+<script src="./haircut-game.js"></script>
 <script src="./planning-games.js"></script>
 <script src="./cash-variants.js"></script>
 <script src="./order-variants.js"></script>
@@ -686,9 +687,9 @@ let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 // Completed games live in Aangepast; only games awaiting Ray's test remain outside.
-const testingGames=new Set(['flowers','gifts','reservations']);
+const testingGames=new Set(['haircut']);
 const adjustedGames=new Set(games.map(([id])=>id).filter(id=>!testingGames.has(id)));
-const roundStages={deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:1,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
+const roundStages={haircut:3,deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:1,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
 const playerKey='ondernemersgame-player';
 let playerChoice=null,selectingPlayer=false;
@@ -738,7 +739,7 @@ function showResult(){
  dialog.addEventListener('cancel',event=>{event.preventDefault();leaveJob();});
  dialog.showModal();
 }
-const timeLimits={...extraGames.limits,drive:65,orders:50,serve:90,clean:95,shelves:105,clothes:45,cash:110,coffee:110,bike:105,press:110,terrace:95,pizza:115,bread:42,flowers:110,gifts:110,keys:115,reservations:120,salon:115,display:105,stockcheck:110,opening:100,buying:105,gym:105,roster:115,returns:110,closing:105};
+const timeLimits={...extraGames.limits,haircut:90,drive:65,orders:50,serve:90,clean:95,shelves:105,clothes:45,cash:110,coffee:110,bike:105,press:110,terrace:95,pizza:115,bread:42,flowers:110,gifts:110,keys:115,reservations:120,salon:115,display:105,stockcheck:110,opening:100,buying:105,gym:105,roster:115,returns:110,closing:105};
 const timeLeft=()=>Math.max(0,(job.deadline-Date.now())/1000);
 function clockMarkup(inRide=false){
  const fraction=timeLeft(),left=Math.ceil(fraction);
@@ -750,7 +751,7 @@ function resetTimer(){
  job.deadline=job.limit?Date.now()+job.limit*1000:null;
 }
 function jobExpired(){
- if(!job||job.ended||job.stockPreview||job.work?.openingPreview||job.work?.bouquetPreview||!job.deadline||Date.now()<job.deadline)return false;
+ if(!job||job.ended||job.stockPreview||job.work?.openingPreview||job.work?.bouquetPreview||job.work?.haircutPreview||!job.deadline||Date.now()<job.deadline)return false;
  finishJob(false,'De tijd is op.');
  return true;
 }
@@ -815,6 +816,7 @@ const jobInstructions={
  gifts:['Kies een doos die bij het cadeau past. Onthoud de vouwvolgorde: die verdwijnt na de eerste goede vouw.','Vouw alle vier kanten in de juiste volgorde en plak de doos dicht.','De tijd loopt af voordat het cadeau is ingepakt.'],
  keys:['Vergelijk de kopie met het voorbeeld. Kies een inkeping en vijl die op hoogte.','Maak een passend profiel en controleer de kopie.','De tijd loopt af. Met een blanco sleutel kun je te diepe inkepingen herstellen.'],
  reservations:['Neem één telefoontje tegelijk aan. De klanten bellen door elkaar voor maandag en dinsdag. Sla de juiste dag open en tik op een passende tafel op de gevraagde begintijd. Weiger als er geen tafel vrij is.','Handel alle telefoontjes voor beide dagen correct af.','De tijd loopt af voordat alle gesprekken zijn afgehandeld.'],
+ haircut:['Vergelijk het voorbeeldkapsel met de klant. Tik op een van de vijf haarlokken om één stukje af te knippen.','Knip drie klanten precies volgens de voorbeeldfoto en controleer elk kapsel.','Te kort knippen is niet te herstellen; let op de lengte. Ook de tijd kan opraken.'],
  salon:['Plan alle behandelingen van dezelfde klant in één aaneengesloten afspraak bij Alex of Bo, inclusief inwerktijd. Tik op de begintijd.','Plan alle klanten zonder overlap.','De tijd loopt af voordat alle afspraken zijn ingepland.'],
  display:['Onthoud de etalage vier seconden. Sleep daarna de producten naar de juiste vakken.','Zet alle zes producten goed terug en controleer de etalage.','De tijd loopt af voordat de etalage klopt.'],
  stockcheck:['Vergelijk de datums met de kalender. Haal verlopen artikelen weg en tik de rest van oud naar nieuw aan.','Verwijder de verlopen voorraad en zet de houdbare producten op volgorde.','De tijd loopt af voordat de voorraad goed staat.'],
@@ -910,6 +912,7 @@ async function requestJob(id,button){
    flowers:['./trial-props.webp','./wrapped-bouquets.webp'],
    gifts:['./trial-props.webp','./trial-details.webp'],
    keys:['./modern-key-head.webp','./modern-key-blade.webp'],
+   haircut:['./haircut-customers.webp'],
    opening:['./planning-opening-open.webp','./planning-opening-empty-bread.webp',...planningGames.openingChoices.map(s=>'./'+s.art)]
   }[id]||[])]:[];
  const ticket=++loadTicket,offer=introOffer;
@@ -1016,6 +1019,10 @@ function finishJob(won,note){
    finishJob(true,note);
   },1800);
   return;
+ }
+ if(won&&job.id==='haircut'&&!job.work.haircutPreview){
+  const active=job,work=job.work;work.haircutPreview=true;job.feedback=note;renderJobs();
+  setTimeout(()=>{if(job!==active||active.ended||active.work!==work)return;if(active.deadline)active.deadline+=1300;finishJob(true,note);},1300);return;
  }
  if(won&&job.id==='opening'&&!job.work.openingPreview){
   const active=job;
@@ -1446,7 +1453,7 @@ app.addEventListener('click',event=>{
   return renderJobs();
  }
  if(type==='retry'&&job)return showJobIntro(job.id);
- if(!job||job.ended||job.walking||job.work?.openingPreview||job.work?.bouquetPreview||jobExpired())return;
+ if(!job||job.ended||job.walking||job.work?.openingPreview||job.work?.bouquetPreview||job.work?.haircutPreview||jobExpired())return;
  if(type==='delivery-camera'&&job.id==='deliver'){
   if(deliveryVariants.toggleCamera(job.delivery))return renderJobs();
   return;
