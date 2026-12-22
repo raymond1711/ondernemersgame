@@ -14,18 +14,33 @@ for(let v=0;v<10;v++)for(let stage=0;stage<3;stage++){
  assert(initial.includes('haircut-reference'));assert(initial.includes('haircut-customer'));
  assert.equal((initial.match(/data-job="work:haircut-snip:/g)||[]).length,3);
  assert(!extra.action(j,'haircut-check').done);
+ assert.equal(w.passes.length,w.target);assert.equal(new Set(w.passes).size,w.target);
  for(let pass=0;pass<w.target;pass++){
-  const old=w.length;
-  assert(!extra.action(j,'haircut-snip',2).lost);assert(w.trimmed[2]);assert.equal(w.length,old);
-  assert(!extra.action(j,'haircut-snip',2).lost);assert.equal(w.length,old);
-  assert(!extra.action(j,'haircut-snip',0).lost);assert.equal(w.length,old);
-  assert(!extra.action(j,'haircut-snip',1).lost);assert.equal(w.length,old+1);assert(!w.trimmed.some(Boolean));
+  const old=w.length,mask=w.passes[pass];
+  assert(mask>=1&&mask<=7);
+  const selected=[2,0,1].filter(i=>mask&(1<<i));
+  const other=[0,1,2].find(i=>!(mask&(1<<i)));
+  if(other!==undefined){const bad=extra.action(j,'haircut-snip',other);assert(bad.lost);assert.equal(w.length,old);assert(!w.trimmed.some(Boolean));}
+  assert(extra.render(j).includes('Nu knippen: '+[0,1,2].filter(i=>mask&(1<<i)).map(i=>['links','boven','rechts'][i]).join(' · ')));
+  for(let n=0;n<selected.length;n++){
+   const i=selected[n];assert(!extra.action(j,'haircut-snip',i).lost);
+   if(n<selected.length-1){assert(w.trimmed[i]);assert.equal(w.length,old);assert(!extra.action(j,'haircut-snip',i).lost);}
+  }
+  assert.equal(w.length,old+1);assert(!w.trimmed.some(Boolean));
  }
+
  assert(game.matches(w));assert(extra.action(j,'haircut-check').done);assert(w.done);assert(extra.render(j).includes('Kapsel klaar'));
  assert(!extra.action(j,'haircut-snip',0).lost);assert(!extra.action(j,'haircut-check').done);
  const bad={id:'haircut',variant:v,stage,player:'vrouw'};extra.start(bad);
- for(let i=0;i<bad.work.target;i++)for(let part=0;part<3;part++)assert(!extra.action(bad,'haircut-snip',part).lost);
+ for(let i=0;i<bad.work.target;i++)for(let part=0;part<3;part++)if(bad.work.passes[i]&(1<<part))assert(!extra.action(bad,'haircut-snip',part).lost);
  assert(extra.action(bad,'haircut-snip',0).lost);
+}
+for(let mask=1;mask<=7;mask++){
+ const j={id:'haircut',variant:0,stage:0,player:'man'};extra.start(j);j.work.passes=[mask];
+ const chosen=[0,1,2].filter(i=>mask&(1<<i));
+ for(const i of [0,1,2].filter(i=>!(mask&(1<<i))))assert(extra.action(j,'haircut-snip',i).lost);
+ for(const i of chosen)assert(!extra.action(j,'haircut-snip',i).lost);
+ assert(game.matches(j.work));assert(extra.action(j,'haircut-check').done);
 }
 assert.equal(patterns.size,10);assert.equal(faces.size,4);
 const html=read('index.html'),sw=read('sw.js'),campaign=read('campaign.js');
