@@ -856,7 +856,13 @@ body:has(#app.job-active),body:has(#app > .ride){overflow:hidden;overscroll-beha
 /* Keep scissors over the hair itself rather than the face or background. */
 .haircut-customer .part-0{left:16%;top:24%}
 .haircut-customer .part-2{right:16%;top:24%}
-.haircut-customer.portrait-0.length-0 .part-0,.haircut-customer.portrait-2.length-0 .part-0{left:14%;top:63%}
-.haircut-customer.portrait-0.length-0 .part-2,.haircut-customer.portrait-2.length-0 .part-2{right:14%;top:63%}
-.haircut-customer.portrait-0.length-1 .part-0,.haircut-customer.portrait-2.length-1 .part-0,.haircut-customer.portrait-3.length-0 .part-0{left:14%;top:48%}
-.haircut-customer.portrait-0.length-1 .part-2,.haircut-customer.portrait-2.length-1 .part-2,.haircut-customer.portrait-3.length-0 .part-2{right:14%;top:48%}
+.haircut-customer.portrait-0 .part-0.section-length-0,.haircut-customer.portrait-2 .part-0.section-length-0{left:14%;top:63%}
+.haircut-customer.portrait-0 .part-2.section-length-0,.haircut-customer.portrait-2 .part-2.section-length-0{right:14%;top:63%}
+.haircut-customer.portrait-0 .part-0.section-length-1,.haircut-customer.portrait-2 .part-0.section-length-1,.haircut-customer.portrait-3 .part-0.section-length-0{left:14%;top:48%}
+.haircut-customer.portrait-0 .part-2.section-length-1,.haircut-customer.portrait-2 .part-2.section-length-1,.haircut-customer.portrait-3 .part-2.section-length-0{right:14%;top:48%}
+
+/* Feather the real photographic-illustration stages at the edge of each hair section.
+   The final matching hairstyle is always the unmodified original portrait. */
+.haircut-face.haircut-side{pointer-events:none}
+.haircut-side.side-0{-webkit-mask-image:linear-gradient(to right,#000 0%,#000 29%,transparent 42%);mask-image:linear-gradient(to right,#000 0%,#000 29%,transparent 42%)}
+.haircut-side.side-2{-webkit-mask-image:linear-gradient(to left,#000 0%,#000 29%,transparent 42%);mask-image:linear-gradient(to left,#000 0%,#000 29%,transparent 42%)}
