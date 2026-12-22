@@ -825,34 +825,38 @@ body:has(#app.job-active),body:has(#app > .ride){overflow:hidden;overscroll-beha
 }
 
 /* Haren knippen: a real customer portrait, independently changing hair sections and a reference. */
+/* Fully illustrated haircut progression: no artificial hair overlays. */
 .job-thumb.haircut{background-image:url("./menu-salon.webp")}
-.haircut-play{display:grid;gap:7px;min-width:0}
-.haircut-ticket{display:grid;grid-template-columns:1fr minmax(105px,37%);align-items:center;gap:8px;padding:6px 8px;border:1px solid #c8b18e;border-radius:12px;background:#f6e5c7}
-.haircut-ticket p{font-size:13px;margin:4px 0}
-.haircut-ticket small{display:block;color:#625340;font-size:11px;line-height:1.25}
+.haircut-play{display:grid;gap:8px;min-width:0}
+.haircut-ticket{display:grid;grid-template-columns:1fr minmax(105px,37%);align-items:center;gap:9px;padding:7px 9px;border:1px solid #c8b18e;border-radius:12px;background:#f6e5c7}
+.haircut-ticket p{font-size:14px;margin:5px 0;font-weight:650}
+.haircut-ticket small{display:block;color:#625340;font-size:12px;line-height:1.3}
 .haircut-example{text-align:center;font-size:11px;color:#4f4938}
 .haircut-example>strong{display:block;margin-bottom:3px}
 .haircut-stage{display:grid;place-items:center;background:linear-gradient(145deg,#7c9176,#364e43);border:3px solid #315345;border-radius:12px;overflow:hidden;padding:5px}
 .haircut-head{position:relative;isolation:isolate;width:100%;aspect-ratio:1;overflow:hidden;background:#d5b68c;border-radius:8px;container-type:inline-size}
-.haircut-customer{width:min(100%,310px,41dvh);border:2px solid #c4a773}
-.haircut-face{position:absolute;width:91%;aspect-ratio:1;left:4.5%;top:9%;background-image:url("./haircut-customers.webp");background-size:200% 200%;background-position:var(--portrait-x) var(--portrait-y)}
-.haircut-part{position:absolute;display:block;width:17%;height:34%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:0;transform-origin:center bottom;z-index:2;touch-action:manipulation;cursor:pointer}
+.haircut-customer{width:min(100%,340px,43dvh);border:2px solid #c4a773}
+.haircut-face{position:absolute;inset:0;background-image:url("./haircut-styles.webp");background-size:400% 400%;background-position:var(--portrait-x) var(--portrait-y)}
+.haircut-part{position:absolute;display:grid;place-items:center;width:22%;height:28%;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;min-height:0;z-index:2;touch-action:manipulation;cursor:pointer}
+.haircut-part.part-0{left:10%;top:32%}
+.haircut-part.part-1{left:39%;top:4%}
+.haircut-part.part-2{right:10%;top:32%}
+.haircut-marker{display:grid;place-items:center;width:30px;height:30px;border:1px solid #fff9;border-radius:50%;background:#213e35c9;color:#fff;font-size:19px;line-height:1;box-shadow:0 2px 6px #0005;pointer-events:none}
 .haircut-part:disabled{opacity:1;cursor:default}
-.haircut-part.part-0{left:23%;top:16%;transform:rotate(-17deg);z-index:1}
-.haircut-part.part-1{left:29%;top:0%;transform:rotate(-12deg)}
-.haircut-part.part-2{left:41.5%;top:-2%;z-index:4}
-.haircut-part.part-3{left:54%;top:0%;transform:rotate(12deg)}
-.haircut-part.part-4{left:60%;top:16%;transform:rotate(17deg);z-index:1}
-.haircut-lock{position:absolute;pointer-events:none;bottom:15%;left:5%;width:90%;height:calc(18% + var(--length)*14%);border-radius:68% 32% 42% 42% / 65% 48% 47% 30%;background:repeating-linear-gradient(105deg,transparent 0 12%,#ffffff13 15%,transparent 18% 24%),linear-gradient(105deg,var(--hair-dark),var(--hair-light) 45%,var(--hair) 70%,var(--hair-dark));box-shadow:inset -1px -1px 3px #241b1659,0 1px 2px #30201336;transition:height .14s ease}
-.part-0 .haircut-lock,.part-4 .haircut-lock{bottom:22%;height:calc(22% + var(--length)*12%);border-radius:60% 48% 15% 34% / 55% 60% 40% 40%}
-.part-3 .haircut-lock,.part-4 .haircut-lock{border-radius:33% 70% 34% 45% / 50% 62% 40% 30%}
-.haircut-lock[style="--length:0"]{opacity:0}
-.haircut-reference .haircut-part{cursor:default}
-.haircut-customer .haircut-part:active .haircut-lock{filter:brightness(1.12)}
-.haircut-part.snipped::after{content:"✂";position:absolute;top:2%;left:46%;font-size:clamp(16px,7cqw,26px);color:#e5e3d6;text-shadow:0 1px 2px #241b16;pointer-events:none;animation:haircut-scissor .38s ease-out both}
-.haircut-clippings{position:absolute;left:45%;top:22%;width:16%;height:10%;background:var(--hair);border-radius:70% 20%;pointer-events:none;animation:haircut-drop .53s ease-in both}
-@keyframes haircut-scissor{0%{transform:rotate(-18deg);opacity:1}50%{transform:rotate(14deg);opacity:1}100%{transform:rotate(14deg);opacity:0}}
-@keyframes haircut-drop{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(20px,90px) rotate(210deg);opacity:0}}
+.haircut-part.trimmed .haircut-marker{background:#52744ac9;color:#fff;font-size:15px}
+.haircut-part:active .haircut-marker{transform:scale(.88)}
+.haircut-customer:has(.haircut-part:disabled):not(:has(.haircut-part:not(:disabled))) .haircut-marker{display:none}
+.haircut-part.snipped::after{content:"✂";position:absolute;top:15%;left:55%;font-size:clamp(20px,8cqw,30px);color:#fff;text-shadow:0 1px 3px #241b16;pointer-events:none;animation:haircut-scissor .45s ease-out both}
+.haircut-clippings{position:absolute;left:45%;top:33%;width:18%;height:3%;background:var(--hair);border-radius:80% 10%;box-shadow:5px 5px var(--hair),-5px 10px var(--hair);pointer-events:none;animation:haircut-drop .6s ease-in both}
+@keyframes haircut-scissor{0%{transform:rotate(-25deg);opacity:1}50%{transform:rotate(14deg);opacity:1}100%{transform:rotate(14deg);opacity:0}}
+@keyframes haircut-drop{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(20px,100px) rotate(210deg);opacity:0}}
 .haircut-actions button{width:100%;min-height:40px;padding:6px 9px}
-@media(max-height:740px){.haircut-play{gap:4px}.haircut-ticket{padding:4px 6px;grid-template-columns:1fr minmax(91px,31%)}.haircut-customer{width:min(100%,270px,37dvh)}.haircut-stage{padding:3px}}
+@media(max-height:740px){.haircut-play{gap:4px}.haircut-ticket{padding:4px 6px;grid-template-columns:1fr minmax(91px,31%)}.haircut-customer{width:min(100%,280px,39dvh)}.haircut-stage{padding:3px}}
 @media(prefers-reduced-motion:reduce){.haircut-clippings,.haircut-part.snipped::after{animation:none;display:none}}
+/* Keep scissors over the hair itself rather than the face or background. */
+.haircut-customer .part-0{left:16%;top:24%}
+.haircut-customer .part-2{right:16%;top:24%}
+.haircut-customer.portrait-0.length-0 .part-0,.haircut-customer.portrait-2.length-0 .part-0{left:14%;top:63%}
+.haircut-customer.portrait-0.length-0 .part-2,.haircut-customer.portrait-2.length-0 .part-2{right:14%;top:63%}
+.haircut-customer.portrait-0.length-1 .part-0,.haircut-customer.portrait-2.length-1 .part-0,.haircut-customer.portrait-3.length-0 .part-0{left:14%;top:48%}
+.haircut-customer.portrait-0.length-1 .part-2,.haircut-customer.portrait-2.length-1 .part-2,.haircut-customer.portrait-3.length-0 .part-2{right:14%;top:48%}
