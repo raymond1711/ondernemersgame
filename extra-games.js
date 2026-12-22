@@ -322,9 +322,8 @@ const extraGames = (() => {
      const bouquet=preview?w.order:w.picked;
      const bound=preview||w.bound||j.won;
      const flowers=bound?'<span class="bouquet-portrait" style="--bouquet-x:'+w.portrait%3*50+'%;--bouquet-y:'+Math.floor(w.portrait/3)*100/3+'%"></span>':bouquet.map((n,i)=>'<span style="--stem:'+i+'">'+drawing(n)+'</span>').join('');
-     const sample=preview?'<div class="bouquet-sample" aria-label="Bloemen in het voorbeeld">'+w.order.map(n=>drawing(n)).join('')+'</div>':'';
      return hint('<strong>'+w.name+'</strong> · '+(preview?'Onthoud het voorbeeldboeket.':bound?'Je boeket is gebonden!':'Kies de bloemen uit je hoofd.'))+
-      scene('flowers','<div class="trial-bouquet '+(bound?'bound':'')+(w.bound?' finished-bouquet':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+'</div>'+sample,j.player,finalVariants.art('flowers',w.shop,j.player))+
+      scene('flowers','<div class="trial-bouquet '+(bound?'bound':'')+(w.bound?' finished-bouquet':'')+'" aria-label="'+bouquet.map(n=>stems[n]).join(', ')+'">'+flowers+'</div>',j.player,finalVariants.art('flowers',w.shop,j.player))+
       row(drawButtons('stem',stems,0,preview||w.bound))+row(control('undo-trial','Haal laatste bloem weg',preview||w.bound)+control('bind-flowers','Bind boeket',preview||w.bound));
     }
     case 'gifts':{

@@ -516,8 +516,8 @@
 .roster-board .roster-person strong{font-size:10px;overflow-wrap:anywhere}
 .reservation-call p{font-size:13px;line-height:1.35;margin:5px 0}
 .reservation-call small{color:#5d4b36;font-size:11px}
-.reservation-actions{display:flex;justify-content:center;margin:5px 0}
-.reservation-actions .primary{background:#a44d3b;border-color:#78372b;color:#fff8e9}
+.reservation-actions{display:flex;justify-content:center;margin:5px 0 0}
+.reservation-actions .primary{background:#a44d3b;border-color:#78372b;color:#fff8e9;width:100%;min-height:36px;padding:5px 8px;font-size:13px}
 .salon-treatments{margin:4px 0;padding-left:17px;font-size:12px}
 .salon-treatments li{margin:2px 0}
 .salon-booked{display:grid;gap:1px;line-height:1.1;color:#394e37;text-align:center}
@@ -763,8 +763,6 @@
 .reservation-heading{display:flex;align-items:center;gap:7px;line-height:1.15}.reservation-heading>img{width:42px;height:34px;object-fit:cover;border-radius:4px}.reservation-heading>span{flex:1}.reservation-heading>.reservation-avatar{width:30px;height:36px;object-fit:cover;object-position:top}.reservation-book.restaurant-book{background:#713d3b}.reservation-book.restaurant-book .book-inbox,.reservation-book.restaurant-book .book-page{border-color:#a27460}.reservation-book .planning-grid{grid-auto-rows:38px}
 
 /* A timed celebratory finished bouquet and a two-day physical reservation book. */
-.bouquet-sample{position:absolute;left:2%;bottom:3%;display:grid;grid-template-columns:repeat(2,1fr);gap:1px;padding:3px;border-radius:6px;background:#fff3dacc;border:1px solid #c9ab7f}
-.bouquet-sample .trial-drawing{width:clamp(24px,8vw,35px)}
 .work-flowers .trial-bouquet.finished-bouquet{height:65%;width:55%;bottom:1%;animation:bloom-finish .4s ease-out both}
 @keyframes bloom-finish{from{transform:translateX(-50%) scale(.78);opacity:.5}to{transform:translateX(-50%) scale(1);opacity:1}}
 .reservation-days{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 0 6px}

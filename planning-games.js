@@ -95,8 +95,9 @@ const planningGames = (() => {
      return btn('assign-table:'+table,note,'Tafel '+(table+1)+' voor '+size+' personen om '+label+' op '+w.days[w.day],false,Boolean(entry)||slot!==current?.[1]||current?.[3]!==w.day);
     }).join('')).join('');
     const leaf='<div class="reservation-leaf '+(w.pageTurn?'page-turn-'+w.pageTurn:'')+'"><div class="reservation-page-title">'+w.days[w.day]+' <span>'+times[0]+' – '+w.end+'</span></div>'+grid('<strong>Tijd</strong>'+w.tables.map((size,i)=>'<strong>T'+(i+1)+' · '+size+'p</strong>').join('')+schedule,w.tables.length+1)+'</div>';
-    const wrongDay=current&&current[3]!==w.day;
-    return book('<span class="reservation-heading"><img src="'+finalVariants.art('reservations',w.shop,j.player)+'" alt=""><span>'+w.name+' · Telefonische reserveringen</span><img class="reservation-avatar" src="./avatar-'+j.player+'.webp" alt=""></span>',groups,switcher+leaf)+(current?'<div class="reservation-actions">'+button('refuse-table','Reservering weigeren','Reservering weigeren','primary',wrongDay?'disabled':'')+'</div>':'');
+    // Refusing a phone call always checks the requested date, not the page on display.
+    const refuse=current?'<div class="reservation-actions">'+button('refuse-table','Reservering weigeren','Reservering weigeren','primary')+'</div>':'';
+    return book('<span class="reservation-heading"><img src="'+finalVariants.art('reservations',w.shop,j.player)+'" alt=""><span>'+w.name+' · Telefonische reserveringen</span><img class="reservation-avatar" src="./avatar-'+j.player+'.webp" alt=""></span>',groups+refuse,switcher+leaf);
    }
    case 'salon':{
     const task=w.tasks[w.selected];
@@ -181,8 +182,7 @@ const planningGames = (() => {
    }
    case 'refuse-table':
     if(!w.groups[w.selected])break;
-    if(w.groups[w.selected][3]!==w.day)return feedback('Sla eerst de juiste dag open.');
-    if(w.tables.some((_,table)=>tableFits(w,table)))return feedback('Er is nog een passende tafel vrij. Kijk nog eens.');
+    if(w.tables.some((_,table)=>tableFits(w,table)))return feedback('Op '+w.days[w.groups[w.selected][3]]+' is nog een passende tafel vrij. Kijk nog eens.');
     w.refused.add(w.selected);
     return nextCall(w)||feedback('Terecht geweigerd: er is geen passende tafel vrij.');
    case 'assign-salon':{

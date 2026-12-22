@@ -35,7 +35,7 @@ for(const id of ['flowers','gifts','reservations']){
    for(const avatar of ['man','vrouw']){j.player=avatar;const markup=extra.render(j);assert(markup.includes(v.art(id,b.id,avatar)));assert(markup.includes(b.name))}
    if(id==='flowers'){
     const order=[...j.work.order];if(!stage)signatures.add(JSON.stringify(order));
-    assert.equal(order.length,4);assert(extra.render(j).includes('Onthoud het voorbeeldboeket'));
+    assert.equal(order.length,4);assert(extra.render(j).includes('Onthoud het voorbeeldboeket'));assert(extra.render(j).includes('bouquet-portrait'));assert(!extra.render(j).includes('bouquet-sample'));
     extra.action(j,'stem',order[0]);assert.equal(j.work.picked.length,0);
     j.work.previewDone=true;
     extra.action(j,'stem',(order[0]+1)%5);assert(!extra.action(j,'bind-flowers').done);
@@ -62,10 +62,10 @@ for(const id of ['flowers','gifts','reservations']){
     for(let i=0;i<j.work.groups.length;i++){
      const [size,start,duration,day]=j.work.groups[i];
      const wrong=1-day;extra.action(j,'reservation-day',wrong);
-     assert(extra.action(j,'assign-table',0).note.includes('juiste dag'));assert(extra.action(j,'refuse-table').note.includes('juiste dag'));assert.equal(j.work.selected,i);
-     extra.action(j,'reservation-day',day);
+     assert(extra.action(j,'assign-table',0).note.includes('juiste dag'));assert.equal(j.work.selected,i);
+     const refuseButton=extra.render(j).match(/<button[^>]*data-job="work:refuse-table"[^>]*>/)?.[0];assert(refuseButton&&!refuseButton.includes('disabled'));
      const fitting=j.work.tables.map((capacity,table)=>({capacity,table})).filter(({capacity,table})=>capacity>=size&&start+duration<=j.work.times.length&&![...j.work.assigned].some(([n,t])=>t===table&&j.work.groups[n][3]===day&&start<j.work.groups[n][1]+j.work.groups[n][2]&&j.work.groups[n][1]<start+duration));
-     if(fitting.length){assert(!extra.action(j,'refuse-table').done);assert.equal(j.work.selected,i);result=extra.action(j,'assign-table',fitting[0].table)}
+     if(fitting.length){const rejection=extra.action(j,'refuse-table');assert(!rejection.done);assert(rejection.note.includes(j.work.days[day]));assert.equal(j.work.selected,i);extra.action(j,'reservation-day',day);result=extra.action(j,'assign-table',fitting[0].table)}
      else{result=extra.action(j,'refuse-table')}
      assert.equal(j.work.selected,i+1);
     }
@@ -87,6 +87,28 @@ assert(extra.render(sample).includes('B · 2p'));assert(!extra.render(sample).in
 extra.action(sample,'reservation-day',0);
 assert(extra.render(sample).includes('A · 2p'));assert(!extra.render(sample).includes('B · 2p'));
 assert(extra.action(sample,'assign-table',0).note.includes('bezet'));assert.equal(sample.work.selected,2);
+// Simulate full games on both pages, rejecting from either page and accepting at random fitting tables.
+for(const shop of ['cafe','restaurant']){
+ let refused=0;
+ for(let run=0;run<500;run++){
+  const j={id:'reservations',finalShop:shop,variant:run%10,stage:0,player:'man'};
+  extra.start(j);
+  const w=j.work;let result;
+  for(let i=0;i<16;i++){
+   const [size,from,duration,day]=w.groups[i];
+   const available=w.tables.map((capacity,table)=>({capacity,table})).filter(({capacity,table})=>capacity>=size&&![...w.assigned].some(([n,t])=>t===table&&w.groups[n][3]===day&&from<w.groups[n][1]+w.groups[n][2]&&w.groups[n][1]<from+duration));
+   extra.action(j,'reservation-day',run%2===0?day:1-day);
+   const button=extra.render(j).match(/<button[^>]*data-job="work:refuse-table"[^>]*>/)?.[0];
+   assert(button&&!button.includes('disabled'));
+   if(!available.length){result=extra.action(j,'refuse-table');refused++}
+   else{assert(!extra.action(j,'refuse-table').done);assert.equal(w.selected,i);extra.action(j,'reservation-day',day);result=extra.action(j,'assign-table',available[Math.floor(Math.random()*available.length)].table)}
+   assert.equal(w.selected,i+1);
+  }
+  assert(result.done);assert.equal(w.assigned.size+w.refused.size,16);
+ }
+ assert(refused>=1000);
+ console.log('PASS',shop,'500 randomized games; no blocked refusal on either page');
+}
 for(const shop of ['toys','electronics']){
  let previous=null;const orders=new Set();
  for(let i=0;i<100;i++){const gift=v.gift(shop,i%10,previous);assert(!previous||gift.order.join()!==previous.join());orders.add(gift.order.join());previous=gift.order;}
