@@ -7,7 +7,7 @@ const campaign=(()=>{
   ['Fietsenmaker',['bike','keys','warehouse','returns','display'],94,43],['Winkel',['shelves','clothes','returns','display'],83,43],
   ['Restaurant',['serve','orders','reservations','clean','buying','stockcheck','terrace'],26,60],['Bloemist',['flowers','press','deliver','display'],28,49],
   ['Kiosk',['cash','closing','drive','shelves','stockcheck'],53,50],['Buurtwinkel',['opening','stockcheck','roster','shelves','warehouse','buying','returns','display'],17,53],
-  ['Kapper',['salon','clean','haircut'],43,46],['Sportschool',['gym','clean'],65,34]
+  ['Kapper',['salon','clean','haircut','hairdye'],43,46],['Sportschool',['gym','clean'],65,34]
  ];
  const businesses={
   kiosk:{name:'Kiosk',purchase:5050,stock:200,buffer:250,art:'world-kiosk.webp',jobs:['shelves','cash','closing','stockcheck'],cost:155,base:95,capacity:180},

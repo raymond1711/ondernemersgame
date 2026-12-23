@@ -1,0 +1,35 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),read=n=>fs.readFileSync(path.join(root,n),'utf8');
+const ctx=vm.createContext({console,Intl,Math,Date,performance,foodArt:()=>''});
+vm.runInContext(['hairdye-game.js','final-workdays.js','planning-games.js','extra-games.js'].map(read).join(';')+';globalThis.game=hairdyeGame;globalThis.extra=extraGames;',ctx);
+const {game,extra}=ctx;
+assert(extra.titles.some(([id])=>id==='hairdye'));assert.equal(extra.limits.hairdye,105);
+const patterns=new Set(),faces=new Set(),targets=new Set();
+for(let v=0;v<10;v++)for(let stage=0;stage<3;stage++){
+ const j={id:'hairdye',variant:(v+stage*3)%10,stage,player:'man'};extra.start(j);
+ const w=j.work;if(!stage)patterns.add([w.portrait,w.base,w.target].join(':'));faces.add(w.portrait);targets.add(w.target);
+ assert.notEqual(w.base,w.target);
+ assert(extra.render(j).includes('dye-reference'));assert(extra.render(j).includes('dye-live'));
+ assert(!extra.action(j,'dye-mix').done);assert.equal(w.phase,'mix');
+ for(let i=0;i<3;i++)extra.action(j,'dye-dose',0);
+ extra.action(j,'dye-dose',1);assert.equal(w.mix.reduce((a,b)=>a+b),3);
+ assert(!extra.action(j,'dye-mix').done);assert.equal(w.phase,'mix');
+ extra.action(j,'dye-reset');
+ game.colors[w.target].recipe.forEach((n,i)=>{for(let k=0;k<n;k++)extra.action(j,'dye-dose',i)});
+ extra.action(j,'dye-mix');assert.equal(w.phase,'paint');
+ assert.equal((extra.render(j).match(/data-job="work:dye-paint:/g)||[]).length,3);
+ extra.action(j,'dye-paint',2);extra.action(j,'dye-paint',2);assert.equal(w.phase,'paint');extra.action(j,'dye-paint',0);
+ assert.equal(w.phase,'paint');game.action(j,'dye-paint',1,1000);assert.equal(w.phase,'wait');
+ assert(extra.render(j).includes('dye-timer'));assert(!game.action(j,'dye-rinse',null,1000+w.wait-1).done);
+ assert(game.action(j,'dye-rinse',null,1000+w.wait+w.window+1).lost);
+ assert(game.action(j,'dye-rinse',null,1000+w.wait+100).done);
+ assert(extra.render(j).includes('De kleur is klaar!'));assert(!extra.render(j).includes('dye-section'));
+ assert(!extra.action(j,'dye-rinse').done);
+}
+assert.equal(patterns.size,10);assert.equal(faces.size,4);assert.equal(targets.size,4);
+const html=read('index.html'),sw=read('sw.js'),campaign=read('campaign.js');
+for(const asset of ['hairdye-game.js','hairdye-colors.webp'])assert(sw.includes("'./"+asset+"'"));
+assert(fs.statSync(path.join(root,'hairdye-colors.webp')).size>10000);
+assert(html.includes('hairdye:3'));assert(html.includes("hairdye:['./hairdye-colors.webp']"));assert(campaign.includes("['Kapper',['salon','clean','haircut','hairdye']"));
+assert(html.includes("const testingGames=new Set(['hairdye']);"));assert(html.includes("['haircut','hairdye'].includes(job.id)"));
+console.log('PASS 10 dye variants x 3 stages, recipes, corrections, all customers, timing and integration');

@@ -94,7 +94,7 @@ for(const shop of variants.choices){
  assert.equal(products.size,5);assert.equal(decoys.size,5);assert.equal(layouts.size,10);
 }
 assert(html.includes('id="delivery-choice"'));
-assert(html.includes("const testingGames=new Set(['haircut']);"));
+assert(html.includes("const testingGames=new Set(['hairdye']);"));
 assert(html.includes('deliveryVariants.prepare(job.deliveryShop,job.baseVariant,stage,job.career?.level??1)'));
 assert(sw.includes("'./delivery-variants.js'"));
 assert(campaign.includes("['Bloemist',['flowers','press','deliver','display']"));

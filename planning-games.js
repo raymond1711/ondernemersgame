@@ -1,6 +1,7 @@
 const planningGames = (() => {
  const games={
   ...finalWorkdays.games,
+  hairdye:['Haren verven','Meng de juiste kleur, verf het haar en spoel op tijd uit.','menu-salon.webp',105],
   haircut:['Haren knippen','Knip het haar van de klant zoals op de voorbeeldfoto.','menu-salon.webp',90],
   reservations:['Tafelreserveringen plannen','Neem telefonische reserveringen aan of weiger als er geen tafel vrij is.','cafe-seated.webp',45],
   salon:['Kappersafspraken indelen','Plan alle behandelingen van een klant als één aaneengesloten afspraak.','work-gifts.webp',48],
@@ -42,6 +43,7 @@ const planningGames = (() => {
   const v=job.variant, stage=job.stage||0;
   switch(job.id){
    case 'haircut':return haircutGame.start(job);
+   case 'hairdye':return hairdyeGame.start(job);
    case 'reservations':job.work=finalVariants.reservations(job.finalShop,v,stage,guestNames);break;
    case 'salon':{
     const customer=i=>firstNames[(v+i*3)%firstNames.length];
@@ -86,6 +88,7 @@ const planningGames = (() => {
   const grid=(content,cols)=>'<div class="planning-grid" style="--planning-cols:'+cols+'">'+content+'</div>';
   switch(j.id){
    case 'haircut':return haircutGame.render(j,button);
+   case 'hairdye':return hairdyeGame.render(j,button);
    case 'reservations':{
     const current=w.groups[w.selected],times=w.times;
     const endTime=n=>times[n]||w.end;
@@ -169,6 +172,7 @@ const planningGames = (() => {
  function action(j,command,i){
   if(finalWorkdays.shows(j.id))return finalWorkdays.action(j,command,i);
   if(j.id==='haircut')return haircutGame.action(j,command,i);
+  if(j.id==='hairdye')return hairdyeGame.action(j,command,i);
   const w=j.work;
   switch(command){
    case 'plan-undo':{

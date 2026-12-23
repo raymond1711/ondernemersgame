@@ -866,3 +866,37 @@ body:has(#app.job-active),body:has(#app > .ride){overflow:hidden;overscroll-beha
 .haircut-face.haircut-side{pointer-events:none;opacity:1}
 .haircut-side.side-0{clip-path:polygon(0 0,38% 0,36% 14%,35% 25%,36% 39%,38% 48%,44% 57%,50% 65%,50% 100%,0 100%)}
 .haircut-side.side-2{clip-path:polygon(100% 0,62% 0,64% 14%,65% 25%,64% 39%,62% 48%,56% 57%,50% 65%,50% 100%,100% 100%)}
+
+/* Haren verven: use whole illustrated portraits; never composite half hairstyles. */
+.job-thumb.hairdye{background-image:url("./hairdye-colors.webp");background-size:400% 400%;background-position:66.6667% 66.6667%}
+.dye-play{display:grid;gap:6px;min-width:0}
+.dye-ticket{display:grid;grid-template-columns:1fr minmax(78px,27%);align-items:center;gap:8px;padding:5px 8px;background:#f6e5c7;border:1px solid #c8b18e;border-radius:10px}
+.dye-ticket p{font-size:14px;font-weight:650;margin:4px 0}
+.dye-example{text-align:center;font-size:10px;color:#4f4938}
+.dye-example>strong{display:block;margin-bottom:2px}
+.dye-portrait{position:relative;isolation:isolate;width:100%;aspect-ratio:1;overflow:hidden;border-radius:8px;background:#d5b68c}
+.dye-face{position:absolute;inset:0;background-image:url("./hairdye-colors.webp");background-size:400% 400%;background-position:var(--dye-x) var(--dye-y)}
+.dye-stage{display:grid;place-items:center;padding:4px;background:linear-gradient(145deg,#7c9176,#364e43);border:2px solid #315345;border-radius:10px}
+.dye-live{width:min(100%,290px,32dvh);border:2px solid #c4a773}
+.dye-section{position:absolute;display:grid;place-items:center;width:25%;height:28%;padding:0!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;touch-action:manipulation}
+.dye-section-0{left:10%;top:26%}.dye-section-1{left:37.5%;top:0}.dye-section-2{right:10%;top:26%}
+.dye-brush{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#213e35c9;border:1px solid #fff9;color:#fff;box-shadow:0 2px 6px #0005;font-size:18px}
+.dye-brush.painted{width:24px;height:38px;border-radius:35% 45% 45% 45%;background:repeating-linear-gradient(85deg,var(--dye-color) 0 2px,#ffffff20 2px 3px,var(--dye-color) 3px 5px);border:0;transform:rotate(12deg);opacity:.85}
+.dye-panel{display:grid;gap:5px}
+.dye-recipe{display:flex;justify-content:space-between;align-items:center;gap:5px;background:#f6e5c7;border-radius:8px;padding:5px 8px;font-size:12px}
+.dye-pigments{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.dye-pigment{display:grid;justify-items:center;gap:3px;padding:4px!important;min-height:52px!important;font-size:11px}
+.dye-tube{display:block;position:relative;width:19px;height:30px;border-radius:4px 4px 7px 7px;background:linear-gradient(90deg,#ffffff33,transparent 25%,#0002 85%),var(--pigment);border:1px solid #0004}
+.dye-tube:after{content:'';position:absolute;bottom:-3px;left:4px;right:4px;height:6px;border-radius:2px;background:#343634}
+.dye-mixbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;align-items:center}
+.dye-mixbar button,.dye-panel>button{min-height:36px;padding:5px;font-size:12px}
+.dye-bowl{display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 30%,#e0cba6,#997f61);border:3px solid #80694e;border-radius:50% 50% 46% 46%;height:42px}
+.dye-drops{display:flex;gap:2px}.dye-drops i{width:13px;height:13px;border-radius:60% 40% 60% 40%;box-shadow:0 1px 3px #0004}.dye-bowl small{font-size:10px}
+.dye-mixed,.dye-done{display:grid;grid-template-columns:auto 1fr;gap:4px 7px;align-items:center;background:#f6e5c7;padding:8px;border-radius:8px;font-size:13px}
+.dye-mixed i{grid-row:span 2;width:34px;height:34px;border-radius:50%;background:var(--dye-color);border:3px solid #fff7;box-shadow:0 1px 3px #0005}
+.dye-mixed span,.dye-done span{font-size:12px}.dye-done{grid-template-columns:1fr;text-align:center}
+.dye-timing{background:#f6e5c7;padding:6px 8px;border-radius:8px;font-size:13px}.dye-timing p{margin:2px 0 6px;font-size:12px}
+.dye-timer{height:20px;position:relative;border:1px solid #9a805f;border-radius:6px;background:linear-gradient(to right,#c7a47b 0 var(--good),#56894d var(--good) var(--late),#a7453e var(--late) 100%);overflow:hidden}
+.dye-timer i{position:absolute;top:0;bottom:0;left:0;width:4px;background:#fff;box-shadow:0 0 3px #000;animation:dye-timing var(--duration) linear var(--elapsed) both}
+@keyframes dye-timing{to{left:calc(100% - 4px)}}
+@media(max-height:740px){.dye-play{gap:4px}.dye-live{width:min(100%,240px,29dvh)}.dye-ticket{grid-template-columns:1fr minmax(65px,23%)}.dye-pigment{min-height:46px!important}.dye-tube{height:24px}}

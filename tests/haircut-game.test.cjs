@@ -62,7 +62,7 @@ for(const side of ['0','2']){
 const html=read('index.html'),sw=read('sw.js'),campaign=read('campaign.js');
 for(const asset of ['haircut-game.js','haircut-styles.webp'])assert(sw.includes("'./"+asset+"'"));
 assert(fs.statSync(path.join(root,'haircut-styles.webp')).size>10000);
-assert(html.includes('haircut:3'));assert(html.includes("haircut:['./haircut-styles.webp']"));assert(campaign.includes("['Kapper',['salon','clean','haircut']"));
+assert(html.includes('haircut:3'));assert(html.includes("haircut:['./haircut-styles.webp']"));assert(campaign.includes("['Kapper',['salon','clean','haircut','hairdye']"));
 const source=html.slice(html.indexOf('function finishJob('),html.indexOf('function completeJob('));
 const finishCtx=vm.createContext({console});
 vm.runInContext(`

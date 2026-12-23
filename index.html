@@ -318,6 +318,7 @@ blockquote{margin:12px 0;background:#f3e3c2;padding:12px;border-radius:8px;borde
 <script src="./final-workdays.js"></script>
 <script src="./display-variants.js"></script>
 <script src="./haircut-game.js"></script>
+<script src="./hairdye-game.js"></script>
 <script src="./planning-games.js"></script>
 <script src="./cash-variants.js"></script>
 <script src="./order-variants.js"></script>
@@ -687,9 +688,9 @@ let job=null, adjustedFolderOpen=false;
 const career=campaign.create();
 let careerMode=true, careerPage='home', introOffer=null, practiceLetter=false;
 // Completed games live in Aangepast; only games awaiting Ray's test remain outside.
-const testingGames=new Set(['haircut']);
+const testingGames=new Set(['hairdye']);
 const adjustedGames=new Set(games.map(([id])=>id).filter(id=>!testingGames.has(id)));
-const roundStages={haircut:3,deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:1,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
+const roundStages={haircut:3,hairdye:3,deliver:2,warehouse:3,serve:2,clean:3,shelves:2,bike:2,press:2,terrace:2,pizza:3,bread:2,flowers:3,gifts:3,keys:3,reservations:1,salon:2,display:2,stockcheck:3,opening:3,buying:2,closing:2};
 const recordKey='ondernemersgame-best-times-long-rounds-v1';
 const playerKey='ondernemersgame-player';
 let playerChoice=null,selectingPlayer=false;
@@ -816,6 +817,7 @@ const jobInstructions={
  gifts:['Kies een doos die bij het cadeau past. Onthoud de vouwvolgorde: die verdwijnt na de eerste goede vouw.','Vouw alle vier kanten in de juiste volgorde en plak de doos dicht.','De tijd loopt af voordat het cadeau is ingepakt.'],
  keys:['Vergelijk de kopie met het voorbeeld. Kies een inkeping en vijl die op hoogte.','Maak een passend profiel en controleer de kopie.','De tijd loopt af. Met een blanco sleutel kun je te diepe inkepingen herstellen.'],
  reservations:['Neem één telefoontje tegelijk aan. De klanten bellen door elkaar voor maandag en dinsdag. Sla de juiste dag open en tik op een passende tafel op de gevraagde begintijd. Weiger als er geen tafel vrij is.','Handel alle telefoontjes voor beide dagen correct af.','De tijd loopt af voordat alle gesprekken zijn afgehandeld.'],
+ hairdye:['Meng de drie porties volgens het recept, breng de kleur aan op de drie haardelen en spoel uit zodra de wijzer in het groene vak staat.','Verf het haar van drie klanten in de gewenste kleur.','Een verkeerd mengsel kun je herstellen. Te lang laten inwerken of tijd tekort komen kost de ronde.'],
  haircut:['Vergelijk het voorbeeldkapsel met de klant. Knip links, boven of rechts waar het haar nog te lang is. Elke kant heeft een eigen lengte. Vergelijk zelf elke kant met het voorbeeld.','Knip drie klanten precies volgens de voorbeeldfoto en controleer elk kapsel.','Te kort knippen is niet te herstellen; let op de lengte. Ook de tijd kan opraken.'],
  salon:['Plan alle behandelingen van dezelfde klant in één aaneengesloten afspraak bij Alex of Bo, inclusief inwerktijd. Tik op de begintijd.','Plan alle klanten zonder overlap.','De tijd loopt af voordat alle afspraken zijn ingepland.'],
  display:['Onthoud de etalage vier seconden. Sleep daarna de producten naar de juiste vakken.','Zet alle zes producten goed terug en controleer de etalage.','De tijd loopt af voordat de etalage klopt.'],
@@ -913,6 +915,7 @@ async function requestJob(id,button){
    gifts:['./trial-props.webp','./trial-details.webp'],
    keys:['./modern-key-head.webp','./modern-key-blade.webp'],
    haircut:['./haircut-styles.webp'],
+   hairdye:['./hairdye-colors.webp'],
    opening:['./planning-opening-open.webp','./planning-opening-empty-bread.webp',...planningGames.openingChoices.map(s=>'./'+s.art)]
   }[id]||[])]:[];
  const ticket=++loadTicket,offer=introOffer;
@@ -1020,7 +1023,7 @@ function finishJob(won,note){
   },1800);
   return;
  }
- if(won&&job.id==='haircut'&&!job.work.haircutPreview){
+ if(won&&['haircut','hairdye'].includes(job.id)&&!job.work.haircutPreview){
   const active=job,work=job.work;work.haircutPreview=true;job.feedback=note;renderJobs();
   setTimeout(()=>{if(job!==active||active.ended||active.work!==work)return;if(active.deadline)active.deadline+=1300;finishJob(true,note);},1300);return;
  }
