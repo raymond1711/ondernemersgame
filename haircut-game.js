@@ -31,7 +31,7 @@ const haircutGame=(()=>{
   const lengths=reference?[w.target,w.target,w.target]:w.lengths;
   const length=lengths[1];
   const label=reference?'Voorbeeldkapsel: '+w.customer.styles[w.target]:'Haar van '+w.customer.name;
-  // The middle portrait is the base; feathered side layers come from the same
+  // The middle portrait is the base; opaque, contour-clipped side layers come from the same
   // exact illustrated customer at that side's independent haircut stage.
   const sides=[0,2].filter(i=>lengths[i]!==length).map(i=>'<div class="haircut-face haircut-side side-'+i+'" style="'+faceStyle(w,lengths[i])+'" aria-hidden="true"></div>').join('');
   return '<div class="haircut-head '+(reference?'haircut-reference':'haircut-customer')+' portrait-'+w.portrait+' length-'+length+'" style="'+faceStyle(w,length)+'" role="group" aria-label="'+label+'"><div class="haircut-face" aria-hidden="true"></div>'+sides+

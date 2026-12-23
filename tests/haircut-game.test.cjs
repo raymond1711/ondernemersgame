@@ -52,6 +52,13 @@ for(let v of [0,1,2]){
 }
 assert.deepEqual([...counts].sort(),[0,1,2,3]);
 assert.equal(patterns.size,10);assert.equal(faces.size,4);
+// A mixed haircut must not alpha-blend different hair lengths. Its side
+// regions are opaque and reach the lower hair ends along the neck contour.
+const css=read('extra-games.css');
+for(const side of ['0','2']){
+ const rule=css.match(new RegExp('\\.haircut-side\\.side-'+side+'\\{([^}]+)\\}'))[1];
+ assert(rule.includes('clip-path:polygon('));assert(!rule.includes('mask-image'));assert(!rule.includes('gradient'));
+}
 const html=read('index.html'),sw=read('sw.js'),campaign=read('campaign.js');
 for(const asset of ['haircut-game.js','haircut-styles.webp'])assert(sw.includes("'./"+asset+"'"));
 assert(fs.statSync(path.join(root,'haircut-styles.webp')).size>10000);
