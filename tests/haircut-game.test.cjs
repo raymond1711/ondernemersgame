@@ -35,7 +35,9 @@ for(let v of [0,1,2]){
   const count=initial.filter(n=>n<t).length;counts.add(count);
   assert.equal(game.matches(w),count===0);
   const html=extra.render(j);
-  assert.equal((html.match(/haircut-part part-\d section-length-\d trimmed/g)||[]).length,3-count);
+  assert.equal((html.match(/class="haircut-marker" aria-hidden="true">✂<\/span>/g)||[]).length,3);
+  assert(!html.includes('trimmed'));assert(!html.includes('✓'));assert(!html.includes('knippen —'));
+  assert(html.includes('Vergelijk het kapsel met de foto en knip waar nodig.'));
   assert.equal((html.match(/haircut-face haircut-side/g)||[]).length,Number(l!==c)+Number(r!==c));
   for(let i=0;i<3;i++){
    w.lengths=initial.slice();

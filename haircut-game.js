@@ -20,7 +20,7 @@ const haircutGame=(()=>{
   return lengths;
  }
  const matches=w=>w.lengths.every(n=>n===w.target);
- const instruction=w=>w.done?'':matches(w)?'Vergelijk het resultaat met de foto.':'Knip de delen die nog te lang zijn, in je eigen volgorde.';
+ const instruction=w=>w.done?'':'Vergelijk het kapsel met de foto en knip waar nodig.';
  function start(j){
   const v=(j.variant||0)%cuts.length,stage=j.stage||0;
   const [portrait,target]=cuts[v];
@@ -36,16 +36,15 @@ const haircutGame=(()=>{
   const sides=[0,2].filter(i=>lengths[i]!==length).map(i=>'<div class="haircut-face haircut-side side-'+i+'" style="'+faceStyle(w,lengths[i])+'" aria-hidden="true"></div>').join('');
   return '<div class="haircut-head '+(reference?'haircut-reference':'haircut-customer')+' portrait-'+w.portrait+' length-'+length+'" style="'+faceStyle(w,length)+'" role="group" aria-label="'+label+'"><div class="haircut-face" aria-hidden="true"></div>'+sides+
    (reference?'':sections.map((name,i)=>{
-    const correct=lengths[i]===w.target;
-    const part='<span class="haircut-marker" aria-hidden="true">'+(correct?'✓':'✂')+'</span>'+(w.lastCut===i?'<i class="haircut-clippings" aria-hidden="true"></i>':'');
-    return button('haircut-snip:'+i,part,name+' knippen — '+(correct?'op lengte':'nog te lang'),'haircut-part part-'+i+' section-length-'+lengths[i]+(correct?' trimmed':'')+(w.lastCut===i?' snipped':''),' '+(w.done?'disabled':''));
+    const part='<span class="haircut-marker" aria-hidden="true">✂</span>'+(w.lastCut===i?'<i class="haircut-clippings" aria-hidden="true"></i>':'');
+    return button('haircut-snip:'+i,part,name+' knippen','haircut-part part-'+i+' section-length-'+lengths[i]+(w.lastCut===i?' snipped':''),' '+(w.done?'disabled':''));
    }).join(''))+'</div>';
  }
  function render(j,button){
   const w=j.work;
   return '<div class="haircut-play"><div class="haircut-ticket"><div><strong>'+w.customer.name+'</strong><p>'+(w.done?'Precies wat ik wilde!':'Ik wil graag: '+w.customer.styles[w.target].toLowerCase()+'.')+'</p><small>'+instruction(w)+'</small></div><div class="haircut-example"><strong>Gewenst</strong>'+head(w,true,button)+'</div></div>'+
    '<div class="haircut-stage">'+head(w,false,button)+'</div>'+
-   '<div class="haircut-actions">'+button('haircut-check',w.done?'Kapsel klaar ✓':'Kapsel controleren','Kapsel controleren','primary',w.done?'disabled':'')+'</div></div>';
+   '<div class="haircut-actions">'+button('haircut-check',w.done?'Kapsel klaar':'Kapsel controleren','Kapsel controleren','primary',w.done?'disabled':'')+'</div></div>';
  }
  function action(j,command,i){
   const w=j.work;
