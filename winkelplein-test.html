@@ -5,11 +5,28 @@
 <meta name="theme-color" content="#153d32"><title>Ondernemersgame – Winkelplein test</title>
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;background:#153d32;color:#173b31;-webkit-tap-highlight-color:transparent}button,a{font:inherit;font-weight:750;color:inherit;cursor:pointer}button{border:0;border-radius:12px;background:#f2deb0;padding:12px;min-height:44px}button:disabled{opacity:.52;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #ed9c42;outline-offset:3px}.hud{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 10px 10px;pointer-events:none;background:linear-gradient(#173b31dd,transparent)}.hud>*{pointer-events:auto}.back,.pill,.tool{background:#fff3dc;border:1px solid #d5bd8b;box-shadow:0 3px 14px #0005;border-radius:12px}.back{text-decoration:none;min-height:44px;min-width:44px;display:grid;place-items:center;font-size:23px}.heading{flex:1;min-width:0;color:white;line-height:1.15;text-shadow:0 1px 5px #000}.heading strong{display:block;font-size:17px}.heading small{font-size:12px;color:#fae3ba}.pill{padding:9px 11px;text-align:right;font-size:16px;white-space:nowrap;line-height:1.12}.pill small{display:block;font-size:11px;color:#526455}.viewport{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;cursor:grab}.viewport.dragging{cursor:grabbing}canvas{width:100%;height:100%;display:block}.toolbar{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:3;display:flex;flex-direction:column;gap:7px}.tool{padding:0 10px;min-width:46px;font-size:22px;display:grid;place-items:center}.tool.text{font-size:12px}.hint{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:2;max-width:calc(100% - 85px);border-radius:11px;padding:10px 12px;background:#173b31e8;color:#fff4db;font-size:12px;box-shadow:0 2px 12px #0004;pointer-events:none}.hint b{font-size:14px;display:block;margin-bottom:3px}.dialog{position:absolute;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);border:1px solid #d9c69e;border-radius:20px 20px 0 0;background:#fff3dc;box-shadow:0 -6px 40px #0005;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:62dvh;overflow:auto;overscroll-behavior:contain}.dialog[hidden]{display:none}.dialog-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}.dialog h1{font-size:22px;letter-spacing:-.3px;margin:0 0 3px}.dialog p{margin:8px 0 12px;color:#4a6252;font-size:14px;line-height:1.4}.close{padding:0;min-height:38px;min-width:38px;font-size:22px}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.option{display:flex;align-items:center;gap:8px;text-align:left;background:#f1dfba;padding:10px;border:1px solid #dfc89f;line-height:1.18}.option small{display:block;font-size:12px;font-weight:600;color:#526455;margin-top:3px}.option .thumb{width:44px;height:44px;flex-shrink:0;object-fit:contain}.primary{background:#245943;color:#fff5da;width:100%;margin-top:8px}.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:14px 0}.step{padding:8px 3px;background:#e7dbc1;border-radius:9px;text-align:center;font-size:12px;font-weight:700;color:#66766d}.step.done{background:#3e7459;color:#fff5da}.step.next{background:#f1d88f;color:#3b4e39}.price{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid #decba6;font-size:14px}.msg{position:absolute;top:calc(env(safe-area-inset-top) + 65px);left:50%;transform:translateX(-50%);z-index:7;color:white;background:#235744;border-radius:10px;padding:10px 14px;font-size:14px;text-align:center;max-width:90%;pointer-events:none;box-shadow:0 3px 12px #0004}.msg[hidden]{display:none}.loading{position:absolute;inset:0;display:grid;place-content:center;color:#fff5da;pointer-events:none}.loading[hidden]{display:none}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.list{position:absolute;z-index:4;right:66px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:#fff3dc;box-shadow:0 4px 20px #0006;padding:8px;border-radius:13px;width:min(220px,70vw);display:grid;gap:5px}.list[hidden]{display:none}.list button{text-align:left;padding:8px;line-height:1.15}.list small{display:block;font-size:11px;color:#4a6252}@media(min-width:680px){.hud{padding-inline:20px}.heading strong{font-size:22px}.pill{font-size:21px}.dialog{left:auto;right:18px;bottom:20px;transform:none;width:370px;border-radius:20px;max-height:80vh}.toolbar{right:18px}.hint{left:18px}}
+
+/* Fixed layout: the map never sits underneath the navigation or shop sheet. */
+html,body{height:100%;height:100dvh}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);background:#173b31}
+.hud{grid-row:1;grid-column:1;position:relative;inset:auto;min-width:0;background:#173b31;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;z-index:3}
+.viewport{grid-row:2;grid-column:1;position:relative;inset:auto;min-width:0;min-height:0;background:#b69b76;overflow:hidden}
+.toolbar{grid-row:4;grid-column:1;position:relative;inset:auto;display:grid;grid-template-columns:minmax(42px,.7fr) minmax(42px,.7fr) repeat(3,minmax(0,1.25fr));gap:5px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#173b31;box-shadow:0 -1px 5px #0005;z-index:3}
+.toolbar .tool{width:100%;min-width:0;padding:0 3px;box-shadow:none;border:0;border-radius:9px;min-height:44px}
+.toolbar .tool.text{font-size:clamp(11px,3vw,14px)}
+.hint{display:none}
+.dialog,.list{grid-row:3;grid-column:1;position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;width:100%;max-width:none;min-width:0;max-height:min(39dvh,350px);overflow:auto;border-radius:0;box-shadow:0 -2px 6px #0003;z-index:4}
+.dialog{padding:10px 12px 12px;border:0;border-top:1px solid #d5bd8b}
+.dialog h1{font-size:18px}.dialog p{margin:5px 0 8px}.levels{margin:8px 0}.price{padding:7px 0}.primary{margin-top:5px}.option{min-height:50px;padding:7px}
+.list{padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.list[hidden],.dialog[hidden]{display:none}
+.msg{top:calc(env(safe-area-inset-top) + 62px)}
+@media(min-width:680px){.list{grid-template-columns:repeat(5,minmax(0,1fr))}.options{grid-template-columns:repeat(4,minmax(0,1fr))}.dialog{max-height:min(36dvh,300px)}.toolbar{padding-inline:20px;grid-template-columns:repeat(5,minmax(0,1fr))}.toolbar .tool{max-width:none}}
 </style>
 </head>
 <body>
 <main id="viewport" class="viewport" aria-label="Interactief winkelplein"><canvas id="view" aria-label="Vijf winkels op het winkelplein"></canvas></main>
-<div class="hud"><a href="./" class="back" aria-label="Terug naar Ondernemersgame">‹</a><div class="heading"><strong>Winkelplein</strong><small>Testgebied · 5 panden</small></div><div class="pill"><span id="cash">€ 100.000</span><small id="status">0 van 5 open</small></div></div>
+<div class="hud"><a href="./" class="back" aria-label="Terug naar Ondernemersgame">‹</a><div class="heading"><strong>Winkelplein</strong><small>5 panden · Sleep of knijp om te zoomen</small></div><div class="pill"><span id="cash">€ 100.000</span><small id="status">0 van 5 open</small></div></div>
 <div class="toolbar"><button id="plus" class="tool" aria-label="Inzoomen">+</button><button id="minus" class="tool" aria-label="Uitzoomen">−</button><button id="overview" class="tool text" aria-label="Hele plein bekijken">Overzicht</button><button id="shops" class="tool text" aria-expanded="false">Panden</button><button id="reset" class="tool text">Reset</button></div>
 <div class="hint"><b>Tik op een pand</b>Sleep om te bewegen · knijp om te zoomen</div>
 <nav id="shopList" class="list" aria-label="Panden" hidden></nav>
@@ -50,42 +67,43 @@ const opening=i=>plots[i].price, upgrade=(i,l)=>Math.round(plots[i].price*(l===1
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{} updateHUD()}
 const $=id=>document.getElementById(id);
 const view=$('view'), vp=$('viewport'), ctx=view.getContext('2d'), dialog=$('dialog');
-const background=new Image(), atlas=new Image(), extraAtlas=new Image();background.src='./winkelplein-test-map.webp';atlas.src='./winkelplein-test-objects.webp';extraAtlas.src='./winkelplein-test-extra.webp';
+const background=new Image(), atlas=new Image(), extraAtlas=new Image(),customerAtlas=new Image();background.src='./winkelplein-test-map.webp';atlas.src='./winkelplein-test-objects.webp';extraAtlas.src='./winkelplein-test-extra.webp';customerAtlas.src='./winkelplein-test-customers.webp';
 let doorProgress=state.shops.map(s=>s.doorOpen?1:0),lastFrame=0;
 let selected=-1, zoom=1, minZoom=.25, ox=0,oy=0,vw=1,vh=1,dpr=1,ready=false, initialized=false;
 let noticeTimer;
 function notify(s){$('msg').textContent=s;$('msg').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('msg').hidden=true,2200)}
 function updateHUD(){$('cash').textContent=money(state.cash);$('status').textContent=state.shops.filter(s=>s.level>0).length+' van 5 open';$('shopList').innerHTML=plots.map((p,i)=>'<button data-plot="'+i+'">'+p.name+' · '+p.size+'<small>'+(state.shops[i].level?types[state.shops[i].type].name+' · Niveau '+state.shops[i].level:'Leegstaand')+'</small></button>').join('')}
-function showDialog(i){selected=i;const p=plots[i],s=state.shops[i],t=types[s.type];dialog.hidden=false;dialog.innerHTML='<div class="dialog-head"><div><h1 id="dialogTitle">'+(s.level?t.name:p.name)+'</h1><small>'+p.name+' · '+p.size+' · '+p.area+' m²'+(s.level?' · Niveau '+s.level:'')+'</small></div><button class="close" data-action="close" aria-label="Sluiten">×</button></div>'+(s.level===0?'<p>Kies een bedrijf dat past in een pand van deze maat.</p><div class="options">'+types.map((t,idx)=>!fits(i,idx)?'':'<button class="option" data-open="'+idx+'" '+(state.cash<opening(i)?'disabled':'')+'><canvas class="thumb" width="72" height="72" data-thumb="'+t.icon+'"></canvas><span>'+t.name+'<small>'+money(opening(i))+' · '+t.sizes.join('/')+'</small></span></button>').join('')+'</div>':'<div class="levels">'+[1,2,3].map(l=>'<div class="step '+(l<=s.level?'done':l===s.level+1?'next':'')+'">Niveau '+l+(l<=s.level?' ✓':'')+'</div>').join('')+'</div>'+(s.level===3?'<p>Volledig ontwikkeld. Beide upgrades zijn voltooid.</p>':'<p>'+t.up[s.level-1]+'. De inrichting verandert direct.</p><div class="price"><span>Upgrade naar niveau '+(s.level+1)+'</span><strong>'+money(upgrade(i,s.level))+'</strong></div><button class="primary" data-action="upgrade" '+(state.cash<upgrade(i,s.level)?'disabled':'')+'>Upgrade uitvoeren</button>'));if(s.level){dialog.insertAdjacentHTML('beforeend',(!fits(i,s.type)?'<p>Deze winkel is een eerder gemaakte testkeuze. Nieuwe winkels moeten passen bij de pandmaat.</p>':'')+'<div class="price"><span>Winkeldeur · '+(s.doorOpen?'Open':'Gesloten')+'</span><button data-action="door">'+(s.doorOpen?'Sluit deur':'Open deur')+'</button></div>')}if(ready)dialog.querySelectorAll('[data-thumb]').forEach(c=>drawSprite(c.getContext('2d'),Number(c.dataset.thumb),36,64,68));}
+function showDialog(i){const changed=selected!==i||dialog.hidden;selected=i;const p=plots[i],s=state.shops[i],t=types[s.type];dialog.hidden=false;dialog.innerHTML='<div class="dialog-head"><div><h1 id="dialogTitle">'+(s.level?t.name:p.name)+'</h1><small>'+p.name+' · '+p.size+' · '+p.area+' m²'+(s.level?' · Niveau '+s.level:'')+'</small></div><button class="close" data-action="close" aria-label="Sluiten">×</button></div>'+(s.level===0?'<p>Kies een bedrijf dat past in een pand van deze maat.</p><div class="options">'+types.map((t,idx)=>!fits(i,idx)?'':'<button class="option" data-open="'+idx+'" '+(state.cash<opening(i)?'disabled':'')+'><canvas class="thumb" width="72" height="72" data-thumb="'+t.icon+'"></canvas><span>'+t.name+'<small>'+money(opening(i))+' · '+t.sizes.join('/')+'</small></span></button>').join('')+'</div>':'<div class="levels">'+[1,2,3].map(l=>'<div class="step '+(l<=s.level?'done':l===s.level+1?'next':'')+'">Niveau '+l+(l<=s.level?' ✓':'')+'</div>').join('')+'</div>'+(s.level===3?'<p>Volledig ontwikkeld. Beide upgrades zijn voltooid.</p>':'<p>'+t.up[s.level-1]+'. De inrichting verandert direct.</p><div class="price"><span>Upgrade naar niveau '+(s.level+1)+'</span><strong>'+money(upgrade(i,s.level))+'</strong></div><button class="primary" data-action="upgrade" '+(state.cash<upgrade(i,s.level)?'disabled':'')+'>Upgrade uitvoeren</button>'));if(s.level){dialog.insertAdjacentHTML('beforeend',(!fits(i,s.type)?'<p>Deze winkel is een eerder gemaakte testkeuze. Nieuwe winkels moeten passen bij de pandmaat.</p>':'')+'<div class="price"><span>Winkeldeur · '+(s.doorOpen?'Open':'Gesloten')+'</span><button data-action="door">'+(s.doorOpen?'Sluit deur':'Open deur')+'</button></div>')}if(ready)dialog.querySelectorAll('[data-thumb]').forEach(c=>drawSprite(c.getContext('2d'),Number(c.dataset.thumb),36,64,68));if(changed)requestAnimationFrame(()=>{if(selected===i&&!dialog.hidden){resize();focusPlot(i)}});}
 function closeDialog(){selected=-1;dialog.hidden=true}
 function chooseShop(i){$('shopList').hidden=true;$('shops').setAttribute('aria-expanded','false');showDialog(i)}
 function openShop(i,t){if(!fits(i,t)||state.shops[i].level!==0||state.cash<opening(i))return false;state.cash-=opening(i);state.shops[i]={type:t,level:1,doorOpen:true};save();showDialog(i);notify(types[t].name+' geopend!');return true}
 function upgradeShop(i){const s=state.shops[i];if(!s||s.level<1||s.level>=3||state.cash<upgrade(i,s.level))return false;state.cash-=upgrade(i,s.level);s.level++;save();showDialog(i);notify('Niveau '+s.level+' bereikt!');return true}
 dialog.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open!==undefined)openShop(selected,Number(b.dataset.open));else if(b.dataset.action==='upgrade')upgradeShop(selected);else if(b.dataset.action==='door'&&state.shops[selected]?.level){state.shops[selected].doorOpen=!state.shops[selected].doorOpen;save();showDialog(selected)}else if(b.dataset.action==='close')closeDialog()});
-$('reset').onclick=()=>{if(confirm('Alles in dit testgebied opnieuw beginnen? Je bestaande minigames blijven behouden.')){state=empty();save();closeDialog();fit();notify('Testgebied opnieuw gestart')}};
-$('shops').onclick=()=>{const l=$('shopList');l.hidden=!l.hidden;$('shops').setAttribute('aria-expanded',String(!l.hidden))};
+$('reset').onclick=()=>{if(confirm('Alles in dit testgebied opnieuw beginnen? Je bestaande minigames blijven behouden.')){state=empty();save();closeDialog();$('shopList').hidden=true;$('shops').setAttribute('aria-expanded','false');requestAnimationFrame(()=>{resize();fit()});notify('Testgebied opnieuw gestart')}};
+$('shops').onclick=()=>{const l=$('shopList');const open=l.hidden;closeDialog();l.hidden=!open;$('shops').setAttribute('aria-expanded',String(open))};
 $('shopList').onclick=e=>{const b=e.target.closest('[data-plot]');if(b){const i=Number(b.dataset.plot);focusPlot(i);chooseShop(i)}};
-function resize(){const oldX=(vw/2-ox)/zoom,oldY=(vh/2-oy)/zoom;vw=vp.clientWidth;vh=vp.clientHeight;dpr=Math.min(devicePixelRatio||1,2);view.width=Math.round(vw*dpr);view.height=Math.round(vh*dpr);minZoom=Math.min(vw/W,vh/H);if(!initialized){initialized=true;fit();if(vw<680)zoomAt(Math.max(minZoom,Math.min(vw/550,vh/1050)))}else{zoom=Math.max(minZoom,zoom);ox=vw/2-oldX*zoom;oy=vh/2-oldY*zoom;clamp()}}
+function resize(){const oldX=(vw/2-ox)/zoom,oldY=(vh/2-oy)/zoom,nw=Math.max(1,vp.clientWidth),nh=Math.max(1,vp.clientHeight),nd=Math.min(devicePixelRatio||1,2);if(initialized&&nw===vw&&nh===vh&&nd===dpr)return;vw=nw;vh=nh;dpr=nd;view.width=Math.round(vw*dpr);view.height=Math.round(vh*dpr);minZoom=Math.max(vw/W,vh/H);if(!initialized){initialized=true;fit()}else{zoom=Math.max(minZoom,zoom);ox=vw/2-oldX*zoom;oy=vh/2-oldY*zoom;clamp()}}
 function clamp(){let ww=W*zoom,hh=H*zoom;ox=ww<=vw?(vw-ww)/2:Math.min(0,Math.max(vw-ww,ox));oy=hh<=vh?(vh-hh)/2:Math.min(0,Math.max(vh-hh,oy))}
 function fit(){zoom=minZoom;ox=(vw-W*zoom)/2;oy=(vh-H*zoom)/2;clamp()}
 function zoomAt(z,x=vw/2,y=vh/2){z=Math.max(minZoom,Math.min(2.6,z));const wx=(x-ox)/zoom,wy=(y-oy)/zoom;zoom=z;ox=x-wx*z;oy=y-wy*z;clamp()}
-function focusPlot(i){const p=plots[i],xs=p.hit.map(a=>a[0]),ys=p.hit.map(a=>a[1]);const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys),mobile=vw<680;const avw=mobile?vw*.91:Math.max(vw*.55,vw-410),avh=vh*(mobile?.42:.72);zoom=Math.max(minZoom,Math.min(1.75,avw/(r-l),avh/(b-t)));ox=(mobile?vw*.5:avw*.55)-(l+r)/2*zoom;oy=vh*(mobile?.29:.46)-(t+b)/2*zoom;clamp()}
-$('plus').onclick=()=>zoomAt(zoom*1.35);$('minus').onclick=()=>zoomAt(zoom/1.35);$('overview').onclick=()=>{closeDialog();fit()};
-window.addEventListener('resize',resize);
-vp.addEventListener('wheel',e=>{e.preventDefault();zoomAt(zoom*Math.exp(-e.deltaY*.002),e.clientX,e.clientY)},{passive:false});
+function focusPlot(i){const p=plots[i],xs=p.hit.map(a=>a[0]),ys=p.hit.map(a=>a[1]);const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);zoom=Math.max(minZoom,Math.min(2.2,vw*.88/(r-l),vh*.86/(b-t)));ox=vw*.5-(l+r)/2*zoom;oy=vh*.5-(t+b)/2*zoom;clamp()}
+$('plus').onclick=()=>zoomAt(zoom*1.35);$('minus').onclick=()=>zoomAt(zoom/1.35);$('overview').onclick=()=>{closeDialog();$('shopList').hidden=true;$('shops').setAttribute('aria-expanded','false');requestAnimationFrame(()=>{resize();fit()})};
+window.addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(vp);
+function local(e){const r=vp.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+vp.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(zoom*Math.exp(-e.deltaY*.002),p.x,p.y)},{passive:false});
 const pointers=new Map();let moved=false,start=null,pinch=null;
 function getPinch(){const [a,b]=[...pointers.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}}
-vp.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;vp.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){start={x:e.clientX,y:e.clientY};moved=false;pinch=null}else if(pointers.size===2){moved=true;pinch=getPinch()}});
-vp.addEventListener('pointermove',e=>{const old=pointers.get(e.pointerId);if(!old)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>=2){const n=getPinch();if(pinch){const wx=(pinch.x-ox)/zoom,wy=(pinch.y-oy)/zoom;zoom=Math.max(minZoom,Math.min(2.6,zoom*n.d/pinch.d));ox=n.x-wx*zoom;oy=n.y-wy*zoom;clamp()}pinch=n;moved=true}else{if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>6)moved=true;if(moved){ox+=e.clientX-old.x;oy+=e.clientY-old.y;clamp();vp.classList.add('dragging')}}});
+vp.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;vp.setPointerCapture(e.pointerId);const at=local(e);pointers.set(e.pointerId,at);if(pointers.size===1){start=at;moved=false;pinch=null}else if(pointers.size===2){moved=true;pinch=getPinch()}});
+vp.addEventListener('pointermove',e=>{const old=pointers.get(e.pointerId);if(!old)return;const at=local(e);pointers.set(e.pointerId,at);if(pointers.size>=2){const n=getPinch();if(pinch){const wx=(pinch.x-ox)/zoom,wy=(pinch.y-oy)/zoom;zoom=Math.max(minZoom,Math.min(2.6,zoom*n.d/pinch.d));ox=n.x-wx*zoom;oy=n.y-wy*zoom;clamp()}pinch=n;moved=true}else{if(start&&Math.hypot(at.x-start.x,at.y-start.y)>6)moved=true;if(moved){ox+=at.x-old.x;oy+=at.y-old.y;clamp();vp.classList.add('dragging')}}});
 function inPoly(x,y,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside}return inside}
 function hit(x,y){const wx=(x-ox)/zoom,wy=(y-oy)/zoom;for(let i=plots.length-1;i>=0;i--){const p=plots[i];if(inPoly(wx,wy,p.hit)||Math.abs(wx-p.label[0])<Math.max(60,40/zoom)&&Math.abs(wy-p.label[1])<Math.max(22,16/zoom))return i}return -1}
-function endPointer(e,cancel=false){if(!pointers.has(e.pointerId))return;const tap=!cancel&&!moved&&pointers.size===1;pointers.delete(e.pointerId);if(tap){const i=hit(e.clientX,e.clientY);if(i>=0){if(vw<680||zoom<.5)focusPlot(i);chooseShop(i)}else closeDialog()}if(pointers.size===1){const p=[...pointers.values()][0];start=p;pinch=null;moved=true}else if(!pointers.size){start=null;pinch=null;vp.classList.remove('dragging')}}
+function endPointer(e,cancel=false){if(!pointers.has(e.pointerId))return;const tap=!cancel&&!moved&&pointers.size===1;pointers.delete(e.pointerId);if(tap){const at=local(e),i=hit(at.x,at.y);if(i>=0){chooseShop(i)}else closeDialog()}if(pointers.size===1){const p=[...pointers.values()][0];start=p;pinch=null;moved=true}else if(!pointers.size){start=null;pinch=null;vp.classList.remove('dragging')}}
 vp.addEventListener('pointerup',e=>endPointer(e));vp.addEventListener('pointercancel',e=>endPointer(e,true));vp.addEventListener('lostpointercapture',e=>endPointer(e,true));
 function point(p,u,v){const [a,b,c,d]=p.floor;return [(a[0]*(1-u)+b[0]*u)*(1-v)+(d[0]*(1-u)+c[0]*u)*v,(a[1]*(1-u)+b[1]*u)*(1-v)+(d[1]*(1-u)+c[1]*u)*v]}
 const spriteRects=[]; // populated from the 6 x 4 atlas
-function drawSprite(g,id,x,y,size){if(!ready)return;const source=id>=24?extraAtlas:atlas,local=id%24;if(!source.naturalWidth)return;const rect=spriteRects[id]||[local%6*source.width/6,Math.floor(local/6)*source.height/4,source.width/6,source.height/4];const [sx,sy,sw,sh]=rect;const width=size,height=size*sh/sw;g.drawImage(source,sx,sy,sw,sh,x-width/2,y-height,width,height)}
+function drawSprite(g,id,x,y,size){if(!ready)return;const source=id>=48?customerAtlas:id>=24?extraAtlas:atlas,local=id%24;if(!source.naturalWidth)return;const rect=spriteRects[id]||[local%6*source.width/6,Math.floor(local/6)*source.height/4,source.width/6,source.height/4];const [sx,sy,sw,sh]=rect;const width=size,height=size*sh/sw;g.drawImage(source,sx,sy,sw,sh,x-width/2,y-height,width,height)}
 const positions=[[.13,.19],[.50,.19],[.86,.19],[.14,.55],[.85,.55],[.50,.61],[.34,.38],[.67,.38],[.31,.91],[.72,.91]];
-const narrowPositions=[[.23,.17],[.74,.17],[.49,.47],[.23,.67],[.76,.67],[.26,.94],[.76,.94]];
+const narrowPositions=[[.20,.13],[.80,.13],[.20,.40],[.80,.40],[.20,.66],[.80,.66],[.20,.88]];
 const sizes=[83,98,80,108,77,88,78,82,74,78,80,80,85,80,82,75,42,71,79,71,66,42,47,45,80,85,96,85,85,85,90,100,92,78,78,90,92,84,86,56,56,56,56,56,56,56,56,56];
 function polyPath(g,poly){g.beginPath();poly.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}
 function roomObjects(i){const s=state.shops[i],p=plots[i];if(!s.level)return;const narrow=i===0||i===2;const items=types[s.type].levels[s.level-1].slice(0,narrow?[3,5,7][s.level-1]:10);const scale=p.scale||1;const list=items.map((id,j)=>{const [u,v]=(narrow?narrowPositions:positions)[j];const [x,y]=point(p,u,v);return{id,x,y,size:sizes[id]*scale}});const [sx,sy]=point(p,narrow?.50:.65,.80);list.push({id:types[s.type].staff,x:sx,y:sy,size:55});list.sort((a,b)=>(a.id===17?-10000:a.y)-(b.id===17?-10000:b.y));ctx.save();polyPath(ctx,p.hit);ctx.clip();list.forEach(o=>drawSprite(ctx,o.id,o.x,o.y,o.size));ctx.restore()}
@@ -112,15 +130,52 @@ function roundRect(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 function badge(p,i){const s=state.shops[i],t=types[s.type],[x,y]=p.label;const fs=Math.min(32,Math.max(17,12/zoom)),tx=s.level?t.name+' · '+p.size+' · '+s.level:'Pand '+(i+1)+' · '+p.size;ctx.font='700 '+fs+'px system-ui';const w=ctx.measureText(tx).width+fs*1.7,h=fs*1.6;roundRect(ctx,x-w/2,y-h/2,w,h,h/2);ctx.fillStyle=s.level?t.color:'#fff3dc';ctx.fill();ctx.strokeStyle=selected===i?'#ffde82':s.level?'#f5e1bd':'#c3a979';ctx.lineWidth=selected===i?4:1.5;ctx.stroke();ctx.fillStyle=s.level?'#fff9e9':'#284638';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tx,x,y+1)}
 // Walking visitors are separate moving sprites. A path runs between rows, with detours towards active storefronts.
 const walkRoutes=[
- [[820,913],[820,780],[820,430],[350,402],[350,377],[350,300],[352,268]],
- [[823,915],[820,670],[820,420],[834,378],[834,300],[834,276]],
- [[850,900],[850,660],[870,430],[1330,402],[1330,377],[1330,303],[1310,272]],
- [[800,900],[700,780],[570,765],[273,765],[273,733],[273,642],[273,607]],
- [[870,900],[950,800],[1070,766],[1564,765],[1564,734],[1546,642],[1480,610]]
+ [[825,920],[825,790],[825,430],[825,393],[349,393],[349,373],[349,306],[349,287]],
+ [[825,920],[825,790],[825,430],[834,393],[834,373],[834,306],[834,283]],
+ [[825,920],[825,790],[825,430],[825,393],[1332,393],[1332,373],[1332,306],[1332,287]],
+ [[825,920],[825,790],[825,757],[277,757],[277,733],[277,645],[277,623]],
+ [[825,920],[825,790],[825,757],[1563,757],[1563,731],[1563,650],[1536,636],[1505,620]]
 ];
-function walkers(time){if(!ready)return;const count=2+state.shops.reduce((n,s)=>n+(s.doorOpen?s.level:0),0);const open=state.shops.map((s,i)=>s.level&&s.doorOpen?i:-1).filter(i=>i>=0);for(let n=0;n<count;n++){const route=open.length?walkRoutes[open[n%open.length]]:[[800,920],[800,770],[780,590],[850,425],[930,470]];const chain=route.concat(route.slice(0,-1).reverse());let dist=0;const lengths=[];for(let j=1;j<chain.length;j++){const v=Math.hypot(chain[j][0]-chain[j-1][0],chain[j][1]-chain[j-1][1]);lengths.push(v);dist+=v}let t=(time*(.023+n%3*.004)+n*157)%dist;let j=0;while(j<lengths.length-1&&t>lengths[j])t-=lengths[j++];const q=t/lengths[j],a=chain[j],b=chain[j+1];const x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q;drawSprite(ctx,22+n%2,x,y+Math.sin(time/130+n)*1.3,55)}}
-function frame(time){const dt=Math.min(60,lastFrame?time-lastFrame:16);lastFrame=time;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#153d32';ctx.fillRect(0,0,vw,vh);ctx.translate(ox,oy);ctx.scale(zoom,zoom);if(ready){ctx.drawImage(background,0,0,W,H);plots.forEach((p,i)=>roomObjects(i));plots.forEach((p,i)=>drawDoor(p,i,dt));walkers(time);plots.forEach((p,i)=>{if(selected===i){polyPath(ctx,p.hit);ctx.strokeStyle='#ffe09c';ctx.lineWidth=4/zoom;ctx.stroke()}badge(p,i)})}requestAnimationFrame(frame)}
-Promise.all([background.decode(),atlas.decode(),extraAtlas.decode()]).then(()=>{ready=true;$('loading').hidden=true;resize();requestAnimationFrame(frame)}).catch(()=>{$('loading').textContent='De afbeeldingen konden niet laden. Probeer opnieuw.'});
+// Only the doorway aperture and the space above the low facade are visible
+// while an entering person is behind the front wall.
+function drawVisitor(person,time){
+ const {id,x,y,storeIndex,dy,n}=person;const size=61+(n%4-1.5)*3;
+ const bob=Math.sin(time/130+n)*1.1;
+ ctx.save();
+ if(storeIndex>=0){
+  const p=plots[storeIndex],[dx,dy0,dw,dh]=p.door,front=Math.min(p.floor[2][1],p.floor[3][1]),bottom=dy0+dh;
+  if(y<=bottom+1&&y>=front-6&&Math.abs(x-(dx+dw/2))<dw*.8+8){
+   ctx.beginPath();ctx.rect(0,0,W,front+1);ctx.rect(dx+1,dy0,dw-2,dh+1);ctx.clip();
+  }else if(y<front-6&&inPoly(x,y,p.hit)){
+   // Hide the feet behind the facade when inside the cutaway room.
+   polyPath(ctx,p.hit);ctx.clip();ctx.beginPath();ctx.rect(0,0,W,front+1);ctx.clip();
+  }
+ }
+ const k=id%12,localId=k<6?k:k+6,pose=dy<-.10?localId+6:localId;
+ drawSprite(ctx,48+pose,x,y+bob,size);
+ ctx.restore();
+}
+function walkers(time){
+ if(!ready)return;
+ const count=8+state.shops.reduce((n,s)=>n+(s.doorOpen?s.level:0),0);
+ const open=state.shops.map((s,i)=>s.level&&s.doorOpen&&doorProgress[i]>.85?i:-1).filter(i=>i>=0);
+ const people=[];
+ for(let n=0;n<count;n++){
+  const storeIndex=open.length?open[n%open.length]:-1;
+  // Distinct lanes make visitors use the breadth of the plaza instead of following a single file.
+  const lane=660+(n*73%300),crossing=(n%3-1)*4;
+  const route=storeIndex>=0?walkRoutes[storeIndex].map(([x,y])=>[x===825?lane:x,y===393||y===757?y+crossing:y]):[[lane,920],[lane,770],[650+(n*91%300),590],[710+(n*43%245),430],[900-(n%4)*65,470]];
+  const chain=route.concat(route.slice(0,-1).reverse());let dist=0;const segments=[];
+  for(let j=1;j<chain.length;j++){const v=Math.hypot(chain[j][0]-chain[j-1][0],chain[j][1]-chain[j-1][1]);segments.push(v);dist+=v}
+  let t=(time*(.023+n%3*.004)+n*157)%dist,j=0;
+  while(j<segments.length-1&&t>segments[j])t-=segments[j++];
+  const a=chain[j],b=chain[j+1],q=t/segments[j],x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q;
+  people.push({id:n,x,y,storeIndex,dy:(b[1]-a[1])/segments[j],n});
+ }
+ people.sort((a,b)=>a.y-b.y).forEach(p=>drawVisitor(p,time));
+}
+function frame(time){const dt=Math.min(60,lastFrame?time-lastFrame:16);lastFrame=time;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#b69b76';ctx.fillRect(0,0,vw,vh);ctx.translate(ox,oy);ctx.scale(zoom,zoom);if(ready){ctx.drawImage(background,0,0,W,H);plots.forEach((p,i)=>roomObjects(i));plots.forEach((p,i)=>drawDoor(p,i,dt));walkers(time);plots.forEach((p,i)=>{if(selected===i){polyPath(ctx,p.hit);ctx.strokeStyle='#ffe09c';ctx.lineWidth=4/zoom;ctx.stroke()}badge(p,i)})}requestAnimationFrame(frame)}
+Promise.all([background.decode(),atlas.decode(),extraAtlas.decode(),customerAtlas.decode()]).then(()=>{ready=true;$('loading').hidden=true;resize();requestAnimationFrame(frame)}).catch(()=>{$('loading').textContent='De afbeeldingen konden niet laden. Probeer opnieuw.'});
 updateHUD();resize();
 </script>
 </body></html>
