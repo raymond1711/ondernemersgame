@@ -130,30 +130,71 @@ function roundRect(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 function badge(p,i){const s=state.shops[i],t=types[s.type],[x,y]=p.label;const fs=Math.min(32,Math.max(17,12/zoom)),tx=s.level?t.name+' · '+p.size+' · '+s.level:'Pand '+(i+1)+' · '+p.size;ctx.font='700 '+fs+'px system-ui';const w=ctx.measureText(tx).width+fs*1.7,h=fs*1.6;roundRect(ctx,x-w/2,y-h/2,w,h,h/2);ctx.fillStyle=s.level?t.color:'#fff3dc';ctx.fill();ctx.strokeStyle=selected===i?'#ffde82':s.level?'#f5e1bd':'#c3a979';ctx.lineWidth=selected===i?4:1.5;ctx.stroke();ctx.fillStyle=s.level?'#fff9e9':'#284638';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tx,x,y+1)}
 // Walking visitors are separate moving sprites. A path runs between rows, with detours towards active storefronts.
 const walkRoutes=[
- [[825,920],[825,790],[825,430],[825,393],[349,393],[349,373],[349,306],[349,287]],
- [[825,920],[825,790],[825,430],[834,393],[834,373],[834,306],[834,283]],
- [[825,920],[825,790],[825,430],[825,393],[1332,393],[1332,373],[1332,306],[1332,287]],
- [[825,920],[825,790],[825,757],[277,757],[277,733],[277,645],[277,623]],
- [[825,920],[825,790],[825,757],[1563,757],[1563,731],[1563,650],[1536,636],[1505,620]]
+ [[825,920],[825,790],[825,430],[825,393],[352,393],[352,373],[349,301],[349,287]],
+ [[825,920],[825,790],[825,430],[837,393],[837,373],[834,301],[834,283]],
+ [[825,920],[825,790],[825,430],[825,393],[1335,393],[1335,373],[1332,301],[1332,287]],
+ [[825,920],[825,790],[825,757],[281,757],[281,735],[277,638],[277,623]],
+ [[825,920],[825,790],[825,757],[1567,757],[1567,733],[1535,637],[1505,620]]
 ];
-// Only the doorway aperture and the space above the low facade are visible
-// while an entering person is behind the front wall.
-function drawVisitor(person,time){
- const {id,x,y,storeIndex,dy,n}=person;const size=61+(n%4-1.5)*3;
- const bob=Math.sin(time/130+n)*1.1;
- ctx.save();
- if(storeIndex>=0){
-  const p=plots[storeIndex],[dx,dy0,dw,dh]=p.door,front=Math.min(p.floor[2][1],p.floor[3][1]),bottom=dy0+dh;
-  if(y<=bottom+1&&y>=front-6&&Math.abs(x-(dx+dw/2))<dw*.8+8){
-   ctx.beginPath();ctx.rect(0,0,W,front+1);ctx.rect(dx+1,dy0,dw-2,dh+1);ctx.clip();
-  }else if(y<front-6&&inPoly(x,y,p.hit)){
-   // Hide the feet behind the facade when inside the cutaway room.
-   polyPath(ctx,p.hit);ctx.clip();ctx.beginPath();ctx.rect(0,0,W,front+1);ctx.clip();
-  }
+// On the source cutaway illustration, the facade sits between the visible
+// doorstep and the visible interior floor. These are two distinct depth layers,
+// not a walkable vertical stretch of wall.
+const gateIndices=[5,4,5,4,4];
+const customerBounds=[[112,18,110,234],[356,16,103,236],[594,13,110,238],[835,13,110,239],[1069,16,120,236],[1322,16,103,236],[113,265,111,241],[360,270,101,236],[592,264,110,242],[834,266,109,240],[1075,269,112,236],[1321,270,103,236],[113,521,106,241],[355,519,107,243],[587,522,108,240],[834,520,108,242],[1077,522,109,241],[1318,522,111,241],[112,773,109,243],[353,774,111,243],[596,777,110,239],[834,773,109,244],[1078,773,109,244],[1317,773,111,244]];
+function customerPose(id,dy){const k=id%12,localId=k<6?k:k+6;return localId+(dy<-.10?6:0)}
+function drawCustomer(pose,x,y,height){
+ const [sx,sy,sw,sh]=customerBounds[pose],w=height*sw/sh;
+ ctx.drawImage(customerAtlas,sx,sy,sw,sh,x-w/2,y-height,w,height);
+}
+function visitPlacement(person){
+ const {id,x,y,storeIndex,dy,n,phase,progress}=person;
+ const pose=customerPose(id,dy),size=57+(n%4-1.5)*3;
+ if(storeIndex<0||phase==='outside')return {x,y,pose,size,alpha:1,clip:'none'};
+ const p=plots[storeIndex],[dx,dy0,dw,dh]=p.door;
+ if(phase==='inside')return {x,y,pose,size,alpha:1,clip:'inside'};
+ // A short, occluded transition: no visible movement up or through the facade.
+ // The customer is briefly visible in the open doorway, then on the interior floor.
+ if(progress<.5){
+  const u=progress*2,aperture=dw*.79;
+  const [,,sw,sh]=customerBounds[pose];
+  return {x:dx+dw*.605,y:dy0+dh-1-u*5,pose,size:Math.min(size,dh-3,(aperture-2)*sh/sw)*(1-u*.12),alpha:Math.min(1,(1-u)*5),clip:'door'};
  }
- const k=id%12,localId=k<6?k:k+6,pose=dy<-.10?localId+6:localId;
- drawSprite(ctx,48+pose,x,y+bob,size);
+ const u=(progress-.5)*2,point=walkRoutes[storeIndex][gateIndices[storeIndex]+1];
+ return {x:point[0],y:point[1]-(1-u)*3,pose,size,alpha:Math.min(1,u*5),clip:'inside'};
+}
+function drawVisitor(person,time){
+ const r=visitPlacement(person);
+ if(r.alpha<=.005)return;
+ ctx.save();ctx.globalAlpha=r.alpha;
+ if(r.clip==='door'){
+  const [dx,dy,dw,dh]=plots[person.storeIndex].door;
+  // Strictly clip the character to the aperture, never over the door frame or adjacent windows.
+  ctx.beginPath();ctx.rect(dx+dw*.21+1,dy+1,dw*.79-2,dh-2);ctx.clip();
+ }else if(r.clip==='inside'){
+  const p=plots[person.storeIndex],front=Math.min(p.floor[2][1],p.floor[3][1]);
+  polyPath(ctx,p.hit);ctx.clip();ctx.beginPath();ctx.rect(0,0,W,front);ctx.clip();
+ }
+ drawCustomer(r.pose,r.x,r.y+(r.clip==='none'?Math.sin(time/130+person.n)*.9:0),r.size);
  ctx.restore();
+}
+function walkerAt(route,storeIndex,n,time){
+ const gate=storeIndex>=0?gateIndices[storeIndex]:-1;
+ const order=route.map((_,j)=>j).concat(route.slice(0,-1).map((_,j)=>j).reverse());
+ const legs=[];let total=0;
+ for(let j=1;j<order.length;j++){
+  const ai=order[j-1],bi=order[j],a=route[ai],b=route[bi];
+  const crossing=gate>=0&&Math.min(ai,bi)===gate&&Math.max(ai,bi)===gate+1;
+  const length=crossing?21:Math.hypot(b[0]-a[0],b[1]-a[1]);
+  if(length<=0)continue;
+  const phase=crossing?'door':gate>=0&&Math.min(ai,bi)>gate?'inside':'outside';
+  legs.push({a,b,ai,bi,length,phase});total+=length;
+ }
+ let t=(time*(.023+n%3*.004)+n*157)%total,j=0;
+ while(j<legs.length-1&&t>legs[j].length)t-=legs[j++].length;
+ const {a,b,ai,length,phase}=legs[j],q=t/length;
+ const x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q;
+ const progress=phase==='door'?(ai===gate?q:1-q):0;
+ return {id:n,x,y,storeIndex,dy:(b[1]-a[1])/length,n,phase,progress};
 }
 function walkers(time){
  if(!ready)return;
@@ -162,17 +203,11 @@ function walkers(time){
  const people=[];
  for(let n=0;n<count;n++){
   const storeIndex=open.length?open[n%open.length]:-1;
-  // Distinct lanes make visitors use the breadth of the plaza instead of following a single file.
   const lane=660+(n*73%300),crossing=(n%3-1)*4;
   const route=storeIndex>=0?walkRoutes[storeIndex].map(([x,y])=>[x===825?lane:x,y===393||y===757?y+crossing:y]):[[lane,920],[lane,770],[650+(n*91%300),590],[710+(n*43%245),430],[900-(n%4)*65,470]];
-  const chain=route.concat(route.slice(0,-1).reverse());let dist=0;const segments=[];
-  for(let j=1;j<chain.length;j++){const v=Math.hypot(chain[j][0]-chain[j-1][0],chain[j][1]-chain[j-1][1]);segments.push(v);dist+=v}
-  let t=(time*(.023+n%3*.004)+n*157)%dist,j=0;
-  while(j<segments.length-1&&t>segments[j])t-=segments[j++];
-  const a=chain[j],b=chain[j+1],q=t/segments[j],x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q;
-  people.push({id:n,x,y,storeIndex,dy:(b[1]-a[1])/segments[j],n});
+  people.push(walkerAt(route,storeIndex,n,time));
  }
- people.sort((a,b)=>a.y-b.y).forEach(p=>drawVisitor(p,time));
+ people.sort((a,b)=>visitPlacement(a).y-visitPlacement(b).y).forEach(p=>drawVisitor(p,time));
 }
 function frame(time){const dt=Math.min(60,lastFrame?time-lastFrame:16);lastFrame=time;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#b69b76';ctx.fillRect(0,0,vw,vh);ctx.translate(ox,oy);ctx.scale(zoom,zoom);if(ready){ctx.drawImage(background,0,0,W,H);plots.forEach((p,i)=>roomObjects(i));plots.forEach((p,i)=>drawDoor(p,i,dt));walkers(time);plots.forEach((p,i)=>{if(selected===i){polyPath(ctx,p.hit);ctx.strokeStyle='#ffe09c';ctx.lineWidth=4/zoom;ctx.stroke()}badge(p,i)})}requestAnimationFrame(frame)}
 Promise.all([background.decode(),atlas.decode(),extraAtlas.decode(),customerAtlas.decode()]).then(()=>{ready=true;$('loading').hidden=true;resize();requestAnimationFrame(frame)}).catch(()=>{$('loading').textContent='De afbeeldingen konden niet laden. Probeer opnieuw.'});
