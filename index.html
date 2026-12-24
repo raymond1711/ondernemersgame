@@ -1096,7 +1096,7 @@ function renderJobs(){
   }
   if(careerMode){
    app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby campaign-sheet">'+
-    '<div class="career-extras">'+jobBtn('practice','Vrij spelen')+'</div>'+campaign.render(career,careerPage,jobBtn,games)+'</section>';
+    '<div class="career-extras">'+jobBtn('practice','Vrij spelen')+'<a href="./winkelplein-test.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px;border-radius:12px;background:#235744;color:#fff4d8;font-weight:750;text-decoration:none;margin:4px 0">Winkelplein · Test</a></div>'+campaign.render(career,careerPage,jobBtn,games)+'</section>';
    const viewport=app.querySelector('.city-viewport');
    if(viewport){
     const sheet=viewport.closest('.campaign-sheet');
@@ -1111,7 +1111,7 @@ function renderJobs(){
   const cards=games.filter(([id])=>adjustedGames.has(id)===adjustedFolderOpen).map(([id,title])=>
    jobBtn('open:'+id,'<span class="job-thumb '+id+'" aria-hidden="true"></span><strong>'+title+'</strong>','job-card')).join('');
   const folder=adjustedFolderOpen?jobBtn('adjusted-folder','← Alle mappen'):adjustedGames.size?jobBtn('adjusted-folder','Aangepast · '+adjustedGames.size+' spellen','primary'):'';
-  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(adjustedFolderOpen?'Aangepast':'Testmodus')+'</h1>'+jobBtn('campaign-home','← Terug naar de stad')+folder+jobBtn('open-letter-preview','Bekijk de erfenisbrief')+'<div class="job-list">'+cards+'</div></section>';
+  app.innerHTML='<header class="job-header"><strong class="pill">Ondernemersgame</strong>'+jobBtn('select-player',playerBadge()+'<span>Wissel speler</span>','player-control')+'</header><section class="job-sheet lobby"><h1>'+(adjustedFolderOpen?'Aangepast':'Testmodus')+'</h1>'+jobBtn('campaign-home','← Terug naar de stad')+folder+jobBtn('open-letter-preview','Bekijk de erfenisbrief')+'<a href="./winkelplein-test.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px;border-radius:12px;background:#235744;color:#fff4d8;font-weight:750;text-decoration:none;margin:4px 0">Winkelplein · Test</a><div class="job-list">'+cards+'</div></section>';
   return;
  }
  const info=games.find(game=>game[0]===job.id);
